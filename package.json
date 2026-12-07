@@ -1,0 +1,48 @@
+{
+  "name": "efra-custom-ui",
+  "version": "1.0.9-beta.2",
+  "description": "EFRA CUSTOM UI & EFRA HARNESS — Hacker-Green Optical UI, Terminal Overlay & Runtime Harness for Antigravity by EFRA.",
+  "license": "GPL-3.0-only",
+  "author": "EFRA",
+  "private": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/efracode/EFRA-HARNESS.git"
+  },
+  "homepage": "https://github.com/efracode/EFRA-HARNESS#readme",
+  "bugs": {
+    "url": "https://github.com/efracode/EFRA-HARNESS/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "antigravity",
+    "efra",
+    "efra-custom-ui",
+    "efra-harness",
+    "theme",
+    "optical-ui",
+    "spring-motion",
+    "webgl2",
+    "telemetry",
+    "thought-translator"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs test/gates/*.test.mjs",
+    "test:gates": "node scripts/run-tests.mjs --gates",
+    "test:fast": "node scripts/run-tests.mjs --fast",
+    "version:check": "node scripts/bump-version.mjs --check",
+    "compat:probe": "node scripts/probe-host-compat.mjs",
+    "workbench": "node workbench/server.cjs",
+    "inject": "node inject.js",
+    "watch": "node inject.js --watch",
+    "daemon": "node sidecars/daemon/main.mjs",
+    "remove": "node remove.js",
+    "install:plugin": "node tools/install-plugin.cjs --install",
+    "archive:conversations": "node sidecars/daemon/conversation-archive.mjs",
+    "build:installer": "node scripts/build-installer.mjs --out dist/efra-harness-installer.exe",
+    "build:macos": "node scripts/build-macos.mjs",
+    "build:agy-dock": "node scripts/build-agy-dock-zip.mjs"
+  }
+}
