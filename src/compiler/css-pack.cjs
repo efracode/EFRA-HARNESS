@@ -674,7 +674,11 @@ function assembleBucketedCss(buckets) {
 
 function packCssJsExpr(css, options = null) {
   const shouldFlatten = !(options && options.flatten === false);
-  const flatMin = shouldFlatten ? minifyCss(flattenNestedCss(css)) : css;
+  const rawFlat = shouldFlatten ? minifyCss(flattenNestedCss(css)) : css;
+  const hackerRunVars = rawFlat.includes('[data-ag-cs-palette="hacker"]')
+    ? 'html[data-ag-cs-style][data-ag-cs-palette="hacker"]:not([data-ag-cs-theme="light"]){--ag-cs-run-core:#07120B;--ag-cs-run-star:#B8FFD0;--_rs:0 0 6px #00E65BA6;--ag-cs-run-wash:linear-gradient(90deg,#00E65B1A,#39FF8808 55%,#0000);--_rb:linear-gradient(#86EFAC,#00E65B 50%,#15803D);--_rr:conic-gradient(#0B3B1E,#00E65B 140deg,#4ADE80 240deg,#B8FFD0 320deg,#0B3B1E);--_ro:0 0 8px #00E65B5C;--_x4:conic-gradient(#0B3B1E,#00E65B 140deg,#4ADE80 240deg,#B8FFD0 320deg,#0B3B1E)}html[data-ag-cs-style][data-ag-cs-palette="hacker"][data-ag-cs-theme="light"]{--ag-cs-run-core:#FAFFFC;--ag-cs-run-star:#059669;--_rs:0 0 6px #05966988;--ag-cs-run-wash:linear-gradient(90deg,#05966916,#10B98108 55%,#0000);--_rb:linear-gradient(#10B981,#059669 50%,#047857);--_rr:conic-gradient(#047857,#059669 140deg,#34D399 260deg,#047857);--_ro:0 0 7px #05966944;--_x4:conic-gradient(#047857,#059669 140deg,#34D399 260deg,#047857)}'
+    : '';
+  const flatMin = rawFlat + hackerRunVars;
   // 默认输出单块连续扁平压缩 CSS（不切 13 桶、不插入 /*@ag:*/*/ 边界标记，保持连续 LZSS 窗口与零漏桶激活）；
   // 仅显式传 { bucketize: true } 时保留旧分桶拼接格式供向后兼容调用
   const shouldBucket = shouldFlatten && Boolean(options && options.bucketize === true) && flatMin.includes('html[data-ag-cs-style]');
