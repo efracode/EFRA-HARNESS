@@ -6,6 +6,7 @@
 > - 最高架构宪法与工程铁律：[`.github/ARCHITECTURE.md`](./.github/ARCHITECTURE.md)
 > - 不可回退架构决策卡（ADR）：[`docs/adr/README.md`](./docs/adr/README.md)
 > - 路线图、Non-Goals 与 `Ch18+` 通道预约表：[`docs/ROADMAP.md`](./docs/ROADMAP.md)
+- 主题配色与 ASCII 定制速查：[`docs/CUSTOMIZING_THEME_AND_ASCII.md`](./docs/CUSTOMIZING_THEME_AND_ASCII.md)
 
 ---
 
@@ -109,6 +110,7 @@ node scripts/run-tests.mjs --all
 
 - 最高架构宪法：[`.github/ARCHITECTURE.md`](./.github/ARCHITECTURE.md)
 - 路线图、Non-Goals 与 `Ch18+` 通道预约表：[`docs/ROADMAP.md`](./docs/ROADMAP.md)
+- 主题配色与 ASCII 定制速查：[`docs/CUSTOMIZING_THEME_AND_ASCII.md`](./docs/CUSTOMIZING_THEME_AND_ASCII.md)
 - 架构决策记录（ADR）：[`docs/adr/README.md`](./docs/adr/README.md)
 - 代码签名与发布合规：[`docs/CODE_SIGNING_POLICY.md`](./docs/CODE_SIGNING_POLICY.md)
 - 贡献指南与测试规范：[`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md)
