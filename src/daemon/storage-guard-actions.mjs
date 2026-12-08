@@ -272,7 +272,9 @@ export function isLocalWatcherAlive(_testOverrides = null) {
   const pidFile =
     typeof _testOverrides?.watcherPidFile === 'string'
       ? _testOverrides.watcherPidFile.trim()
-      : resolveWatcherPidFilePath({
+      : typeof _testOverrides?.winBootstrap?.watcherDir === 'string'
+        ? path.join(_testOverrides.winBootstrap.watcherDir, '.watch.pid')
+        : resolveWatcherPidFilePath({
           platform: _testOverrides?.platform || process.platform,
           env: _testOverrides?.env || process.env,
           homeDir: _testOverrides?.homeDir || os.homedir(),

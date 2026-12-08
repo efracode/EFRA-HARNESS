@@ -6,7 +6,7 @@ abstract: "EFRA CUSTOM UI & EFRA HARNESS — Modular hacker-green optical UI the
 authors:
   - name: "EFRA"
     website: "https://github.com/efracode"
-version: 1.0.9-beta.2
+version: 1.0.9
 date-released: "2026-11-28"
 license: GPL-3.0-only
 repository-code: "https://github.com/efracode/EFRA-HARNESS"

@@ -5,6 +5,28 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 本项目遵循语义化版本（SemVer）规范，自 **EFRA** 主导维护周期起记录各版本的新增功能、架构变更、安全加固与缺陷修复。
 
+## [1.0.9] - 2026-12-08
+
+### English Summary
+
+First stable **EFRA CUSTOM UI & EFRA HARNESS** release (`v1.0.9`) maintained by **EFRA** ([@efracode](https://github.com/efracode)), based on [`RMvdesi/obsidian-prism`](https://github.com/RMvdesi/obsidian-prism) (`GPL-3.0-only`).
+
+#### Highlights
+- **Neutral Default UI & Modular Hacker Green Theme**: Default palette is now clean Obsidian (`palette: "obsidian"`) with Mascot disabled by default (`mascot: "off"`, `0 B` overhead); **Hacker Green** (`palette: "hacker"`, CRT scanlines, TTY headers, and custom Doom `EFRA  HARNESS` ASCII banner) is isolated in its own on-demand `paletteHacker` CSS bucket (`< 180 KB` dark-chat active CSS).
+- **Security & Defense-in-Depth Hardening**:
+  - Stricter URL validation (`isSafeGhUrl`) and secret redaction (`redactSecrets` strips URL userinfo/query parameters).
+  - Symlink refusal (`assertNotSymbolicLink`) on installer/watcher targets, randomized atomic `.tmp` suffixes, fail-closed `stopWindowsWatcherInDirSync`, and `isAutomatedTestRuntime()` gating on internal `_testOverrides`.
+  - 3-Layer Brand & Copyright Integrity Lock (`AGENTS.md`, `.github/CODEOWNERS`, SHA-256 lock in `test/gates/repo-hygiene.test.mjs`).
+- **Release Packaging**: Verified Windows installer (`efra-harness-installer.exe`) and AGY Dock plugin bundle (`efra-custom-ui-v1.0.9-agy-dock.zip`) with `SHA256SUMS.txt`.
+
+### 中文更新摘要
+
+**EFRA CUSTOM UI & EFRA HARNESS** 首个稳定版（`v1.0.9`，作者：**EFRA**），基于 [`RMvdesi/obsidian-prism`](https://github.com/RMvdesi/obsidian-prism)（`GPL-3.0-only`）。
+
+- **中性默认界面与独立极客绿主题**：默认主题改为中性 Obsidian（`palette: "obsidian"`）且桌面宠物默认关闭（`mascot: "off"`，零字节开销）；**极客绿主题**（`palette: "hacker"`，CRT 扫描线、TTY 顶栏与 `EFRA  HARNESS` Doom ASCII 横幅）独立封装为 `paletteHacker` 按需样式桶。
+- **纵深安全加固**：收紧 GitHub URL 校验与敏感参数脱敏；安装器/Watcher 增加符号链接拒止、随机 `.tmp` 原子替换、进程停止 fail-closed 校验，并对 `_testOverrides` 增加 `isAutomatedTestRuntime()` 运行态门控。
+- **正式发布包**：同步产出 Windows 一键安装器与 AGY Dock 插件包，附 `SHA256SUMS.txt` 校验文件。
+
 ## [1.0.9-beta.2] - 2026-12-07
 
 ### English Summary

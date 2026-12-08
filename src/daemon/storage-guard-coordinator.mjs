@@ -11,6 +11,7 @@ import * as conversationArchive from '../../sidecars/daemon/conversation-archive
 import { sanitizeSecretText } from '../../sidecars/daemon/redact.mjs';
 import { resolveUninstallRunnerPath } from './uninstall-runner.mjs';
 import { DEFAULT_ROOT_DIR, discoverActivePort } from './constants.mjs';
+import { isAutomatedTestRuntime } from './pid-lock.mjs';
 import { resolveUsageScopeKey } from './telemetry-scope.mjs';
 import {
   getAutoArchiveOnExitSetting,
@@ -179,7 +180,10 @@ export async function handleStorageSnoozeAction(upd, rawInput = {}) {
 }
 
 export async function handleGoMemLimitAction(action, rawInput = {}) {
-  const testOpts = rawInput?._testOverrides && typeof rawInput._testOverrides === 'object' ? rawInput._testOverrides : {};
+  const testOpts =
+    isAutomatedTestRuntime() && rawInput?._testOverrides && typeof rawInput._testOverrides === 'object'
+      ? rawInput._testOverrides
+      : {};
   if (action === 'gomemlimit-set') {
     const res = await setGoMemLimit(rawInput?.value, testOpts);
     return { ...res, action };
@@ -193,11 +197,15 @@ export async function handleGoMemLimitAction(action, rawInput = {}) {
 }
 
 export async function handleAddonsAction(upd, action, rawInput = {}) {
-  const envOverride = rawInput?._testOverrides?.env || process.env;
+  const testOv =
+    isAutomatedTestRuntime() && rawInput?._testOverrides && typeof rawInput._testOverrides === 'object'
+      ? rawInput._testOverrides
+      : null;
+  const envOverride = testOv?.env || process.env;
   if (!isAddonsLabEnabled(envOverride)) {
     return { ok: false, action, error: 'addons_lab_disabled' };
   }
-  const registry = rawInput?._testOverrides?.addonRegistry || upd.addonRegistry;
+  const registry = testOv?.addonRegistry || upd.addonRegistry;
   if (!registry) {
     return { ok: false, action, error: 'addon_registry_unavailable' };
   }
@@ -483,7 +491,10 @@ export async function handleUninstallAction(upd, rawInput = {}) {
   }
   upd._isUninstalling = true;
   const purgeData = rawInput?.purgeData === true;
-  const ov = rawInput?._testOverrides && typeof rawInput._testOverrides === 'object' ? rawInput._testOverrides : null;
+  const ov =
+    isAutomatedTestRuntime() && rawInput?._testOverrides && typeof rawInput._testOverrides === 'object'
+      ? rawInput._testOverrides
+      : null;
   const platform = ov?.platform || process.platform;
   const lstatFn = typeof ov?.lstatSync === 'function' ? ov.lstatSync : fs.lstatSync;
   const spawnFn = typeof ov?.spawn === 'function' ? ov.spawn : spawn;

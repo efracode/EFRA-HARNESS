@@ -473,6 +473,10 @@ export async function executeRepoAction(upd, rawInput = {}, secondArg = undefine
           : {};
     rawInput = { ...extra, action: rawInput };
   }
+  const testOverrides =
+    isAutomatedTestRuntime() && rawInput?._testOverrides && typeof rawInput._testOverrides === 'object'
+      ? rawInput._testOverrides
+      : null;
   if (
     rawInput?.action === 'storage-health' ||
     rawInput?.action === 'storage-detail' ||
@@ -480,16 +484,16 @@ export async function executeRepoAction(upd, rawInput = {}, secondArg = undefine
     rawInput?.action === 'prepare-restore' ||
     rawInput?.action === 'archive-and-restart'
   ) {
-    return upd.handleStorageAction(rawInput.action, rawInput?._testOverrides || null, rawInput);
+    return upd.handleStorageAction(rawInput.action, testOverrides, rawInput);
   }
   if (rawInput?.action === 'restore-archive') {
-    return upd.handleRestoreArchiveAction(rawInput, rawInput?._testOverrides || null);
+    return upd.handleRestoreArchiveAction(rawInput, testOverrides);
   }
   if (rawInput?.action === 'storage-snooze') {
     return upd.handleStorageSnoozeAction(rawInput);
   }
   if (rawInput?.action === 'bootstrap-watcher') {
-    return handleBootstrapWatcherAction(upd, rawInput, rawInput?._testOverrides || null);
+    return handleBootstrapWatcherAction(upd, rawInput, testOverrides);
   }
   if (rawInput?.action === 'storage-auto-exit') {
     const enabled = rawInput?.autoArchiveOnExit === true || rawInput?.value === true || rawInput?.value === 'on';
@@ -500,13 +504,13 @@ export async function executeRepoAction(upd, rawInput = {}, secondArg = undefine
     }
     if (
       enabled &&
-      isWindowsHostSidecarJobObject(rawInput?._testOverrides || null) &&
-      (!isAutomatedTestRuntime() || rawInput?._testOverrides?.winBootstrap)
+      isWindowsHostSidecarJobObject(testOverrides) &&
+      (!isAutomatedTestRuntime() || testOverrides?.winBootstrap)
     ) {
       void ensureWindowsOutOfJobWatcherAsync({
         pluginDir: upd.rootDir,
-        allowCompile: rawInput?._testOverrides?.allowWatcherCompile !== false,
-        ...(rawInput?._testOverrides?.winBootstrap || {}),
+        allowCompile: testOverrides?.allowWatcherCompile !== false,
+        ...(testOverrides?.winBootstrap || {}),
       }).catch(() => {});
     }
     return { ok: Boolean(updated), action: 'storage-auto-exit', autoArchiveOnExit: enabled };

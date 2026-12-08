@@ -189,12 +189,10 @@ function stopWindowsWatcherInDirSync(watcherDir, { inspectFn = inspectProcessSyn
   const pidFile = path.join(dir, '.watch.pid');
   const pid = readWatcherPidFile(pidFile);
   if (pid > 0 && isPidAliveWithFn(pid, killFn)) {
-    let owned = true;
+    let owned = false;
     if (typeof inspectFn === 'function') {
       const info = inspectFn(pid, { platform });
-      if (info && info.imageName && !matchesExpectedDaemonSignature(info.imageName, info.commandLine || '')) {
-        owned = false;
-      }
+      owned = Boolean(info && info.imageName && matchesExpectedDaemonSignature(info.imageName, info.commandLine || ''));
     }
     if (owned) {
       try { killFn(pid); } catch {}
@@ -260,7 +258,7 @@ function ensurePluginManagedWatcherManifestSync(watcherDir, { version = '1.0.0',
       validators: {},
       removeExpression: '',
     };
-    const tmpPath = `${manifestPath}.${process.pid}.tmp`;
+    const tmpPath = `${manifestPath}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
     fs.renameSync(tmpPath, manifestPath);
     return true;
@@ -321,7 +319,7 @@ function buildAndInstallWindowsWatcherSync(opts = {}) {
     assertNoSymlinkChain(watcherExe, 'watcherExe');
     stopWindowsWatcherInDirSync(watcherDir, opts);
 
-    const tmpDest = `${watcherExe}.${process.pid}.tmp`;
+    const tmpDest = `${watcherExe}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     fs.copyFileSync(stagedExe, tmpDest);
     for (let attempt = 0; attempt < 4; attempt += 1) {
       try {
@@ -344,7 +342,7 @@ function buildAndInstallWindowsWatcherSync(opts = {}) {
       ensurePluginManagedWatcherManifestSync(watcherDir, { version: verTuple.version, overwrite: true });
       const markerPath = path.join(watcherDir, PLUGIN_MANAGED_WATCHER_MARKER);
       assertNoSymlinkChain(markerPath, 'watcher marker');
-      const tmpMarker = `${markerPath}.${process.pid}.tmp`;
+      const tmpMarker = `${markerPath}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
       fs.writeFileSync(
         tmpMarker,
         JSON.stringify(
