@@ -14,6 +14,7 @@ const {
   reconcileConfigAliases,
 } = require('../config/schema.cjs');
 const { minifySingleSource } = require('./js-string-pool.cjs');
+const { isSakuraPalette, wrapWithSakuraRefresh } = require('./sakura-pack.cjs');
 
 // Channel 1 自身实际消费的最小运行时 key 集（Omni / InlineDiff 均在各自独立通道内自带完整 8 语表，无需重复打入 Channel 1 bootCfg）
 const CH1_RUNTIME_UI_KEYS = Object.freeze([
@@ -234,6 +235,7 @@ function createCh1Templates({
           });
         }
         T(() => P('ProjectPartitions')?.[e?.projectPartitions === 'on' || e?.projectPartitions === true ? 'sync' : 'destroy']?.(e));
+        T(() => P('Dock')?.[off(e?.prismDock) ? 'destroy' : 'sync']?.(e));
         if (de) {
           if (e?.thoughtTranslate && e.thoughtTranslate !== 'off') de.setAttribute('data-ag-prism-thought-view', e.thoughtView === 'bilingual' ? 'bilingual' : 'immersive');
           else de.removeAttribute('data-ag-prism-thought-view');
@@ -269,10 +271,11 @@ function createCh1Templates({
       codeHash,
       __fromFile: true,
     };
-    return getConfigRefreshTemplate()
+    const expr = getConfigRefreshTemplate()
       .replace('__AG_REF_CFG__', () => JSON.stringify(bootCfg))
       .replace('__AG_REF_VER__', () => JSON.stringify(pluginVersion))
       .replace('__AG_REF_HASH__', () => JSON.stringify(codeHash));
+    return isSakuraPalette(config) ? wrapWithSakuraRefresh(expr, config, { rootDir }) : expr;
   }
 
   function getInjectWrapperTemplate() {
@@ -454,7 +457,7 @@ function createCh1Templates({
         j('__agPrismTelemetry,__agPrismEffortSlider,__agPrismThought,__agPrismOmni,__agPrismContextMenu' + (e ? ',' + e : ''), (k) => T(() => W[k]?.destroy?.()));
       };
       const s = () => {
-        m('__agPrism,__agPrismInlineDiff,__agPrismHostI18n,__agPrismPeriodicStub,__agPrismPeriodicPicker,__agPrismProjectPartitions,__agPrismCssMgr');
+        m('__agPrism,__agPrismInlineDiff,__agPrismHostI18n,__agPrismPeriodicStub,__agPrismPeriodicPicker,__agPrismProjectPartitions,__agPrismDock,__agPrismCssMgr');
         T(() => {
           const e = D.documentElement;
           j('data-ag-prism-host-i18n,data-ag-prism-periodic-picker,data-ag-pp-open,data-ag-cs-model-menu', (a) => e?.removeAttribute?.(a));

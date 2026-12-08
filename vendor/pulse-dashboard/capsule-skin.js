@@ -80,5 +80,150 @@
     return { paint, remove, clear, refresh, reconcile };
   }
 
-  return { palette, isDark, createStaticSkins };
+  const acCss = '.pv-ac-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 4px;padding:4px 0;border-top:1px solid rgba(128,128,128,.18);font-size:11px;}.pv-ac-lbl{opacity:.76;white-space:nowrap;}.pv-ac-est{opacity:.65;font-size:10px;margin-right:auto;white-space:nowrap;}.pv-ac-pills{display:flex;gap:3px;flex-wrap:wrap;}.pv-ac-b{border:1px solid rgba(128,128,128,.28);background:transparent;color:inherit;border-radius:999px;padding:1px 6px;font:inherit;font-size:10px;cursor:pointer;opacity:.75;}.pv-ac-b[aria-pressed="true"]{opacity:1;border-color:#38bdf8;color:#38bdf8;background:rgba(56,189,248,.14);font-weight:600;}';
+  const AC_VALS = ['off', '20', '40', '60', '80', '100'];
+  const AC_SK = 'agCs.autoCompact.v1';
+  let lastAcKey = '';
+  let lastAcSync = null;
+  let lastEstEl = null;
+  let prevTok = 0;
+  let emaTok = 0;
+
+  function readAc(doc, win) {
+    const a = doc?.documentElement?.getAttribute?.('data-ag-cs-auto-compact');
+    if (AC_VALS.includes(a)) return a;
+    try { const s = win?.localStorage?.getItem?.(AC_SK); if (AC_VALS.includes(s)) return s; } catch {}
+    return 'off';
+  }
+
+  function sv(win, k, v) {
+    try {
+      const b = win.__agPrismSetting || win.__agClaudeStyleSetting;
+      if (b) b(JSON.stringify({ key: k, value: v }));
+      win.__agPrism?.refreshConfig?.({ [k]: v });
+    } catch {}
+  }
+
+  function saveAc(doc, win, val) {
+    const x = AC_VALS.includes(val) ? val : 'off';
+    try { win?.localStorage?.setItem?.(AC_SK, x); } catch {}
+    try { doc?.documentElement?.setAttribute?.('data-ag-cs-auto-compact', x); } catch {}
+    sv(win, 'telemetryAutoCompact', x);
+    return x;
+  }
+
+  function putCp(doc, win, sc, submit) {
+    const sel = '[data-testid="agent-input-box"] [contenteditable="true"],[data-testid="agent-input-box"] textarea,[data-testid="agent-input-box"] input,[contenteditable="true"][role="textbox"]';
+    const ed = sc?.querySelector?.(sel) || doc?.querySelector?.(sel);
+    if (!ed) return false;
+    let ok = false;
+    try {
+      ed.focus?.();
+      if (/TEXT|INP/.test(ed.tagName)) {
+        ed.value = '/compact';
+        ed.dispatchEvent?.(new (win.Event || Event)('input', { bubbles: true }));
+        ok = true;
+      } else if (doc.execCommand?.('insertText', false, '/compact')) {
+        ok = true;
+      } else {
+        ed.textContent = '/compact';
+        ok = true;
+      }
+      if (submit) {
+        const KEv = win.KeyboardEvent || KeyboardEvent;
+        ed.dispatchEvent?.(new KEv('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+      }
+    } catch {}
+    return ok;
+  }
+
+  function mountAc(doc, win, afterEl) {
+    if (!doc?.createElement || !afterEl?.parentNode) return;
+    const root = afterEl.getRootNode?.() || doc.head || doc.documentElement;
+    if (root && typeof root.appendChild === 'function' && !root.querySelector?.('[data-pv-ac-css]')) {
+      try {
+        const st = doc.createElement('style');
+        st.setAttribute('data-pv-ac-css', '1');
+        st.textContent = acCss;
+        root.appendChild(st);
+      } catch {}
+    }
+    const row = doc.createElement('div');
+    row.className = 'pv-ac-row';
+    row.setAttribute('data-ag-pulse-injected', '1');
+    const lbl = doc.createElement('span');
+    lbl.className = 'pv-ac-lbl';
+    lbl.textContent = 'Auto /compact';
+    const est = doc.createElement('span');
+    est.className = 'pv-ac-est';
+    const pills = doc.createElement('div');
+    pills.className = 'pv-ac-pills';
+    const btns = AC_VALS.map((v) => {
+      const b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'pv-ac-b';
+      b.setAttribute('data-ac', v);
+      b.textContent = v === 'off' ? 'Off' : v + '%';
+      b.addEventListener('click', (e) => {
+        e?.stopPropagation?.();
+        saveAc(doc, win, v);
+        sync();
+      });
+      pills.appendChild(b);
+      return [v, b];
+    });
+    row.appendChild(lbl);
+    row.appendChild(est);
+    row.appendChild(pills);
+    afterEl.parentNode.insertBefore(row, afterEl.nextSibling);
+    function sync() {
+      const cur = readAc(doc, win);
+      for (const [v, b] of btns) b.setAttribute('aria-pressed', v === cur ? 'true' : 'false');
+    }
+    lastEstEl = est;
+    lastAcSync = sync;
+    sync();
+  }
+
+  function syncAc() {
+    if (typeof lastAcSync === 'function') lastAcSync();
+  }
+
+  function runAc(doc, win, sc, pct, streaming, hidden, usedTok, maxTok) {
+    const thr = Number(readAc(doc, win));
+    const u = Number(usedTok) || 0;
+    const m = Number(maxTok) || 0;
+    if (u > 0 && prevTok > 0 && u < prevTok * 0.7) { prevTok = u; emaTok = 0; }
+    else if (u > prevTok + 200 && !streaming) {
+      const d = u - prevTok;
+      if (prevTok > 0) emaTok = emaTok ? (emaTok * 0.65 + d * 0.35) : d;
+      prevTok = u;
+    } else if (!prevTok && u > 0) {
+      prevTok = u;
+    }
+    if (lastEstEl) {
+      const cap = thr > 0 ? (m * thr) / 100 : m;
+      if (emaTok > 100 && cap > u) lastEstEl.textContent = '~' + Math.max(1, Math.round((cap - u) / emaTok)) + 't';
+      else lastEstEl.textContent = '';
+    }
+    if (!(thr > 0)) return;
+    const cid = win?.location?.pathname || 'a';
+    const key = cid + ':' + thr;
+    if (pct < thr - 5 && lastAcKey === key) lastAcKey = '';
+    if (!(pct >= thr) || streaming || hidden || lastAcKey === key) return;
+    const sel = '[data-testid="agent-input-box"] [contenteditable="true"],[data-testid="agent-input-box"] textarea,[data-testid="agent-input-box"] input,[contenteditable="true"][role="textbox"]';
+    const ed = sc?.querySelector?.(sel) || doc?.querySelector?.(sel);
+    if (!ed || String(ed.value ?? ed.textContent ?? '').trim()) return;
+    lastAcKey = key;
+    putCp(doc, win, sc, true);
+  }
+
+  function tvSync(doc, attr, curMode, setVial) {
+    const tv = doc?.documentElement?.getAttribute?.(attr);
+    if ((tv === 'vial' || tv === 'bar') && tv !== curMode) setVial(tv === 'vial', 1);
+  }
+
+  const tm = (w, m) => sv(w, 'telemetryContextMode', m);
+
+  return { palette, isDark, createStaticSkins, sv, tm, putCp, mountAc, syncAc, runAc, tvSync };
 });

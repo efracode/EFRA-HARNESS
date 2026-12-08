@@ -447,6 +447,22 @@ const PROJECT_PARTITIONS_REMOVE_EXPRESSION = `(() => {
   return { ok: true, status: 'off' };
 })()`;
 
+const PRISM_DOCK_REMOVE_EXPRESSION = `(() => {
+  try { (window.__agPrismDock || globalThis.__agPrismDock)?.destroy?.(); } catch {}
+  try { document.getElementById?.('ag-prism-dock-host')?.remove?.(); } catch {}
+  try { document.getElementById?.('ag-prism-dock-trigger-css')?.remove?.(); } catch {}
+  try { document.getElementById?.('ag-prism-theme-toggle')?.remove?.(); } catch {}
+  try { document.querySelector?.('[data-testid="ag-prism-dock-trigger"]')?.remove?.(); } catch {}
+  try { document.documentElement?.removeAttribute?.('data-ag-dock-pinned'); } catch {}
+  try { document.documentElement?.style?.removeProperty?.('--ag-dock-push-right'); } catch {}
+  try { document.documentElement?.style?.removeProperty?.('--ag-dock-top'); } catch {}
+  for (const k of ['__agPrismDock', '__agPrismDockFactory', '__agPrismDockI18n', '__agPrismDockStyles', '__agPrismDockPanels', '__agPrismDockDdr4', '__agPrismMemGuard', '__agPrismDockTabs']) {
+    try { delete window[k]; } catch {}
+    try { delete globalThis[k]; } catch {}
+  }
+  return { ok: true, status: 'off' };
+})()`;
+
 const CHANNEL_TEARDOWN_MAP = Object.freeze({
   omni: OMNI_REMOVE_EXPRESSION,
   sidebar: SIDEBAR_REMOVE_EXPRESSION,
@@ -465,6 +481,7 @@ const CHANNEL_TEARDOWN_MAP = Object.freeze({
   workbenchEnhancer: WORKBENCH_ENHANCER_REMOVE_EXPRESSION,
   contextMenu: CONTEXT_MENU_REMOVE_EXPRESSION,
   projectPartitions: PROJECT_PARTITIONS_REMOVE_EXPRESSION,
+  prismDock: PRISM_DOCK_REMOVE_EXPRESSION,
 });
 
 module.exports = {
@@ -487,5 +504,6 @@ module.exports = {
   WORKBENCH_ENHANCER_REMOVE_EXPRESSION,
   CONTEXT_MENU_REMOVE_EXPRESSION,
   PROJECT_PARTITIONS_REMOVE_EXPRESSION,
+  PRISM_DOCK_REMOVE_EXPRESSION,
   CHANNEL_TEARDOWN_MAP,
 };

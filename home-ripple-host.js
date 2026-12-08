@@ -66,10 +66,11 @@
     const t = (isF(getAccentTone) ? getAccentTone() : null) || gH('data-ag-cs-accent') || 'follow';
     if (t === 'mono' || t === 'cobalt' || t === 'iris' || t === 'amber') return t;
     const pal = gH('data-ag-cs-palette') || 'obsidian';
+    if (pal === 'sakura') return 'sakura';
     return pal === 'warm' || pal === 'claude' || (!dark && pal === 'obsidian' && gH('data-ag-cs-light-preset') === 'alabaster') ? 'warm' : 'default';
   }
 
-  const defTok = (dark, sp) => ({ ink: dark ? [0, 230, 82] : [20, 120, 68], wave: dark ? [57, 255, 102] : sp === 'mono' ? [51, 65, 85] : sp === 'iris' ? [124, 58, 237] : sp === 'amber' ? [217, 119, 6] : sp === 'warm' ? [194, 89, 52] : [5, 150, 105], dark, fontFamily: 'ui-monospace, Consolas, monospace' });
+  const defTok = (dark, sp) => ({ ink: sp === 'sakura' ? (dark ? [229, 169, 201] : [194, 100, 144]) : dark ? [0, 230, 82] : [20, 120, 68], wave: sp === 'sakura' ? (dark ? [251, 207, 232] : [244, 114, 182]) : dark ? [57, 255, 102] : sp === 'mono' ? [51, 65, 85] : sp === 'iris' ? [124, 58, 237] : sp === 'amber' ? [217, 119, 6] : sp === 'warm' ? [194, 89, 52] : [5, 150, 105], dark, fontFamily: 'ui-monospace, Consolas, monospace' });
   function sampleTok(el) {
     const cs = el && typeof getComputedStyle === 'function' ? getComputedStyle(el) : null, dk = isDarkTheme(), t = defTok(dk, specMode(dk));
     if (!cs) return t;
@@ -85,6 +86,7 @@
     aB.x = on ? as.x : 0; aB.y = on ? as.y : 0; aB.radius = cp ? cp[7] : 230; aB.strength = on ? amb * (cp ? cp[3] : 1) * fd : 0; aB.active = on;
     return {
       ink: t.ink, wave: t.wave, dark: t.dark, fontFamily: t.fontFamily, conv: c,
+      glyphMode: gH('data-ag-cs-palette') === 'sakura' || sp === 'sakura' ? 'sakura' : 'ascii',
       alphaScale: cp ? (amb <= 0.001 ? 0 : cp[0]) : 1, nebulaLiftScale: cp ? cp[1] : 1, auraLiftScale: cp ? cp[2] : 1,
       prismStrength: amb * (sp === 'mono' ? 0.45 : 1) * (cp ? cp[8] : 1), ambientIntensity: amb, spectrum: sp, nebula: amb <= 0.001 ? false : undefined,
       aura: aB, auraPhase: (now || 0) * (cp ? 0.00045 + 0.00015 * cp[3] : 0.0006),

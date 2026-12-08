@@ -18,6 +18,11 @@ First stable **EFRA CUSTOM UI & EFRA HARNESS** release (`v1.0.9`) maintained by 
   - Symlink refusal (`assertNotSymbolicLink`) on installer/watcher targets, randomized atomic `.tmp` suffixes, fail-closed `stopWindowsWatcherInDirSync`, and `isAutomatedTestRuntime()` gating on internal `_testOverrides`.
   - 3-Layer Brand & Copyright Integrity Lock (`AGENTS.md`, `.github/CODEOWNERS`, SHA-256 lock in `test/gates/repo-hygiene.test.mjs`).
 - **Release Packaging**: Verified Windows installer (`efra-harness-installer.exe`) and AGY Dock plugin bundle (`efra-custom-ui-v1.0.9-agy-dock.zip`) with `SHA256SUMS.txt`.
+- **Adaptive Sakura Theme & Customizable Home Prefix**: Added `palette: "sakura"` (dark + light crystal/alabaster adaptive styling, procedural petal canvas with 0fps sleep, pink floral horizon matrix) and `homePromptPrefix` customization across all 9 locales.
+- **Full-Parity Right-Hand Dock (`Ch20 prismDock`) & Telemetry Upgrades**:
+  - Added slide-over Dock workbench (`Appearance`, `Wallpaper`, `Workspace`, `Mascot`, `AI`, `System`) with lazy Shadow DOM (`0 B` when off, `visibility:hidden` + `contain:layout style paint` when closed), **16GB DDR4 RAM Guard & Smart Trim**, **1-Click Vibe Switcher**, and **Per-Project Auto Profile**.
+  - Added `telemetryContextMode` (`vial` | `bar`), `telemetryAutoCompact` (`off` | `20%` | `40%` | `60%` | `80%` | `100%`), and `~Nt` turns-left estimator in both Dock and Context Window Popover.
+- **Anti-Lag Runtime & Secret-Serialization Hardening**: Worker WebGL2 steady-loop offload, `ui-runtime.js` prose leaf fast-skip, pre-baked Sakura petal sprites, and strict credential/prototype-pollution stripping on Dock config export/import.
 
 ### 中文更新摘要
 

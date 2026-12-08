@@ -567,12 +567,12 @@
     const schedRaf = () => { if (!prismRaf && !gapT && isFn(G.requestAnimationFrame)) prismRaf = requestAnimationFrame(flushPtr); };
     const clrRaf = () => { clrGap(); if (prismRaf) { isFn(G.cancelAnimationFrame) && cancelAnimationFrame(prismRaf); prismRaf = 0; } };
 
-    const SB_SEL = 'aside,[data-testid="sidebar-split"]>div:first-child,[data-testid="conversation-row-sidebar"],[data-testid="project-header"],[data-hover-card-popup]';
+    const SB_SEL = 'aside,#ag-prism-dock-host,[data-testid="sidebar-split"]>div:first-child,[data-testid="conversation-row-sidebar"],[data-testid="project-header"],[data-hover-card-popup]';
     let sbT = null, sbR = false, sbAt = 0;
     const inSb = (t, now) => {
       if (t && t === sbT && now - sbAt < 120) return sbR;
       let res = false;
-      try { res = !!t?.closest?.(SB_SEL); } catch { res = false; }
+      try { res = !!(t?.closest?.(SB_SEL) || (t?.getRootNode?.()?.host?.id === 'ag-prism-dock-host')); } catch { res = false; }
       sbT = t || null; sbR = res; sbAt = now;
       return res;
     };

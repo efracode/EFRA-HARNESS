@@ -20,6 +20,7 @@ const {
   extractValidChannelsMap,
 } = require('./cache-validate.cjs');
 const { createBundleCacheIo } = require('./bundle-cache-io.cjs');
+const { isSakuraPalette, wrapWithSakuraInject } = require('./sakura-pack.cjs');
 
 function createInitialBundleCacheStats() {
   const channelHitsByName = {};
@@ -513,7 +514,7 @@ function createBundleCache({
             },
             deferredExpr: expr,
           };
-          return expr;
+          return isSakuraPalette(config) ? wrapWithSakuraInject(expr, config, { rootDir }) : expr;
         }
       } catch {}
     }
@@ -559,7 +560,7 @@ function createBundleCache({
               };
             } catch {}
           }
-          return lookup.expr;
+          return isSakuraPalette(config) ? wrapWithSakuraInject(lookup.expr, config, { rootDir }) : lookup.expr;
         }
         if (!sourceHash) sourceHash = ensureSourceHash();
         if (!configHash) configHash = ensureConfigHash();
@@ -671,7 +672,7 @@ function createBundleCache({
       }
     }
 
-    return expr;
+    return isSakuraPalette(config) ? wrapWithSakuraInject(expr, config, { rootDir }) : expr;
   }
 
   return {

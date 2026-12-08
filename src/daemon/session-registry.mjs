@@ -312,6 +312,7 @@ export class SessionRegistry {
         entry.wallpaperSkipped = false;
         entry.suggesterSkipped = false;
         entry.projectPartitionsSkipped = false;
+        entry.prismDockSkipped = false;
         resetEntryForNewDocument(entry);
       };
 

@@ -35,6 +35,7 @@ const { createCoreChannelBuilders } = require('./src/channels/builders-core.cjs'
 const { createI18nChannelBuilders } = require('./src/channels/builders-i18n.cjs');
 const { createStudioChannelBuilders } = require('./src/channels/builders-studio.cjs');
 const { createAddonChannelBuilders } = require('./src/channels/builders-addons.cjs');
+const { createDockChannelBuilders } = require('./src/channels/builders-dock.cjs');
 const { createRuntimeChannelBuilders } = require('./src/channels/builders-runtime.cjs');
 const { createChannelRegistry } = require('./src/channels/registry.cjs');
 
@@ -102,8 +103,9 @@ const addonBuilders = createAddonChannelBuilders({
   bundleCache,
 });
 const runtimeBuilders = createRuntimeChannelBuilders({ rootDir: ROOT_DIR, readConfig: configStore.readConfig, bundleCache });
+const dockBuilders = createDockChannelBuilders({ rootDir: ROOT_DIR, readConfig: configStore.readConfig, bundleCache });
 const channelRegistry = createChannelRegistry({
-  builders: { ...coreBuilders, ...i18nBuilders, ...studioBuilders, ...addonBuilders, ...runtimeBuilders },
+  builders: { ...coreBuilders, ...i18nBuilders, ...studioBuilders, ...addonBuilders, ...runtimeBuilders, ...dockBuilders },
   readConfig: configStore.readConfig,
 });
 
@@ -253,6 +255,7 @@ module.exports = {
   DEFERRED_ROOT_MODULES: partPreprocess.DEFERRED_ROOT_MODULES,
   ...publicTeardown,
   ...runtimeBuilders,
+  ...dockBuilders,
   ...publicChannelRegistry,
 };
 

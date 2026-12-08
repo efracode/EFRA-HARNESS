@@ -284,7 +284,7 @@ const CHANNEL_STATIC_SPECS = Object.freeze([
   defineSpec({
     id: 'settings', channelNumber: 9, order: 90, tier: 'addon', injectMode: 'on-demand-rpc', precompileOnBoot: false,
     label: 'Settings Panel & Full Locales',
-    configKeys: ['language', 'performanceMode', 'ignoreReducedMotion', 'chatFont', 'chatFontCustom', 'codeFont', 'codeFontCustom', 'telemetryQuotaMode', 'homeGlow', 'projectPartitions'],
+    configKeys: ['language', 'performanceMode', 'ignoreReducedMotion', 'chatFont', 'chatFontCustom', 'codeFont', 'codeFontCustom', 'telemetryQuotaMode', 'telemetryContextMode', 'telemetryAutoCompact', 'homeLayout', 'homePromptPrefix', 'homeGlow', 'projectPartitions', 'prismDock'],
     files: [
       'src/runtime/i18n-tr-locale.js', 'i18n-locales.js', 'assets/brand-mark-svg.js', 'vendor/clawd-mascot/tavern-atlas-data.js',
       'vendor/clawd-mascot/octopath-stage-webgl.js', 'src/runtime/i18n-ext-beta4.js',
@@ -358,7 +358,7 @@ const CHANNEL_STATIC_SPECS = Object.freeze([
   }),
   defineSpec({
     id: 'telemetry', channelNumber: 13, order: 130, tier: 'runtime', topLevelPack: true, staticRuntimePack: true,
-    label: 'Telemetry Bar & Physical Vial', configKeys: ['telemetryModule', 'telemetryQuotaMode', 'language'],
+    label: 'Telemetry Bar & Physical Vial', configKeys: ['telemetryModule', 'telemetryQuotaMode', 'telemetryContextMode', 'telemetryAutoCompact', 'language'],
     files: ['vial-core.js', 'vendor/pulse-dashboard/capsule-skin.js', 'pulse-vial-bridge.js', 'vendor/pulse-dashboard/inline-fallback.js'],
     mountGlobal: '__agPrismTelemetry', respectSkippedByLiveCfg: true, budgetBytes: 128 * 1024,
     probeLines: [
@@ -447,6 +447,31 @@ const CHANNEL_STATIC_SPECS = Object.freeze([
     },
     defaultShouldEnable: (cfg) => cfg?.projectPartitions === 'on' || cfg?.projectPartitions === true,
     cfgSig: (cfg) => (cfg?.projectPartitions === 'on' || cfg?.projectPartitions === true ? 'on' : 'off'),
+  }),
+  defineSpec({
+    id: 'prismDock', channelNumber: 20, order: 200, tier: 'addon', topLevelPack: true,
+    label: 'EFRA Right-Hand Dock', configKeys: ['prismDock', 'language'],
+    files: [
+      'vendor/prism-dock/dock-i18n.js',
+      'vendor/prism-dock/dock-styles.js',
+      'vendor/prism-dock/dock-panels-ext.js',
+      'vendor/prism-dock/dock-ddr4-vibe.js',
+      'vendor/prism-dock/dock-tabs.js',
+      'vendor/prism-dock/dock-client.js',
+    ],
+    mountGlobal: '__agPrismDock', respectSkippedByLiveCfg: true, tracksSkippedNonHost: true, budgetBytes: 128 * 1024,
+    probeLines: [
+      'hasPrismDock: Boolean((window.__agPrismDock || globalThis.__agPrismDock) && !(window.__agPrismDock || globalThis.__agPrismDock).isDestroyed?.())',
+      "prismDockCodeHash: String((window.__agPrismDock || globalThis.__agPrismDock)?.__prismCodeHash || '')",
+    ],
+    fieldOverrides: {
+      skippedField: 'prismDockSkipped',
+      cdpShouldFn: 'shouldEnablePrismDock',
+      cdpBuildFn: 'buildPrismDockExpression',
+      cdpRemoveConst: 'PRISM_DOCK_REMOVE_EXPRESSION',
+    },
+    defaultShouldEnable: (cfg) => cfg?.prismDock !== 'off' && cfg?.prismDock !== false,
+    cfgSig: (cfg) => (cfg?.prismDock !== 'off' && cfg?.prismDock !== false ? 'on' : 'off'),
   }),
 ]);
 
@@ -556,6 +581,7 @@ function createChannelRegistry({ builders, readConfig }) {
     bindEntry('workbenchEnhancer', builders.shouldEnableWorkbenchEnhancer, builders.buildWorkbenchEnhancerChannelExpression),
     bindEntry('contextMenu', builders.shouldEnableContextMenu, builders.buildContextMenuChannelExpression),
     bindEntry('projectPartitions', builders.shouldEnableProjectPartitions, builders.buildProjectPartitionsExpression),
+    bindEntry('prismDock', builders.shouldEnablePrismDock, builders.buildPrismDockExpression),
   ]);
 
   const registryById = new Map(CHANNEL_REGISTRY.map((ch) => [ch.id, ch]));

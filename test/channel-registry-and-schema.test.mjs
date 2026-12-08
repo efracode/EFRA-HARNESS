@@ -193,6 +193,7 @@ test('CHANNEL_REGISTRY contract covers all 16 delayed/on-demand channels with va
     'workbenchEnhancer',
     'contextMenu',
     'projectPartitions',
+    'prismDock',
   ];
 
   const descriptors = cdp.getChannelDescriptors();
@@ -264,6 +265,7 @@ test('CHANNEL_REGISTRY contract covers all 16 delayed/on-demand channels with va
     sidebarRestyle: false,
     motionLevel: 'off',
     contextMenu: false,
+    prismDock: 'off',
   };
   assert.equal(cdp.findChannel('omni').shouldEnable(gatedOffCfg), false);
   assert.equal(cdp.findChannel('sidebar').shouldEnable(gatedOffCfg), false);
@@ -287,10 +289,12 @@ test('CHANNEL_REGISTRY contract covers all 16 delayed/on-demand channels with va
   assert.equal(cdp.findChannel('workbenchEnhancer').build(gatedOffCfg), '');
   assert.equal(cdp.findChannel('contextMenu').shouldEnable(gatedOffCfg), false);
   assert.equal(cdp.findChannel('contextMenu').build(gatedOffCfg), '');
+  assert.equal(cdp.findChannel('prismDock').shouldEnable(gatedOffCfg), false);
+  assert.equal(cdp.findChannel('prismDock').build(gatedOffCfg), '');
 
   const offReport = cdp.getChannelBudgetReport(gatedOffCfg, { noDiskCache: true });
   assert.equal(offReport.ok, true);
-  for (const id of ['omni', 'sidebar', 'swarmI18n', 'thought', 'periodicPicker', 'mascot', 'homeStudio', 'telemetry', 'effortSlider', 'workbenchEnhancer', 'contextMenu', 'projectPartitions']) {
+  for (const id of ['omni', 'sidebar', 'swarmI18n', 'thought', 'periodicPicker', 'mascot', 'homeStudio', 'telemetry', 'effortSlider', 'workbenchEnhancer', 'contextMenu', 'projectPartitions', 'prismDock']) {
     const row = offReport.channels.find((c) => c.id === id);
     assert.equal(row.enabled, false);
     assert.equal(row.bytes, 0);
@@ -516,10 +520,10 @@ test('Phase 4D: settings-panel schema aligns with schema.cjs, cdp.js prunes 8 zo
   assert.equal(rootAttrs.get('data-theme'), 'dark', 'REMOVE_EXPRESSION must NEVER delete host documentElement[data-theme]');
 });
 
-test('Native CdpClient.cs & CdpClient.swift align 100% bidirectionally with all 56 keys in src/config/schema.cjs', () => {
+test('Native CdpClient.cs & CdpClient.swift align 100% bidirectionally with all 60 keys in src/config/schema.cjs', () => {
   const schema = cdp.CONFIG_SCHEMA;
   const allSchemaKeys = Object.keys(schema).sort();
-  assert.equal(allSchemaKeys.length, 56, 'CONFIG_SCHEMA expected 56 keys');
+  assert.equal(allSchemaKeys.length, 60, 'CONFIG_SCHEMA expected 60 keys');
 
   const canonicalLangs = [...schema.language.values];
   const autoOnOff = ['auto', 'on', 'off'];

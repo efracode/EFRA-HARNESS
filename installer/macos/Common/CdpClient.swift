@@ -591,17 +591,17 @@ enum CdpHelper {
     // 单源声明式 Schema 表（与 src/config/schema.cjs 全部 56 键 100% 对齐）
     private static let enumSchemaSpecs: [(String, String, String)] = [
         ("language", "auto", "L"), ("lang", "auto", "L"),
-        ("palette", "obsidian", "host,obsidian,warm,hacker,claude"), ("lightPreset", "crystal", "crystal,alabaster"),
+        ("palette", "obsidian", "host,obsidian,warm,hacker,claude,sakura"), ("lightPreset", "crystal", "crystal,alabaster"),
         ("darkAuraStyle", "prism", "prism,neon"), ("motionLevel", "ultra", "off,subtle,standard,ultra"),
         ("performanceMode", "balanced", "balanced,performance,quality,auto,eco"), ("targetFps", "180", "60,120,180,native"),
-        ("telemetryModule", "auto", "A"), ("telemetryQuotaMode", "compact", "compact,both"),
+        ("telemetryModule","auto","A"),("telemetryQuotaMode","compact","compact,both"),("telemetryContextMode","vial","vial,bar"),("telemetryAutoCompact","off","off,20,40,60,80,100"),
         ("effortSliderModule", "auto", "A"), ("effortMemory", "on", "O"), ("periodicModelPicker", "standard", "standard,keyboard3d,off"),
         ("thoughtTranslate", "off", "off,machine,ai"), ("thoughtTrigger", "preload", "preload,expand"),
         ("homeLayout", "studio", "studio,classic,off"), ("homeMode", "studio", "studio,classic,off"),
         ("convRipple", "off", "off,subtle,medium,full"), ("ripple", "on", "O"), ("composer", "on", "O"),
         ("placeholderStyle", "studio", "studio,host"), ("promptStyle", "studio", "studio,host"),
         ("mascot", "off", "crab,minis,quad,quad-minis,dual,off"), ("logoInk", "accent", "accent,foreground"),
-        ("sidebar", "on", "O"), ("sidebarNavFold", "off", "off,on"), ("projectPartitions", "off", "O"),
+        ("sidebar", "on", "O"), ("sidebarNavFold", "off", "off,on"), ("projectPartitions", "off", "O"), ("prismDock", "on", "O"),
         ("scrollBottomMotion", "smooth", "smooth,instant"), ("accentTone", "follow", "follow,cobalt,iris,amber,mono"),
         ("cornerStyle", "balanced", "sharp,balanced,soft"), ("chatFont", "default", "default,system-sans,noto-sans,inter,harmony,custom"),
         ("codeFont", "default", "default,jetbrains,cascadia,sfmono,custom"), ("ambientIntensity", "100", "0,35,70,100"),
@@ -612,7 +612,7 @@ enum CdpHelper {
     ]
     private static let boolSchemaDefaultTrueKeys = ["homeRipple", "homeGlow", "composerRestyle", "sidebarRestyle", "smoothCaret", "contextMenu"]
     private static let boolSchemaDefaultFalseKeys = ["ignoreReducedMotion", "sidebarCompact", "codeLigatures", "autoArchiveOnExit"]
-    private static let stringSchemaKeys = ["chatFontCustom", "codeFontCustom"]
+    private static let stringSchemaKeys = ["chatFontCustom", "codeFontCustom", "homePromptPrefix"]
 
     private static func expandEnumSpec(_ spec: String) -> JsonValue {
         let items: [String]
@@ -769,7 +769,7 @@ enum CdpHelper {
         }
         for k in strictOnBoolKeys { if let v = out[k], (v.boolValue != nil || v.stringValue != nil) { out[k] = .bool(toStrictOnBool(v)) } }
         for k in notOffBoolKeys { if let v = out[k], (v.boolValue != nil || v.stringValue != nil) { out[k] = .bool(toBoolOnOff(v)) } }
-        for k in ["telemetryModule", "effortSliderModule", "effortMemory", "omniModule", "sidebarStudio", "autoUpdate", "sidebarNavFold", "projectPartitions"] {
+        for k in ["telemetryModule", "effortSliderModule", "effortMemory", "omniModule", "sidebarStudio", "autoUpdate", "sidebarNavFold", "projectPartitions", "prismDock"] {
             if let v = out[k], case .bool(let b) = v { out[k] = .string(b ? "on" : "off") }
         }
         if out["palette"]?.stringValue == "claude" { out["palette"] = .string("warm") }
@@ -784,6 +784,7 @@ enum CdpHelper {
         }
         if let cf = out["chatFontCustom"] { out["chatFontCustom"] = .string(sanitizeCustomFont(cf)) }
         if let kf = out["codeFontCustom"] { out["codeFontCustom"] = .string(sanitizeCustomFont(kf)) }
+        if let hp = out["homePromptPrefix"] { out["homePromptPrefix"] = .string(sanitizeCustomFont(hp)) }
         if let pv = out["pollIntervalMs"], let iv = extractSchemaInteger(pv) { out["pollIntervalMs"] = .int(iv) }
         return out
     }

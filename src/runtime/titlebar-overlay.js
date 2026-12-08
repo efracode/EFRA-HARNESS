@@ -170,7 +170,9 @@
         ? (dk ? ['#10100f', '#cec8bc'] : ['#ebe6dc', '#3f3830'])
         : pal === 'hacker'
           ? (dk ? ['#040806', '#8cd9a8'] : ['#e4f5ea', '#1e5236'])
-          : pal === 'host'
+          : pal === 'sakura'
+            ? (dk ? ['#141016', '#f472b6'] : ['#fff7fa', '#db2777'])
+            : pal === 'host'
             ? (dk ? ['#131313', '#fafafa'] : ['#ffffff', '#000000'])
             : (dk ? ['#09090b', '#c4c4ce'] : lp === 'alabaster' ? ['#ebe6dc', '#3f3830'] : ['#e8eef6', '#334155']);
 

@@ -107,6 +107,7 @@ test('Law 4+: Declarative CHANNEL_REGISTRY multi-channel payloads stay within pe
     contextMenu: true,
     sidebarNavFold: true,
     projectPartitions: 'on',
+    prismDock: 'on',
     scrollBottomMotion: 'on',
     sidebarRestyle: true,
   };
@@ -134,9 +135,10 @@ test('Law 4+: Declarative CHANNEL_REGISTRY multi-channel payloads stay within pe
     motionLevel: 'off',
     contextMenu: false,
     projectPartitions: 'off',
+    prismDock: 'off',
   };
   const offReport = cdp.getChannelBudgetReport(offloadedDisabledCfg, { noDiskCache: true });
-  for (const id of ['telemetry', 'effortSlider', 'workbenchEnhancer', 'contextMenu', 'projectPartitions']) {
+  for (const id of ['telemetry', 'effortSlider', 'workbenchEnhancer', 'contextMenu', 'projectPartitions', 'prismDock']) {
     const ch = cdp.findChannel(id);
     assert.ok(ch, `Offloaded channel ${id} must be registered`);
     assert.equal(ch.shouldEnable(offloadedDisabledCfg), false, `${id} shouldEnable must be false when gated off`);

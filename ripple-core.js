@@ -132,6 +132,7 @@
     3: [[91, 33, 182], [139, 92, 246], [165, 138, 248], [221, 214, 254]],
     4: [[146, 64, 14], [217, 119, 6], [242, 184, 75], [253, 230, 138]],
     5: [[100, 116, 139], [148, 163, 184], [203, 213, 225], [241, 245, 249]],
+    7: [[244, 143, 198], [249, 168, 212], [251, 207, 232], [254, 229, 242]],
   };
   const GLYPH_SPECTRA_LIGHT = {
     0: SPECTRUM_LIGHT,
@@ -140,6 +141,7 @@
     3: [[76, 29, 149], [109, 40, 217], [124, 58, 237], [147, 51, 234]],
     4: [[120, 53, 15], [180, 83, 9], [217, 119, 6], [234, 88, 12]],
     5: [[30, 41, 59], [51, 65, 85], [71, 85, 105], [100, 116, 139]],
+    7: [[219, 39, 119], [236, 72, 153], [244, 114, 182], [249, 168, 212]],
   };
   function spectrumRgb(t, out, dark = true, spectrumCode = 0) {
     const bank = dark === false ? GLYPH_SPECTRA_LIGHT : GLYPH_SPECTRA_DARK;
@@ -669,14 +671,61 @@ color = vec4(rgb * a, a);
       strength: cfg ? M.max(0, M.min(1, Number(cfg.strength ?? 1))) : 0,
     };
   }
+  function drawSakuraGlyphAtlas(ctx, count, cw, ch) {
+    if (!ctx || typeof ctx.ellipse !== 'function') return false;
+    const tau = 6.2831853;
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < count; i++) {
+      const cx = i * cw + cw * 0.5, cy = ch * (0.28 + 0.44 * (((i * 7) % 11) / 10));
+      const kind = i % 5, rot = ((i * 1.17) % tau);
+      if (kind === 0 || kind === 2 || kind === 4) {
+        const pn = kind === 4 ? 4 : 5, r = kind === 4 ? 2.45 : 3.05;
+        for (let k = 0; k < pn; k++) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot + (k * tau) / pn);
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.54, r * 0.28, r * 0.46, 0, 0, tau);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.23, 0, tau);
+        ctx.fill();
+        ctx.restore();
+        if (i % 3 === 0) {
+          ctx.beginPath();
+          ctx.arc(cx + (i & 1 ? 1.5 : -1.5), cy < ch * 0.5 ? ch - 2.6 : 2.6, 0.85, 0, tau);
+          ctx.fill();
+        }
+      } else {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.moveTo(0, -2.9);
+        ctx.bezierCurveTo(2.15, -1.6, 1.9, 1.35, 0.55, 2.6);
+        ctx.lineTo(0, 1.7);
+        ctx.lineTo(-0.55, 2.6);
+        ctx.bezierCurveTo(-1.9, 1.35, -2.15, -1.6, 0, -2.9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    return true;
+  }
   function packFieldDrawParams(pal, rd) {
     const amb = clampFinite(pal.ambientIntensity, 1, 0, 1), sc = Number(pal.spectrumCode ?? 0);
+    const gm = pal.glyphMode === 'sakura' || (pal.glyphMode == null && sc === 7) ? 1 : 0;
     const st = getGlyphSpectrumStops(pal.dark, sc), au = pal.aura?.active ? pal.aura : null;
     const neb = pal.nebula, nL = pal.nebulaLiftScale ?? 1;
     const mkN = (b) => (b ? [b.x * rd, b.y * rd, b.radius * rd, b.strength * amb] : [0, 0, 1, 0]);
     const n255 = (c) => [c[0] / 255, c[1] / 255, c[2] / 255];
     return {
-      font: pal.fontFamily || 'monospace', dpr: rd, lightMode: pal.dark === false ? 1 : 0, ink: n255(pal.ink), wave: n255(pal.wave),
+      font: pal.fontFamily || 'monospace', dpr: rd, glyphMode: gm, lightMode: pal.dark === false ? 1 : 0, ink: n255(pal.ink), wave: n255(pal.wave),
       aura: au ? [Number(au.x || 0) * rd, Number(au.y || 0) * rd, M.max(1, Number(au.radius || 230)) * rd, clampFinite(au.strength, 1, 0, 1) * amb] : [0, 0, 230 * rd, 0],
       optics: [RIPPLE.auraTint * (sc === 5 ? 0.55 : 1), RIPPLE.prismTint * (sc === 5 ? 0.45 : 1), RIPPLE.prismCap, pal.prismStrength],
       auraLift: RIPPLE.auraLift * amb * (pal.auraLiftScale ?? 1), auraPhase: pal.auraPhase || 0,
@@ -728,15 +777,17 @@ color = vec4(rgb * a, a);
       if (uniforms.uIdleMetrics) gl.uniform4f(uniforms.uIdleMetrics, RIPPLE.cellWidth, RIPPLE.cellHeight, 1 / RIPPLE.cloudScale, 1 / RIPPLE.breathScale);
       atlasKey = '';
     }
-    function buildAtlas(font, dpr) {
-      const key = font + '|' + dpr;
+    function buildAtlas(font, dpr, gm) {
+      const mTag = gm ? 1 : 0, key = font + '|' + dpr + '|' + mTag;
       if (key === atlasKey) return;
       const w = M.ceil(RIPPLE.cellWidth * dpr), h = M.ceil(RIPPLE.cellHeight * dpr);
       atlasCanvas.width = w * GLYPHS.length; atlasCanvas.height = h;
       atlasContext.setTransform(w / RIPPLE.cellWidth, 0, 0, h / RIPPLE.cellHeight, 0, 0);
       atlasContext.clearRect(0, 0, RIPPLE.cellWidth * GLYPHS.length, RIPPLE.cellHeight);
-      atlasContext.font = `${RIPPLE.fontSize}px ${font}`; atlasContext.textBaseline = 'middle'; atlasContext.textAlign = 'center'; atlasContext.fillStyle = '#fff';
-      for (let i = 0; i < GLYPHS.length; i++) atlasContext.fillText(GLYPHS[i], i * RIPPLE.cellWidth + RIPPLE.cellWidth / 2, RIPPLE.cellHeight / 2);
+      if (!mTag || !drawSakuraGlyphAtlas(atlasContext, GLYPHS.length, RIPPLE.cellWidth, RIPPLE.cellHeight)) {
+        atlasContext.font = `${RIPPLE.fontSize}px ${font}`; atlasContext.textBaseline = 'middle'; atlasContext.textAlign = 'center'; atlasContext.fillStyle = '#fff';
+        for (let i = 0; i < GLYPHS.length; i++) atlasContext.fillText(GLYPHS[i], i * RIPPLE.cellWidth + RIPPLE.cellWidth / 2, RIPPLE.cellHeight / 2);
+      }
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, atlasTexture);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
       gl.uniform2f(uniforms.atlasCell, w, h); gl.uniform1f(uniforms.glyphCount, GLYPHS.length);
@@ -754,7 +805,7 @@ color = vec4(rgb * a, a);
       draw(palette, dpr, uploadCells = true) {
         if (!program || gl.isContextLost?.()) return;
         const p = packFieldDrawParams(palette, dpr);
-        buildAtlas(p.font, dpr);
+        buildAtlas(p.font, dpr, p.glyphMode);
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(uniforms.size, canvas.width, canvas.height);
         gl.uniform2f(uniforms.grid, cols, rowsN);
@@ -789,8 +840,8 @@ color = vec4(rgb * a, a);
       { x: 0, y: 0, r: 1, r2: 1, s: 0, hue: 0 },
     ];
     let mask = null, atlasKey = '', gw = 1, gh = 1, image = null, pixels = null;
-    function buildAtlas(font, dpr) {
-      const key = font + '|' + dpr;
+    function buildAtlas(font, dpr, gm) {
+      const mTag = gm ? 1 : 0, key = font + '|' + dpr + '|' + mTag;
       if (key === atlasKey && mask) return;
       const { cellWidth, cellHeight } = RIPPLE;
       gw = M.max(1, M.ceil(cellWidth * dpr));
@@ -799,12 +850,14 @@ color = vec4(rgb * a, a);
       atlas.height = gh;
       atlasCtx.setTransform(gw / cellWidth, 0, 0, gh / cellHeight, 0, 0);
       atlasCtx.clearRect(0, 0, cellWidth * GLYPHS.length, cellHeight);
-      atlasCtx.font = `${RIPPLE.fontSize}px ${font}`;
-      atlasCtx.textBaseline = 'middle';
-      atlasCtx.textAlign = 'center';
-      atlasCtx.fillStyle = '#fff';
-      for (let i = 0; i < GLYPHS.length; i++) {
-        atlasCtx.fillText(GLYPHS[i], i * cellWidth + cellWidth / 2, cellHeight / 2);
+      if (!mTag || !drawSakuraGlyphAtlas(atlasCtx, GLYPHS.length, cellWidth, cellHeight)) {
+        atlasCtx.font = `${RIPPLE.fontSize}px ${font}`;
+        atlasCtx.textBaseline = 'middle';
+        atlasCtx.textAlign = 'center';
+        atlasCtx.fillStyle = '#fff';
+        for (let i = 0; i < GLYPHS.length; i++) {
+          atlasCtx.fillText(GLYPHS[i], i * cellWidth + cellWidth / 2, cellHeight / 2);
+        }
       }
       const src = atlasCtx.getImageData(0, 0, atlas.width, gh).data;
       const stride = atlas.width;
@@ -836,7 +889,7 @@ color = vec4(rgb * a, a);
         return true;
       },
       draw(palette, dpr) {
-        buildAtlas(palette.fontFamily, dpr);
+        buildAtlas(palette.fontFamily, dpr, palette.glyphMode === 'sakura' || palette.spectrumCode === 7 || palette.spectrum === 'sakura' ? 1 : 0);
         ensureImage();
         pixels.fill(0);
         const W = image.width;
@@ -1162,6 +1215,7 @@ color = vec4(rgb * a, a);
       effective.aura = ambient <= 0.001 ? null : (palette.aura || null);
       effective.ambientIntensity = ambient;
       effective.spectrumCode = specCode;
+      effective.glyphMode = palette.glyphMode || (specCode === 7 ? 'sakura' : 'ascii');
       effective.alphaScale = cl01(palette.alphaScale, c ? (ambient <= 0.001 ? 0 : 0.85) : 1);
       effective.nebulaLiftScale = cl01(palette.nebulaLiftScale, c ? 0.75 : 1);
       effective.auraLiftScale = cl01(palette.auraLiftScale, c ? 0.75 : 1);
@@ -1455,6 +1509,7 @@ color = vec4(rgb * a, a);
     mono: 5,
     graphite: 5,
     neon: 6,
+    sakura: 7,
   });
 
   const HORIZON_SEMANTIC_MODES = Object.freeze({
@@ -1472,7 +1527,7 @@ color = vec4(rgb * a, a);
     const key = String(v || '').trim().toLowerCase();
     return Object.prototype.hasOwnProperty.call(tbl, key) ? tbl[key] : 0;
   };
-  const resolveHorizonSpectrumCode = (m) => resolveCode(m, HORIZON_SPECTRUM_MODES, 6);
+  const resolveHorizonSpectrumCode = (m) => resolveCode(m, HORIZON_SPECTRUM_MODES, 7);
   const resolveHorizonSemanticCode = (s) => resolveCode(s, HORIZON_SEMANTIC_MODES, 3);
 
   function resolveHorizonDpr(devicePixelRatio = 1, baseScale = 0.72, modeOrDoc) {
@@ -1493,6 +1548,7 @@ color = vec4(rgb * a, a);
       const ga = (k) => html.getAttribute(k), ac = resolveHorizonSpectrumCode(ga('data-ag-cs-accent'));
       if (ac) return ac;
       const pal = String(ga('data-ag-cs-palette') || '').trim().toLowerCase();
+      if (pal === 'sakura') return 7;
       if (pal === 'warm' || pal === 'claude') return 1;
       if (!dark && String(ga('data-ag-cs-light-preset') || '').trim().toLowerCase() === 'alabaster') return 1;
       if (dark && ga('data-ag-cs-dark-aura-style') === 'neon') return 6;
@@ -1752,6 +1808,7 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
     [1, [0.82, 0.545, 0.2], [0.949, 0.722, 0.294]],
     [1, [0.62, 0.659, 0.725], [0.847, 0.878, 0.929]],
     [0, [0, 0, 0], [0, 0, 0]],
+    [1, [0.957, 0.561, 0.776], [0.992, 0.808, 0.902]],
   ];
   const _H_PRISM_D = [
     [0, [0, 0, 0], [0, 0, 0]],
@@ -1761,6 +1818,7 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
     [1, [0.949, 0.722, 0.294], [0.933, 0.682, 0.365]],
     [1, [0.62, 0.659, 0.725], [0.847, 0.878, 0.929]],
     [2, [0, 0, 0], [0, 0, 0]],
+    [1, [0.976, 0.659, 0.831], [0.996, 0.898, 0.949]],
   ];
   const _H_LIGHT = [
     [0, [0.145, 0.388, 0.922], [0.008, 0.518, 0.78]],
@@ -1770,6 +1828,7 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
     [1, [0.851, 0.467, 0.024], [0.706, 0.325, 0.035]],
     [4, [0.267, 0.318, 0.4], [0.416, 0.475, 0.569]],
     [1, [0.851, 0.467, 0.024], [0.706, 0.325, 0.035]],
+    [1, [0.957, 0.447, 0.714], [0.988, 0.745, 0.875]],
   ];
   const _H_SEM_D = {
     1: [[0.949, 0.722, 0.294], [0.95985, 0.76155, 0.3591]],
@@ -1781,15 +1840,15 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
     2: [[0.863, 0.149, 0.149], [0.77795, 0.13535, 0.13885]],
     3: [[0.02, 0.588, 0.412], [0.01496, 0.5586, 0.56656]],
   };
-  const _HSL = { 0: [.361, .776, .988], 1: [.933, .682, .365], 5: [.847, .878, .929] };
-  const _HCL = { 0: [.839, .933, 1], 1: _HSL[1], 5: _HSL[5] };
-  const _HHA = { 0: [.19956, .36224, .92312], 1: [.635, .247, .141], 5: [.267, .318, .4] };
+  const _HSL = { 0: [.361, .776, .988], 1: [.933, .682, .365], 5: [.847, .878, .929], 7: [.988, .761, .882] };
+  const _HCL = { 0: [.839, .933, 1], 1: _HSL[1], 5: _HSL[5], 7: [.996, .906, .957] };
+  const _HHA = { 0: [.19956, .36224, .92312], 1: [.635, .247, .141], 5: [.267, .318, .4], 7: [.957, .447, .714] };
   const _HG3 = 'baseA,baseB,prismA,prismB,lightA,lightB,surgeLead,chimeLead,hotAnchor,semA,semB'.split(',');
   const _uCap = (k) => 'u' + k[0].toUpperCase() + k.slice(1);
   function computeHorizonUniforms(dark, presence, prism, surge, speed, spectrumCode, semanticCode) {
     const sp = surge > 1e-4 ? M.min(1, M.max(0, surge)) : 0, cp = surge < -1e-4 ? M.min(1, M.max(0, -surge)) : 0;
     const p1m = sp > 0 ? M.pow(1 - sp, 1.45) : cp > 0 ? M.pow(1 - cp, 1.35) : 1;
-    const sc = M.max(0, M.min(6, M.round(Number(spectrumCode) || 0))), semId = M.floor((Number(semanticCode) || 0) + .001);
+    const sc = M.max(0, M.min(7, M.round(Number(spectrumCode) || 0))), semId = M.floor((Number(semanticCode) || 0) + .001);
     const bd = _H_BASE_D[sc] || _H_BASE_D[0], pd = _H_PRISM_D[sc] || _H_PRISM_D[0], ld = _H_LIGHT[sc] || _H_LIGHT[0];
     const semPair = (dark ? _H_SEM_D : _H_SEM_L)[semId < 1.5 ? 1 : semId < 2.5 ? 2 : 3];
     return {
@@ -1839,6 +1898,7 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
     if (semanticCode === 1) return dark ? s(242 + 8 * w, 184 + 28 * w, 75 + 47 * w) : s(217 - 37 * w, 119 - 36 * w, 6 + 3 * w);
     if (semanticCode === 2) return dark ? s(217 - 41 * w, 88 - 28 * w, 93 - 25 * w) : s(220 - 62 * w, 38 - 10 * w, 38 - 8 * w);
     if (semanticCode >= 3) return dark ? s(80 + 12 * w, 190 + 8 * w, 147 + 105 * w) : s(5 - 3 * w, 150 - 18 * w, 105 + 94 * w);
+    if (spectrumCode === 7) return dark ? s(244 + 9 * w, 143 + 63 * w, 198 + 32 * w) : s(244 - 16 * w, 114 + 46 * w, 182 + 28 * w);
     if (spectrumCode === 6) return horizonPrismRgb(phase, out, 2);
     if (spectrumCode === 5) return dark ? s(158 + 58 * w, 168 + 56 * w, 185 + 52 * w) : s(68 + 38 * w, 81 + 40 * w, 102 + 43 * w);
     if (spectrumCode === 4) return dark ? s(209 + 33 * w, 139 + 45 * w, 51 + 24 * w) : s(217 - 37 * w, 119 - 36 * w, 6 + 3 * w);
@@ -2112,7 +2172,7 @@ outColor=clamp(vec4(premulRgb,outAlpha),0.,1.);
   return {
     RIPPLE, SPECTRUM, SPECTRUM_LIGHT, HORIZON_SPECTRUM, HORIZON_PRISM_STOPS, HORIZON_DAYLIGHT_STOPS,
     HORIZON_SPECTRUM_MODES, HORIZON_SEMANTIC_MODES, HORIZON_FRAGMENT_SHADER, GLOW_VERT_SHADER, GLOW_FRAG_SHADER,
-    VERTEX_SHADER, FRAGMENT_SHADER, WORKER_SHADERS, getGlyphSpectrumStops, computeHorizonUniforms, packFieldDrawParams, detectHostSpectrumCode,
+    VERTEX_SHADER, FRAGMENT_SHADER, WORKER_SHADERS, getGlyphSpectrumStops, computeHorizonUniforms, packFieldDrawParams, detectHostSpectrumCode, drawSakuraGlyphAtlas,
     DEFAULT_HORIZON_AURA, GLYPHS, TANH_LUT, fTanh, hash, valueNoise, fractalNoise, glyphIndex, cloudClear, patchClear,
     spectrumRgb, horizonPrismRgb, resolveHorizonSpectrumCode, resolveHorizonSemanticCode, resolveHorizonDpr,
     computeNebulaLobes, createWaveField, parseCssColorToRgb, parseAmbientScale, createGlyphField, mountBrandHorizonGlow,

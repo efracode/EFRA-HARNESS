@@ -56,7 +56,7 @@ function normalizeMascotConfigValue(raw) {
 const CONFIG_SCHEMA = Object.freeze({
   language: Object.freeze({ type: 'enum', values: CANONICAL_LANG_VALUES, default: 'auto', aliasPair: 'lang', aliasKind: 'string' }),
   lang: Object.freeze({ type: 'enum', values: CANONICAL_LANG_VALUES, default: 'auto', aliasOf: 'language' }),
-  palette: Object.freeze({ type: 'enum', values: Object.freeze(['host', 'obsidian', 'warm', 'hacker', 'claude']), default: 'obsidian', legacyMap: Object.freeze({ claude: 'warm' }) }),
+  palette: Object.freeze({ type: 'enum', values: Object.freeze(['host', 'obsidian', 'warm', 'hacker', 'claude', 'sakura']), default: 'obsidian', legacyMap: Object.freeze({ claude: 'warm' }) }),
   lightPreset: Object.freeze({ type: 'enum', values: Object.freeze(['crystal', 'alabaster']), default: 'crystal' }),
   darkAuraStyle: Object.freeze({ type: 'enum', values: Object.freeze(['prism', 'neon']), default: 'prism' }),
   motionLevel: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'subtle', 'standard', 'ultra']), default: 'ultra' }),
@@ -65,12 +65,15 @@ const CONFIG_SCHEMA = Object.freeze({
   targetFps: Object.freeze({ type: 'enum', values: Object.freeze(['60', '120', '180', 'native']), default: '180' }),
   telemetryModule: Object.freeze({ type: 'enum', values: AUTO_ON_OFF_VALUES, default: 'auto', coerceBoolToOnOff: true }),
   telemetryQuotaMode: Object.freeze({ type: 'enum', values: Object.freeze(['compact', 'both']), default: 'compact' }),
+  telemetryContextMode: Object.freeze({ type: 'enum', values: Object.freeze(['vial', 'bar']), default: 'vial' }),
+  telemetryAutoCompact: Object.freeze({ type: 'enum', values: Object.freeze(['off', '20', '40', '60', '80', '100']), default: 'off' }),
   effortSliderModule: Object.freeze({ type: 'enum', values: AUTO_ON_OFF_VALUES, default: 'auto', coerceBoolToOnOff: true }),
   effortMemory: Object.freeze({ type: 'enum', values: ON_OFF_VALUES, default: 'on', coerceBoolToOnOff: true }),
   periodicModelPicker: Object.freeze({ type: 'enum', values: Object.freeze(['standard', 'keyboard3d', 'off']), default: 'standard', legacyMap: Object.freeze({ on: 'standard', '2d': 'standard', '3d': 'keyboard3d', lowpower: 'standard' }) }),
   thoughtTranslate: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'machine', 'ai']), default: 'off' }),
   thoughtTrigger: Object.freeze({ type: 'enum', values: Object.freeze(['preload', 'expand']), default: 'preload' }),
   homeLayout: Object.freeze({ type: 'enum', values: Object.freeze(['studio', 'classic', 'off']), default: 'studio', aliasPair: 'homeMode', aliasKind: 'string' }),
+  homePromptPrefix: Object.freeze({ type: 'string', default: '', maxLength: 160 }),
   homeMode: Object.freeze({ type: 'enum', values: Object.freeze(['studio', 'classic', 'off']), default: 'studio', aliasOf: 'homeLayout' }),
   homeRipple: Object.freeze({ type: 'boolean', default: true, aliasPair: 'ripple', aliasKind: 'boolOnOff' }),
   homeGlow: Object.freeze({ type: 'boolean', default: true, stringBoolMode: 'notOff' }),
@@ -87,6 +90,7 @@ const CONFIG_SCHEMA = Object.freeze({
   sidebarCompact: Object.freeze({ type: 'boolean', default: false, stringBoolMode: 'strictOn' }),
   sidebarNavFold: Object.freeze({ type: 'enum', values: Object.freeze(['off', 'on']), default: 'off', coerceBoolToOnOff: true }),
   projectPartitions: Object.freeze({ type: 'enum', values: ON_OFF_VALUES, default: 'off', coerceBoolToOnOff: true }),
+  prismDock: Object.freeze({ type: 'enum', values: ON_OFF_VALUES, default: 'on', coerceBoolToOnOff: true }),
   smoothCaret: Object.freeze({ type: 'boolean', default: true, stringBoolMode: 'notOff' }),
   scrollBottomMotion: Object.freeze({ type: 'enum', values: Object.freeze(['smooth', 'instant']), default: 'smooth' }),
   contextMenu: Object.freeze({ type: 'boolean', default: true, stringBoolMode: 'notOff' }),
@@ -282,7 +286,7 @@ function reconcileConfigAliases(raw) {
     if (normMascot !== null) out.mascot = normMascot;
   }
 
-  for (const strKey of ['chatFontCustom', 'codeFontCustom']) {
+  for (const strKey of ['chatFontCustom', 'codeFontCustom', 'homePromptPrefix']) {
     if (has(strKey)) {
       const maxLen = CONFIG_SCHEMA[strKey].maxLength || 160;
       out[strKey] = typeof out[strKey] === 'string' ? out[strKey].replace(/[\0\r\n]/g, '').slice(0, maxLen) : '';

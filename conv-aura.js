@@ -111,7 +111,7 @@
   }
 
   const OPTICS_BUF = { strength: 0, reach: 0.5, prism: 0, surge: 0, speed: 0, semantic: 'none', frameMs: 110 };
-  const DRAW_EXTRA_BUF = { reach: 0.5, prism: 0, surge: 0, speed: 0, semantic: 'none', ambientIntensity: 1, still: false, spectrum: undefined };
+  const DRAW_EXTRA_BUF = { reach: 0.5, prism: 0, surge: 0, speed: 0, semantic: 'none', ambientIntensity: 1, still: false, continuous: false, spectrum: undefined };
 
   function fillOptics(out, strength, reach, prism, surge, speed, semantic, frameMs) {
     out.strength = strength; out.reach = reach; out.prism = prism; out.surge = surge;
@@ -183,7 +183,7 @@
       const extra = DRAW_EXTRA_BUF;
       extra.reach = opt.reach; extra.prism = opt.prism; extra.surge = opt.surge; extra.speed = opt.speed;
       extra.semantic = opt.semantic || 'none'; extra.ambientIntensity = ambientIntensity;
-      extra.still = !!(still); extra.spectrum = spectrum !== undefined && spectrum !== null ? spectrum : undefined;
+      extra.still = !!(still); extra.continuous = !!(opt.continuous && !still); extra.spectrum = spectrum !== undefined && spectrum !== null ? spectrum : undefined;
       if (still && isF(glow.drawStaticSnapshot)) {
         extra.still = true;
         glow.drawStaticSnapshot(now, dark, opt.strength, extra);
@@ -490,7 +490,7 @@
         if (wm?.mountManagedGlow) {
           g = wm.mountManagedGlow({
             getCanvas: () => glowCanvas, swapCanvas: swapCv, rippleCore, doc: getD() || docRef,
-            prefer2D: !!p2d, allowWorker: !workerFailed, antialias: false, onContextLost: onLost,
+            prefer2D: !!p2d, allowWorker: !workerFailed, workerAutoLoop: true, antialias: false, onContextLost: onLost,
             onFallbackDone: () => { workerFailed = true; if (isDestroyed() || convAura !== state) return; try { state.glow?.dispose?.(); } catch {} mountGlow(0, 1); resyncGlow(); },
             onUpgradeReady: () => { if (!isDestroyed() && convAura === state && !workerFailed && state.glow?.mode === 'webgl2') { mountGlow(0, 1); resyncGlow(); } },
           });
@@ -630,10 +630,11 @@
         const sGpu = isGpu && isF(getMinFrameGapMs), rawPG = rw()?.getPerfMinGapMs?.(getD() || docRef) || 0;
         const pGap = rawPG > 0 ? rawPG * 0.88 : (isPerf() ? 14.5 : 0), minG = sGpu ? M.max(pGap, Number(getMinFrameGapMs()) || 0) : pGap;
         const preSl = !inLift && (phase === 'idle' || phase === 'awaiting-decision' || phase === 'long-task-complete');
-        const sAct = sGpu && !preSl, sPre = sGpu && preSl, burst = inLift || phase === 'start';
-        const sMs = sPre ? M.max(33, minG) : sAct ? M.max(16, minG) : (phase === 'idle' ? M.max(160, opt.frameMs || 160) : opt.frameMs || 32);
+        const wAuto = isWorkerGlow() && !isPerf() && state.glow?.mode === 'worker-webgl2';
+        const sAct = sGpu && !preSl && !wAuto, sPre = sGpu && preSl && !wAuto, burst = inLift || phase === 'start';
+        const sMs = wAuto ? 250 : sPre ? M.max(33, minG) : sAct ? M.max(16, minG) : (phase === 'idle' ? M.max(160, opt.frameMs || 160) : opt.frameMs || 32);
         const bGap = M.max(minG, inLift ? 16 : 20);
-        const effG = sPre ? M.max(31, sMs - 2) : sAct ? M.max(14.5, minG) : burst ? bGap : M.max(minG, M.max(0, sMs - 2));
+        const effG = wAuto ? 250 : sPre ? M.max(31, sMs - 2) : sAct ? M.max(14.5, minG) : burst ? bGap : M.max(minG, M.max(0, sMs - 2));
 
         const pEl = now - state.phaseAt;
         const stDec = flow && phase === 'awaiting-decision' && pEl >= DEC_MS;
@@ -673,6 +674,7 @@
           return enterAuraSleep();
         }
         const still = !flow || stIdl;
+        opt.continuous = wAuto && !still;
         state.lastOptics = opt; paint(opt, still);
         if (isDestroyed() || !flow || stIdl) { enterAuraSleep(!flow ? (isP() ? 'hidden' : 'motion-still') : 'settled'); return; }
         state.sleeping = false; state.sleepReason = '';
