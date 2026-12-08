@@ -303,7 +303,7 @@ const resolveAuraSpectrumMode = () => {
 const acc = getAccentTone();
 if (acc !== 'follow') return acc;
 const pal = getEffectivePalette();
-if (pal === 'warm' || pal === 'sakura') return pal;
+if (pal === 'warm' || pal === 'sakura' || pal === 'hacker') return pal;
 if (pal === 'obsidian' && !isDarkTheme() && getLightPreset() === 'alabaster') return 'warm';
 return 'default';
 };

@@ -67,6 +67,7 @@
     if (t === 'mono' || t === 'cobalt' || t === 'iris' || t === 'amber') return t;
     const pal = gH('data-ag-cs-palette') || 'obsidian';
     if (pal === 'sakura') return 'sakura';
+    if (pal === 'hacker') return 'hacker';
     return pal === 'warm' || pal === 'claude' || (!dark && pal === 'obsidian' && gH('data-ag-cs-light-preset') === 'alabaster') ? 'warm' : 'default';
   }
 
