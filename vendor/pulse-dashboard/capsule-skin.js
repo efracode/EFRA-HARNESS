@@ -112,7 +112,7 @@
     return x;
   }
 
-  function putCp(doc, win, sc, submit) {
+  function putCp(doc, win, sc, autoSelect) {
     const sel = '[data-testid="agent-input-box"] [contenteditable="true"],[data-testid="agent-input-box"] textarea,[data-testid="agent-input-box"] input,[contenteditable="true"][role="textbox"]';
     const ed = sc?.querySelector?.(sel) || doc?.querySelector?.(sel);
     if (!ed) return false;
@@ -127,11 +127,27 @@
         ok = true;
       } else {
         ed.textContent = '/compact';
+        ed.dispatchEvent?.(new (win.Event || Event)('input', { bubbles: true }));
         ok = true;
       }
-      if (submit) {
-        const KEv = win.KeyboardEvent || KeyboardEvent;
-        ed.dispatchEvent?.(new KEv('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+      if (autoSelect && typeof win.setTimeout === 'function') {
+        win.setTimeout(() => {
+          try {
+            const opts = doc.querySelectorAll?.('[role="option"],[role="menuitem"],[role="listbox"] button') || [];
+            for (let i = 0; i < opts.length; i++) {
+              const t = String(opts[i]?.textContent || '').toLowerCase();
+              if (t.includes('compact')) { opts[i].click?.(); return; }
+            }
+            // No slash menu option matched: clear staged text so we never send raw "/compact" as a chat message.
+            if (/TEXT|INP/.test(ed.tagName)) {
+              if (ed.value === '/compact') { ed.value = ''; ed.dispatchEvent?.(new (win.Event || Event)('input', { bubbles: true })); }
+            } else if (String(ed.textContent || '').trim() === '/compact') {
+              doc.execCommand?.('selectAll', false);
+              if (!doc.execCommand?.('delete', false)) ed.textContent = '';
+              ed.dispatchEvent?.(new (win.Event || Event)('input', { bubbles: true }));
+            }
+          } catch {}
+        }, 260);
       }
     } catch {}
     return ok;
