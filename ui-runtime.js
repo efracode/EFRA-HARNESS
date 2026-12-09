@@ -518,13 +518,14 @@ function isConvRunning(s, v) { return !!convAuraMod?.isConvRunning?.(s, v); }
 
 let prismRimCtl = null;
 
-const modelGlyphCtl = mkCtl(modelGlyphMod?.createModelGlyphCrystalController, { animatedIcons, getCrystalPrismCore, isComposerRestyleEnabled: () => isCompOn() && cfg.modelIcons, isZh, getLastPointerPos: () => prismRimCtl?.getLastPointerPos() || { x: -9999, y: -9999 } }, mkStub('getActiveCrystalTrack|setCrystalPointerClient|cloneCachedSvgElement|syncModelSelectorPanel|syncModelGlyphOnButton|teardownCrystalMount', { readButtonLabelWithoutGlyph: () => '', buildBrandMarkSvg: () => '' }));
+const OFF_PT = { x: -9999, y: -9999 };
+const modelGlyphCtl = mkCtl(modelGlyphMod?.createModelGlyphCrystalController, { animatedIcons, getCrystalPrismCore, isComposerRestyleEnabled: () => isCompOn() && cfg.modelIcons, isZh, getLastPointerPos: () => prismRimCtl?.getLastPointerPos() || OFF_PT }, mkStub('getActiveCrystalTrack|setCrystalPointerClient|cloneCachedSvgElement|syncModelSelectorPanel|syncModelGlyphOnButton|teardownCrystalMount', { readButtonLabelWithoutGlyph: () => '', buildBrandMarkSvg: () => '' }));
 
 prismRimCtl = mkCtl(prismRimMod?.createPrismRimCanvasController, {
 getActiveCrystalTrack: () => modelGlyphCtl.getActiveCrystalTrack(), setCrystalPointerClient: (x, y) => modelGlyphCtl.setCrystalPointerClient(x, y),
-onPointerActivity: (now) => { if (now - msActAt >= 2500) { msActAt = now; notifyMascot('activity', {}); } },
-onComposerRimUpdate: (info) => safe(() => msRig?.setRimLight?.(info)),
-}, mkStub('onPointerMove|cancelPendingRaf|pauseForOverlay|teardown|markDirty|invalidateMetrics|mountNewBoxes|rescanNow', { getLastPointerPos: () => ({ x: -9999, y: -9999 }) }));
+onPointerActivity: (n) => { if (n - msActAt >= 2500) { msActAt = n; notifyMascot('activity', {}); } },
+onComposerRimUpdate: (i) => safe(() => msRig?.setRimLight?.(i)),
+}, mkStub('onPointerMove|cancelPendingRaf|pauseForOverlay|teardown|markDirty|invalidateMetrics|mountNewBoxes|rescanNow', { getLastPointerPos: () => OFF_PT }));
 
 const smoothCaretCtl = mkCtl(smoothCaretMod?.createSmoothCaretController, { isEnabled: isCaretOn }, mkStub('queue|sync|applyMutations|measureSnapshot|bumpMetricsEpoch|invalidateSelection|teardown'));
 

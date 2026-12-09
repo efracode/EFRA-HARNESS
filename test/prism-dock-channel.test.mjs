@@ -333,5 +333,13 @@ test('3. Lazy Shadow DOM, System Visual & Interactive rail toggles, search, Pin/
     }
   }
 
+  // Simplified model name helper & 9-locale keys
+  const ht = env.win.__agPrismDockHostTrigger;
+  assert.equal(ht.simplifyModelName('Gemini 4 Hydrogen Medium'), 'Hydrogen Med');
+  assert.equal(ht.simplifyModelName('Gemini 4 Neon Medium'), 'Neon Med');
+  assert.equal(ht.simplifyModelName('Gemini 3.8 Flash Minimal'), 'Flash Min');
+  assert.equal(ht.simplifyModelName('Claude Opus 4.6 (Thinking)'), 'Opus 4.6');
+  assert.equal(ht.simplifyModelName('Orchestrator'), 'Orchestrator');
+
   dock.destroy();
 });

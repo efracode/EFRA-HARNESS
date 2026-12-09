@@ -364,7 +364,7 @@
             ignoreReducedMotion: false, chatFont: 'default', chatFontCustom: '', codeFont: 'default',
             codeFontCustom: '', codeLigatures: true, telemetryModule: 'auto', telemetryQuotaMode: 'compact', telemetryContextMode: 'vial', telemetryAutoCompact: 'off',
             effortSliderModule: 'auto', effortMemory: 'on', periodicModelPicker: 'standard',
-            composerRestyle: true, modelIcons: false, placeholderStyle: 'studio', smoothCaret: true, scrollBottomMotion: 'smooth',
+            composerRestyle: true, modelIcons: false, shortModelName: false, placeholderStyle: 'studio', smoothCaret: true, scrollBottomMotion: 'smooth',
             contextMenu: true, sidebarRestyle: true, sidebarCompact: false, sidebarNavFold: 'on',
             projectPartitions: 'on', sidebarStudio: 'on', omniModule: 'on', linkTarget: 'builtin',
             mascot: 'off', language: 'auto', hostLocalization: 'auto', thoughtTranslate: 'off',
