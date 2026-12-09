@@ -53,9 +53,10 @@ function renderAbout(ct,ctx,H0){
   const nb=mkBt(d,t(ctx,'dock.ai.openNativeSettings'),'host-bridge-open-settings');
   nb.addEventListener('click',()=>{
     const w=ctx?.win||(typeof window!=='undefined'?window:null),doc=w?.document||d;
+    if(ctx?.state?.layout!=='pinned')ctx?.shuttle?.close?.();
     const btn=doc?.querySelector?.('[data-testid="settings-button"],button[aria-label*="Settings"],button[title*="Settings"]');
     if(btn&&typeof btn.click==='function'){btn.click();return;}
-    try{const Ev=w?.KeyboardEvent||KeyboardEvent;doc?.dispatchEvent?.(new Ev('keydown',{key:',',code:'Comma',ctrlKey:true,bubbles:true}));}catch{}
+    try{const Ev=w?.KeyboardEvent||KeyboardEvent;(doc?.body||doc)?.dispatchEvent?.(new Ev('keydown',{key:',',code:'Comma',ctrlKey:true,bubbles:true}));}catch{}
   });
   const ub=mk(d,'button','dock-btn dock-btn-quiet dock-btn-danger',t(ctx,'dock.sys.uninstallPlugin'),{type:'button','data-dock-action':'uninstall-plugin'});
   ub.addEventListener('click',()=>{
