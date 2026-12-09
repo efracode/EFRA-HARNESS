@@ -282,6 +282,52 @@
   --accent-edge: rgba(219, 39, 119, 0.78);
 }
 
+/* Calm Water palette (dark & light) */
+:host(:not([data-theme="light"])[data-dark-tone="calm-water"]) {
+  --rail-bg: #050911;
+  --dock-bg: rgba(7, 13, 23, 0.94);
+  --dock-solid: #070D17;
+  --group-bg: rgba(12, 22, 38, 0.92);
+  --group-hover: rgba(18, 33, 56, 0.95);
+  --recessed: #08101C;
+  --recessed-focus: #04080F;
+  --ink-primary: #E2F0FF;
+  --ink-secondary: #A6C3DE;
+  --ink-muted: #6C8AA8;
+  --ink-on-accent: #04101C;
+  --seg-active-bg: #12243B;
+  --seg-active-ink: #E8F4FF;
+  --hairline: rgba(56, 189, 248, 0.16);
+  --hairline-strong: rgba(56, 189, 248, 0.34);
+}
+:host(:not([data-theme="light"])[data-dark-tone="calm-water"][data-accent="follow"]) {
+  --accent: #38BDF8;
+  --accent-soft: rgba(56, 189, 248, 0.18);
+  --accent-edge: rgba(56, 189, 248, 0.78);
+}
+:host([data-theme="light"][data-dark-tone="calm-water"]) {
+  --rail-bg: #DCE7F0;
+  --dock-bg: rgba(232, 240, 246, 0.94);
+  --dock-solid: #E8F0F6;
+  --group-bg: rgba(243, 248, 251, 0.96);
+  --group-hover: #E1ECF4;
+  --recessed: #DFEAF2;
+  --recessed-focus: #D6E3EE;
+  --ink-primary: #15293B;
+  --ink-secondary: #324E66;
+  --ink-muted: #4E6B84;
+  --ink-on-accent: #F3F8FB;
+  --seg-active-bg: #F3F8FB;
+  --seg-active-ink: #15293B;
+  --hairline: rgba(27, 59, 84, 0.14);
+  --hairline-strong: rgba(27, 59, 84, 0.25);
+}
+:host([data-theme="light"][data-dark-tone="calm-water"][data-accent="follow"]) {
+  --accent: #2B6E94;
+  --accent-soft: rgba(43, 110, 148, 0.13);
+  --accent-edge: rgba(43, 110, 148, 0.76);
+}
+
 /* Light paper tint (crystal default | alabaster warm paper) */
 :host([data-theme="light"][data-light-paper="alabaster"]),
 :host([data-theme="light"][data-light-paper="warm"]) {
