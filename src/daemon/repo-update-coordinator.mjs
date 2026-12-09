@@ -328,6 +328,42 @@ export function extractExplicitUpdateChannel(rawInput) {
   return null;
 }
 
+function readUpdateLogSummary(upd) {
+  const dirs = [resolveGitRepoDir(upd), upd?.rootDir].filter(Boolean);
+  for (const dir of dirs) {
+    try {
+      const fp = path.join(dir, 'CHANGELOG.md');
+      if (!fs.existsSync(fp)) continue;
+      const lines = fs.readFileSync(fp, 'utf8').split(/\r?\n/);
+      const out = [];
+      let inTop = false;
+      for (const raw of lines) {
+        const l = raw.trim();
+        if (l.startsWith('## [')) {
+          if (inTop) break;
+          inTop = true;
+          out.push(l.replace(/^##\s+/, ''));
+          continue;
+        }
+        if (!inTop) continue;
+        if (l.startsWith('### 中文')) break;
+        if (l.startsWith('- ')) {
+          const clean = l.slice(2).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*/g, '').replace(/`/g, '').trim();
+          if (clean) out.push('• ' + (clean.length > 140 ? clean.slice(0, 137) + '...' : clean));
+          if (out.length >= 7) break;
+        }
+      }
+      if (out.length) return out;
+    } catch {}
+  }
+  return [
+    `[${PKG_VERSION}] EFRA CUSTOM UI & EFRA HARNESS`,
+    '• Dock v2 Workbench, Theme Presets (Obsidian / Hacker / Sakura) & RAM Guard',
+    '• Wallpaper Studio live applyConfig sync & Local Media picker',
+    '• Context Guard (Ch24) & GitHub efracode/EFRA-HARNESS Auto-Update',
+  ];
+}
+
 export function buildCombinedUpdateStatus(
   upd,
   { relState = null, gitState = null, action = 'update-status', channelOverride = null } = {}
@@ -373,6 +409,8 @@ export function buildCombinedUpdateStatus(
     behind: Number(gitState?.behind || 0),
     branch: gitState?.branch || 'standalone',
     commit: gitState?.commit || currentVersion,
+    repo: 'efracode/EFRA-HARNESS',
+    updateLog: readUpdateLogSummary(upd),
   };
 }
 
@@ -493,6 +531,9 @@ export async function executeRepoAction(upd, rawInput = {}, secondArg = undefine
     return upd.handleStorageSnoozeAction(rawInput);
   }
   if (rawInput?.action === 'bootstrap-watcher') {
+    if (rawInput?.confirm !== true) {
+      return { ok: false, action: 'bootstrap-watcher', error: 'confirm_required' };
+    }
     return handleBootstrapWatcherAction(upd, rawInput, testOverrides);
   }
   if (rawInput?.action === 'storage-auto-exit') {

@@ -197,8 +197,8 @@ final class CdpSession: NSObject, URLSessionWebSocketDelegate {
     }
 
     static func connect(wsUrl: String, timeoutMs: Int = 3000) throws -> CdpSession {
-        guard let url = URL(string: wsUrl) else {
-            throw CdpError("Invalid WebSocket URL: \(wsUrl)")
+        guard CdpHelper.isTrustedCdpWsUrl(wsUrl), let url = URL(string: wsUrl) else {
+            throw CdpError("Untrusted or invalid WebSocket URL: \(wsUrl)")
         }
         let session = CdpSession()
         let cfg = URLSessionConfiguration.ephemeral
@@ -227,16 +227,10 @@ final class CdpSession: NSObject, URLSessionWebSocketDelegate {
 
         let waitResult = sem.wait(timeout: .now() + .milliseconds(timeoutMs))
         if waitResult == .timedOut {
-            session.lock.lock()
-            session.openCallback = nil
-            session.lock.unlock()
-            session.close()
-            throw CdpError("CDP connect timeout")
+            session.lock.lock(); session.openCallback = nil; session.lock.unlock()
+            session.close(); throw CdpError("CDP connect timeout")
         }
-        if let err = connectErr {
-            session.close()
-            throw err
-        }
+        if let err = connectErr { session.close(); throw err }
         return session
     }
 
@@ -527,50 +521,38 @@ enum CdpHelper {
     }
 
     static func isBareAuxiliaryTarget(title: String, pageUrl: String) -> Bool {
-        let ttl = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if ttl.caseInsensitiveCompare("Untitled") == .orderedSame ||
-           ttl.caseInsensitiveCompare("launchpad") == .orderedSame {
-            return true
-        }
+        let ttl = title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if ttl == "untitled" || ttl == "launchpad" { return true }
         let url = pageUrl.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanEnd = url.firstIndex(where: { $0 == "?" || $0 == "#" }) ?? url.endIndex
         let cleanLower = String(url[..<cleanEnd]).lowercased()
-        if cleanLower.hasSuffix("/launchpad") || cleanLower.hasSuffix("/launchpad.html") {
-            return true
-        }
-        return false
+        return cleanLower.hasSuffix("/launchpad") || cleanLower.hasSuffix("/launchpad.html")
+    }
+
+    static func isTrustedCdpWsUrl(_ wsUrl: String, expectedPort: Int = 0) -> Bool {
+        let s = wsUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !s.isEmpty, let u = URL(string: s), u.scheme?.lowercased() == "ws",
+              let port = u.port, port > 0 && port <= 65535, expectedPort == 0 || port == expectedPort else { return false }
+        let h = (u.host ?? "").lowercased()
+        return (h == "127.0.0.1" || h == "localhost" || h == "::1" || h == "[::1]") && u.path.hasPrefix("/devtools/")
     }
 
     static func isEligibleTarget(type: String, wsUrl: String, title: String, pageUrl: String) -> Bool {
-        if type != "page" || wsUrl.isEmpty { return false }
-        let url = pageUrl.trimmingCharacters(in: .whitespacesAndNewlines)
-        let ttl = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if type != "page" || !isTrustedCdpWsUrl(wsUrl) { return false }
+        let url = pageUrl.trimmingCharacters(in: .whitespacesAndNewlines), ttl = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if url.isEmpty { return false }
-        let lowerUrl = url.lowercased()
-        let blockedPrefixes = ["devtools://", "data:", "about:", "chrome:", "chrome-extension:", "edge:", "blob:", "plugin:"]
-        for pfx in blockedPrefixes {
-            if lowerUrl.hasPrefix(pfx) { return false }
-        }
+        let low = url.lowercased()
+        if ["devtools://", "data:", "about:", "chrome:", "chrome-extension:", "edge:", "blob:", "plugin:"].contains(where: { low.hasPrefix($0) }) { return false }
         if isBareAuxiliaryTarget(title: ttl, pageUrl: url) { return false }
-        if lowerUrl.hasPrefix("vscode-file://") || lowerUrl.hasPrefix("app://") { return true }
-        if lowerUrl.hasPrefix("file://") {
-            return lowerUrl.contains("workbench") || lowerUrl.contains("antigravity") || ttl.lowercased().contains("antigravity")
-        }
-        guard let parsed = URL(string: url), let scheme = parsed.scheme?.lowercased(), (scheme == "http" || scheme == "https") else {
-            return false
-        }
-        let host = (parsed.host ?? "").lowercased()
-        if host != "127.0.0.1" && host != "localhost" && host != "::1" && host != "[::1]" { return false }
-        let lowerPath = parsed.path.lowercased()
-        if lowerPath == "/viewer" || lowerPath.hasPrefix("/viewer/") ||
-           lowerPath == "/sandbox" || lowerPath.hasPrefix("/sandbox/") ||
-           lowerPath == "/stream" || lowerPath.hasPrefix("/stream/") ||
-           lowerPath == "/api" || lowerPath.hasPrefix("/api/") {
-            return false
-        }
-        if ttl.lowercased().contains("antigravity") { return true }
-        if scheme == "https" && (ttl.isEmpty || ttl.lowercased().hasPrefix("127.0.0.1")) { return true }
-        return false
+        if low.hasPrefix("vscode-file://") || low.hasPrefix("app://") { return true }
+        if low.hasPrefix("file://") { return low.contains("workbench") || low.contains("antigravity") || ttl.lowercased().contains("antigravity") }
+        guard let p = URL(string: url), let sc = p.scheme?.lowercased(), sc == "http" || sc == "https" else { return false }
+        let h = (p.host ?? "").lowercased()
+        if h != "127.0.0.1" && h != "localhost" && h != "::1" && h != "[::1]" { return false }
+        let lp = p.path.lowercased()
+        if ["/viewer", "/sandbox", "/stream", "/api"].contains(where: { lp == $0 || lp.hasPrefix($0 + "/") }) { return false }
+        if ttl.range(of: "\\bantigravity\\b", options: [.regularExpression, .caseInsensitive]) != nil { return true }
+        return sc == "https" && (ttl.isEmpty || ttl.lowercased().hasPrefix("127.0.0.1"))
     }
 
     static func computeHash(_ str: String) -> String {

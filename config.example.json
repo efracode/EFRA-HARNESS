@@ -10,6 +10,11 @@
   "targetFps": "180",
   "telemetryModule": "auto",
   "telemetryQuotaMode": "compact",
+  "telemetryMetrics": "",
+  "telemetrySpeedCard": false,
+  "telemetryCardOrder": "",
+  "contextGuard": "off",
+  "compactThreshold": "80",
   "telemetryContextMode": "vial",
   "telemetryAutoCompact": "off",
   "effortSliderModule": "auto",
@@ -56,5 +61,8 @@
   "autoUpdate": "off",
   "updateChannel": "stable",
   "autoArchiveOnExit": false,
-  "pollIntervalMs": 2500
+  "pollIntervalMs": 2500,
+  "themeOverride": "auto",
+  "hiddenDockTabs": "",
+  "prismDockPinned": false
 }

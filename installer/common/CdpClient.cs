@@ -248,6 +248,10 @@ namespace AgyClaudeStyle
 
         public static async Task<CdpSession> ConnectAsync(string wsUrl, int timeoutMs)
         {
+            if (!CdpHelper.IsTrustedCdpWsUrl(wsUrl))
+            {
+                throw new ArgumentException("Untrusted CDP WebSocket URL", "wsUrl");
+            }
             ClientWebSocket ws = new ClientWebSocket();
             CancellationTokenSource cts = new CancellationTokenSource(timeoutMs);
             try
@@ -750,9 +754,23 @@ namespace AgyClaudeStyle
             return false;
         }
 
+        public static bool IsTrustedCdpWsUrl(string wsUrl, int expectedPort = 0)
+        {
+            if (string.IsNullOrWhiteSpace(wsUrl)) return false;
+            Uri uri;
+            if (!Uri.TryCreate(wsUrl.Trim(), UriKind.Absolute, out uri)) return false;
+            if (!string.Equals(uri.Scheme, "ws", StringComparison.OrdinalIgnoreCase)) return false;
+            string host = (uri.Host ?? "").ToLowerInvariant();
+            if (host != "127.0.0.1" && host != "localhost" && host != "::1" && host != "[::1]") return false;
+            if (uri.Port <= 0 || uri.Port > 65535) return false;
+            if (expectedPort > 0 && uri.Port != expectedPort) return false;
+            string absPath = uri.AbsolutePath ?? "";
+            return absPath.StartsWith("/devtools/", StringComparison.Ordinal);
+        }
+
         public static bool IsEligibleTarget(string type, string wsUrl, string title, string pageUrl)
         {
-            if (type != "page" || string.IsNullOrEmpty(wsUrl)) return false;
+            if (type != "page" || !IsTrustedCdpWsUrl(wsUrl)) return false;
             string url = (pageUrl ?? "").Trim();
             string ttl = (title ?? "").Trim();
             if (url.Length == 0) return false;
@@ -796,7 +814,7 @@ namespace AgyClaudeStyle
             {
                 return false;
             }
-            if (ttl.IndexOf("antigravity", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (System.Text.RegularExpressions.Regex.IsMatch(ttl, @"\bantigravity\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return true;
             if (scheme == "https" && (ttl.Length == 0 || ttl.StartsWith("127.0.0.1", StringComparison.OrdinalIgnoreCase)))
             {
                 return true;

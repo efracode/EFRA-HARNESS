@@ -586,7 +586,8 @@ test('OmniServer /sandbox/ enforces strict opaque-origin CSP on .html/.htm and /
   });
   const info = await server.start();
 
-  const expectedSandboxCsp = "sandbox allow-scripts; connect-src 'none'; form-action 'none'; navigate-to 'none'";
+  const expectedSandboxCsp =
+    "sandbox allow-scripts; default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; frame-src 'none'; connect-src 'none'; form-action 'none'; navigate-to 'none'";
   for (const targetFile of [htmlFile, htmFile]) {
     const initRes = await httpGetRaw(
       `${info.baseUrl}/sandbox-init?token=${info.token}&path=${encodeURIComponent(targetFile)}`

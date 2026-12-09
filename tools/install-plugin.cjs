@@ -122,7 +122,11 @@ function isAllowedTelemetryOverrideDir(candidatePath, hostConfigDir = null) {
 }
 
 function resolveTelemetryDir(hostConfigDir, explicitTelemetryDir = null) {
-  if (explicitTelemetryDir) return path.resolve(explicitTelemetryDir);
+  if (explicitTelemetryDir) {
+    const raw = String(explicitTelemetryDir).trim();
+    if (!raw || !isAllowedTelemetryOverrideDir(raw, hostConfigDir)) return null;
+    return path.resolve(raw);
+  }
   if (process.env.AG_PRISM_TELEMETRY_DIR) {
     const envDir = process.env.AG_PRISM_TELEMETRY_DIR.trim();
     if (!envDir || !isAllowedTelemetryOverrideDir(envDir, hostConfigDir)) {
@@ -2022,6 +2026,7 @@ async function uninstallPlugin(opts = {}) {
       try {
         const pluginDataDir = path.dirname(telemetryDir);
         const sidecarDataDir = path.dirname(pluginDataDir);
+        assertNoSymbolicLinkInChain(telemetryDir, null, "telemetry directory");
         assertNotSymbolicLink(sidecarDataDir, "sidecar_data directory");
         assertNotSymbolicLink(pluginDataDir, "sidecar_data/obsidian-prism directory");
         const telStat = assertNotSymbolicLink(telemetryDir, "telemetry directory");

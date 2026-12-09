@@ -34,6 +34,7 @@ const INLINE_DIFF_GIT_STATUS_MAX_BUFFER = 256 * 1024;
 const INLINE_DIFF_MAX_GIT_CONFIG_BYTES = 64 * 1024;
 const INLINE_DIFF_UNSAFE_GIT_CONFIG_FILTER_RE = /^[ \t]*\[filter\s+/im;
 const INLINE_DIFF_UNSAFE_GIT_CONFIG_FSMONITOR_RE = /\bfsmonitor\s*=/i;
+const INLINE_DIFF_UNSAFE_GIT_CONFIG_INCLUDE_RE = /^[ \t]*\[include(?:If)?(?:\s+|\])/im;
 
 const inlineDiffLruCache = new Map();
 const inlineDiffInFlight = new Map();
@@ -376,7 +377,8 @@ function hasUnsafeGitConfig(gitDir, commonGitDir = null, { noCache = false } = {
     if (typeof content !== 'string') return true;
     const unsafe =
       INLINE_DIFF_UNSAFE_GIT_CONFIG_FILTER_RE.test(content) ||
-      INLINE_DIFF_UNSAFE_GIT_CONFIG_FSMONITOR_RE.test(content);
+      INLINE_DIFF_UNSAFE_GIT_CONFIG_FSMONITOR_RE.test(content) ||
+      INLINE_DIFF_UNSAFE_GIT_CONFIG_INCLUDE_RE.test(content);
     if (!noCache && cfgKey) setBoundedTtlEntry(gitConfigSafeCache, cfgKey, { at: now, sig, unsafe });
     if (unsafe) return true;
   }

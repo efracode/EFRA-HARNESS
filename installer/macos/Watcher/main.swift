@@ -39,20 +39,14 @@ final class AttachedEntry {
     func isTrustedMainFrameBinding(_ params: [String: JsonValue]) -> Bool {
         ctxLock.lock()
         defer { ctxLock.unlock() }
-        if let ctxId = params["executionContextId"]?.intValue,
-           let meta = contextFrames[ctxId] {
-            if !meta.isDefault { return false }
-            if !meta.contextType.isEmpty && meta.contextType != "default" { return false }
-            if !mainFrameId.isEmpty && !meta.frameId.isEmpty && meta.frameId != mainFrameId {
-                return false
-            }
-            return true
+        guard let ctxId = params["executionContextId"]?.intValue,
+              let meta = contextFrames[ctxId] else {
+            return false
         }
-        if hasFrameTree {
-            if params["executionContextId"]?.intValue == nil { return false }
-            if !contextFrames.isEmpty { return false }
-        }
-        return true
+        if !meta.isDefault { return false }
+        if meta.contextType != "default" { return false }
+        if mainFrameId.isEmpty || meta.frameId.isEmpty { return false }
+        return meta.frameId == mainFrameId
     }
 }
 
@@ -364,6 +358,9 @@ final class WatcherApp {
                 RuntimeChannelFallback.removeNewDocScript(entry.session, scriptId: entry.thoughtScriptId); entry.thoughtScriptId = nil
                 RuntimeChannelFallback.removeNewDocScript(entry.session, scriptId: entry.inlineDiffScriptId); entry.inlineDiffScriptId = nil
                 RuntimeChannelFallback.removeAllScripts(entry.session, scriptIds: &entry.runtimeChannelScriptIds)
+                for b in Set([manifest.settingBinding, "__agClaudeStyleSetting"]) where !b.isEmpty {
+                    _ = try? entry.session.send("Runtime.removeBinding", params: ["name": .string(b)], timeoutMs: 2000)
+                }
                 return mainVal
             }
             entry.omniScriptId = replaceDocScript(entry.session, entry.omniScriptId, omniExprToUse)
@@ -383,10 +380,7 @@ final class WatcherApp {
 
         let attachPage: (CdpPageInfo) -> Void = { page in
             stateLock.lock()
-            if attached[page.id] != nil || attaching.contains(page.id) {
-                stateLock.unlock()
-                return
-            }
+            if attached[page.id] != nil || attaching.contains(page.id) { stateLock.unlock(); return }
             attaching.insert(page.id)
             stateLock.unlock()
 
@@ -398,14 +392,9 @@ final class WatcherApp {
                 let entry = AttachedEntry(session: s, scriptId: nil, title: title)
 
                 s.onClose = {
-                    stateLock.lock()
-                    let removed = attached.removeValue(forKey: page.id)
-                    stateLock.unlock()
+                    stateLock.lock(); let removed = attached.removeValue(forKey: page.id); stateLock.unlock()
                     if let removed = removed {
-                        self.log(InstallerI18n.tr(
-                            "[-] 窗口已关闭: \(removed.title)",
-                            "[-] Window closed: \(removed.title)"
-                        ))
+                        self.log(InstallerI18n.tr("[-] 窗口已关闭: \(removed.title)", "[-] Window closed: \(removed.title)"))
                     }
                 }
 
@@ -414,8 +403,8 @@ final class WatcherApp {
                           let cid = ctx["id"]?.intValue else { return }
                     let aux = ctx["auxData"]?.objectValue ?? [:]
                     let fid = aux["frameId"]?.stringValue ?? ""
-                    let isDef = aux["isDefault"]?.boolValue ?? true
-                    let cType = aux["type"]?.stringValue ?? "default"
+                    let isDef = aux["isDefault"]?.boolValue ?? false
+                    let cType = aux["type"]?.stringValue ?? ""
                     entry.recordContext(id: cid, meta: FrameContextMeta(frameId: fid, isDefault: isDef, contextType: cType))
                 }
                 s.on("Runtime.executionContextDestroyed") { dp in
@@ -503,6 +492,12 @@ final class WatcherApp {
 
                 let evalVal = try applyToEntry(entry, exprSnap, omniSnap, thoughtSnap, inlineDiffSnap, runtimeChannelsSnap)
                 let status = evalVal.objectValue?["status"]?.stringValue ?? "ok"
+                if status == "skipped-non-host" {
+                    stateLock.lock(); attached.removeValue(forKey: page.id); stateLock.unlock()
+                    s.close()
+                    self.log(InstallerI18n.tr("[↷] 已跳过非宿主页面: \(title)", "[↷] Skipped non-host target: \(title)"))
+                    return
+                }
                 self.log(InstallerI18n.tr(
                     "[✓] 已注入 obsidian-prism: \(title) (\(status))",
                     "[✓] Injected obsidian-prism: \(title) (\(status))"

@@ -726,6 +726,9 @@ export function validateProxyUrl(rawProxy) {
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
       return { ok: false, reason: 'invalid-port', error: 'Proxy port must be between 1 and 65535' };
     }
+    if (BLOCKED_AI_PORTS.has(port)) {
+      return { ok: false, reason: 'blocked-proxy-port', error: `Blocked proxy port: ${port}` };
+    }
     let username = '';
     let password = '';
     try {
@@ -1501,12 +1504,20 @@ export class ThoughtTranslatorService {
             const rawKey = typeof p?.apiKey === 'string' ? p.apiKey.trim() : '';
             const isMaskedUnchanged = !rawKey && p?.keepExistingKey !== false && old;
             const looksLikeMask = rawKey.includes('••••');
+            let sameOrigin = !p?.baseUrl;
+            if (old?.baseUrl && p?.baseUrl) {
+              try {
+                sameOrigin = new URL(String(p.baseUrl).trim()).origin === new URL(String(old.baseUrl).trim()).origin;
+              } catch {
+                sameOrigin = false;
+              }
+            }
             return {
               id: p?.id,
               name: p?.name,
               baseUrl: p?.baseUrl,
               model: p?.model,
-              apiKey: looksLikeMask || isMaskedUnchanged ? (old ? old.apiKey : '') : rawKey,
+              apiKey: looksLikeMask || isMaskedUnchanged ? (old && sameOrigin ? old.apiKey : '') : rawKey,
               ...(p?.allowInsecureHttp !== undefined
                 ? { allowInsecureHttp: Boolean(p.allowInsecureHttp) }
                 : typeof old?.allowInsecureHttp === 'boolean'
@@ -1825,7 +1836,7 @@ export class ThoughtTranslatorService {
     let lookupResult = null;
     let timer = null;
     try {
-      const lookupPromise = Promise.resolve().then(() => lookupFn(targetHost, { verbatim: true }));
+      const lookupPromise = Promise.resolve().then(() => lookupFn(targetHost, { all: true, verbatim: true }));
       lookupPromise.catch(() => {});
       const timeoutPromise = new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('DNS lookup timeout')), SOCKS5_DNS_LOOKUP_TIMEOUT_MS);
@@ -1840,14 +1851,17 @@ export class ThoughtTranslatorService {
     if (signal?.aborted) {
       throw new Error('Request aborted');
     }
-    const resolvedIp = typeof lookupResult === 'string' ? lookupResult : lookupResult?.address;
-    if (!resolvedIp || !net.isIP(resolvedIp)) {
+    const list = Array.isArray(lookupResult) ? lookupResult : [lookupResult];
+    const ips = list.map((r) => (typeof r === 'string' ? r : r?.address)).filter((a) => a && net.isIP(a));
+    if (!ips.length) {
       return targetHost;
     }
-    if (isBlockedSsrfHost(resolvedIp) || isPrivateOrReservedIp(resolvedIp)) {
-      throw new Error('Blocked target host for proxy request (SSRF protection)');
+    for (const ip of ips) {
+      if (isBlockedSsrfHost(ip) || isPrivateOrReservedIp(ip)) {
+        throw new Error('Blocked target host for proxy request (SSRF protection)');
+      }
     }
-    return resolvedIp;
+    return ips[0];
   }
 
   _openSocks5Tunnel(proxyInfo, targetHost, targetPort, signal) {

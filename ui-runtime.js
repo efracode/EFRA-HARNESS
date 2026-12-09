@@ -19,13 +19,9 @@ if (W.__agClaudeStyle === W.__agPrism) delete W.__agClaudeStyle;
 for (const k of ['__agPrism', '__agClaudeStyle', '__agCsI18n']) { safe(() => W[k]?.destroy?.()); delete W[k]; }
 
 const gMod = (k) => GT[k] || W[k] || null, wMod = (k) => W[k] || GT[k] || null;
-const getUsageCore = () => gMod('__agCsUsageCore');
-const rippleCore = GT.__agCsRippleCore, i18nCore = GT.__agCsI18nCore, motionEngine = GT.__agMotionEngine, animatedIcons = GT.__agAnimatedIcons;
-const convAuraMod = GT.__agPrismConvAura, smoothCaretMod = GT.__agPrismSmoothCaret;
-const getCrystalPrismCore = () => gMod('__agCrystalPrismCore');
-const getLocalesMod = () => gMod('__agCsLocales'), getDualMascotRig = () => gMod('__agDualMascotRig');
-const getPulseVialBridgeMod = () => gMod('__agCsPulseVialBridge'), getSettingsPanelMod = () => gMod('__agPrismSettingsPanel');
-const getTel = () => W.__agPrismTelemetry, getTh = () => W.__agPrismThought, getCtx = () => W.__agPrismContextMenu || GT.__agPrismContextMenu || null;
+const getUsageCore = () => gMod('__agCsUsageCore'), getCrystalPrismCore = () => gMod('__agCrystalPrismCore'), getLocalesMod = () => gMod('__agCsLocales'), getDualMascotRig = () => gMod('__agDualMascotRig'), getPulseVialBridgeMod = () => gMod('__agCsPulseVialBridge'), getSettingsPanelMod = () => gMod('__agPrismSettingsPanel'), getHostEnhancerMod = () => gMod('__agPrismHostEnhancer');
+const rippleCore = GT.__agCsRippleCore, i18nCore = GT.__agCsI18nCore, motionEngine = GT.__agMotionEngine, animatedIcons = GT.__agAnimatedIcons, convAuraMod = GT.__agPrismConvAura, smoothCaretMod = GT.__agPrismSmoothCaret;
+const getTel = () => W.__agPrismTelemetry, getTh = () => W.__agPrismThought, getCtx = () => wMod('__agPrismContextMenu');
 
 const runtimeSliceStore = { active: 'en', byLang: O.create(null) }, sliceByLang = runtimeSliceStore.byLang;
 const mergeRuntimeUiSlice = (p) => {
@@ -62,10 +58,9 @@ return out;
 GT.__agCsLocales = W.__agCsLocales = shim;
 };
 if (initialConfig && initialConfig.__uiSlice) ensureLiteLocalesShim(initialConfig.__uiSlice);
-const getHomeStudioMod = () => GT.__agPrismHomeStudioPanel || W.__agPrismHomeStudioPanel || GT.__agHomeStudioPanel || W.__agHomeStudioPanel || null;
+const getHomeStudioMod = () => gMod('__agPrismHomeStudioPanel') || gMod('__agHomeStudioPanel');
 const getDomBus = () => gMod('__agDomBus') || gMod('__agPrismDomBus');
 const homeRippleMod = GT.__agPrismHomeRippleHost, modelGlyphMod = GT.__agPrismModelGlyphCrystal, streamChoreoMod = GT.__agPrismStreamChoreography, prismRimMod = GT.__agPrismRimCanvas;
-const getHostEnhancerMod = () => gMod('__agPrismHostEnhancer');
 let ownedCtxMenu = getCtx();
 
 const STORAGE_PRISM_KEY = 'ag-prism:config', STORAGE_LEGACY_COLON_KEY = 'ag-claude-style:config', STORAGE_LEGACY_V3_KEY = 'agClaudeStyle.settings.v3', STORAGE_FILE_CFG_KEY = 'ag-prism:lastFileConfig', STORAGE_USAGE_CACHE_KEY = 'ag-prism:trajRollup.v1', SETTINGS_SEC_ID = 'ag-cs-settings-sec', BLUR_ATTR = 'data-ag-cs-win-blur';
@@ -84,8 +79,8 @@ const isElementLike = (n) => !!(n && (n.nodeType === 1 || (n.nodeType === undefi
 const safeParseJsonObj = (raw) => { if (!raw || typeof raw !== 'string') return null; try { const p = JSON.parse(raw); return p && typeof p === 'object' && !isA(p) ? p : null; } catch { return null; } };
 
 const BOOL_ALIAS_PAIRS = [['homeRipple', 'ripple'], ['composerRestyle', 'composer'], ['sidebarRestyle', 'sidebar']];
-const ONOFF_STR_KEYS = 'telemetryModule|effortSliderModule|effortMemory|omniModule|sidebarStudio|autoUpdate|sidebarNavFold|projectPartitions'.split('|');
-const BF_KEYS = 'sidebarCompact|codeLigatures|autoArchiveOnExit|ignoreReducedMotion'.split('|'), BT_KEYS = ['homeGlow', 'smoothCaret', 'contextMenu'];
+const ONOFF_STR_KEYS = 'telemetryModule|effortSliderModule|effortMemory|omniModule|sidebarStudio|autoUpdate|sidebarNavFold|projectPartitions|contextGuard'.split('|');
+const BF_KEYS = 'sidebarCompact|codeLigatures|autoArchiveOnExit|ignoreReducedMotion|telemetrySpeedCard'.split('|'), BT_KEYS = ['homeGlow', 'smoothCaret', 'contextMenu'];
 const PICK_SETS = new Map();
 const pickOf = (v, s, d) => { let set = PICK_SETS.get(s); if (!set) PICK_SETS.set(s, set = new Set(s.split('|'))); return set.has(v) ? v : d; };
 const normConvRipple = (v) => (v === true || v === 'true' || v === 'on' ? 'medium' : pickOf(v, 'subtle|medium|full', 'off'));
@@ -101,7 +96,7 @@ out.homeLayout = out.homeMode = pickOf(out.homeLayout ?? out.homeMode, 'classic|
 out.ambientIntensity = String(out.ambientIntensity ?? '100');
 for (const [k, s, d] of [
 ['palette', 'host|obsidian|warm|hacker|sakura', 'obsidian'], ['motionLevel', 'off|subtle|standard|ultra', 'ultra'],
-['targetFps', '60|120|180|native', '180'], ['telemetryModule', 'on|off', 'auto'],
+['targetFps', '60|120|180|native', '180'], ['telemetryModule', 'on|off', 'auto'], ['compactThreshold', 'off|75|80|85|90', '80'],
 ['effortSliderModule', 'on|off', 'auto'], ['hostLocalization', 'on|off', 'auto'],
 ['thoughtTranslate', 'machine|ai', 'off'], ['accentTone', 'follow|cobalt|iris|amber|mono', 'follow'],
 ['cornerStyle', 'sharp|balanced|soft', 'balanced'], ['chatFont', 'default|system-sans|noto-sans|inter|harmony|custom', 'default'],
@@ -114,9 +109,9 @@ out.placeholderStyle = out.promptStyle = (out.placeholderStyle ?? out.promptStyl
 out.mascot = out.mascot === 'crab' || out.mascot === 'dual' ? 'crab' : /^(minis|quad(-minis)?|r:[ckdw0-4,+m]+)$/.test(out.mascot) ? out.mascot : 'off';
 out.convRipple = normConvRipple(out.convRipple);
 for (const k of BF_KEYS) out[k] = out[k] === true || out[k] === 'on';
-for (const k of ['sidebarNavFold', 'projectPartitions', 'sidebarStudio', 'autoUpdate']) out[k] = out[k] === 'on' || out[k] === true ? 'on' : 'off';
+for (const k of ['sidebarNavFold', 'projectPartitions', 'sidebarStudio', 'autoUpdate', 'contextGuard']) out[k] = out[k] === 'on' || out[k] === true ? 'on' : 'off';
 for (const k of BT_KEYS) out[k] = out[k] === undefined ? true : out[k] !== false && out[k] !== 'off';
-for (const k of ['chatFontCustom', 'codeFontCustom', 'homePromptPrefix']) out[k] = typeof out[k] === 'string' ? out[k].replace(/[\0\r\n]/g, '').slice(0, 160) : '';
+for (const k of ['chatFontCustom', 'codeFontCustom', 'homePromptPrefix', 'telemetryMetrics', 'telemetryCardOrder']) out[k] = typeof out[k] === 'string' ? out[k].replace(/[\0\r\n]/g, '').slice(0, 160) : '';
 for (const k of ['omniModule', 'effortMemory']) out[k] = out[k] === 'off' || out[k] === false ? 'off' : 'on';
 out.periodicModelPicker = normPeriodicPicker(out.periodicModelPicker);
 for (const [k, a, b] of [['lightPreset','alabaster','crystal'],['darkAuraStyle','neon','prism'],['thoughtTrigger','expand','preload'],['scrollBottomMotion','instant','smooth'],['thoughtView','bilingual','immersive'],['linkTarget','external','builtin'],['updateChannel','beta','stable'],['telemetryQuotaMode','both','compact'],['telemetryContextMode','bar','vial']]) out[k] = out[k] === a ? a : b;
@@ -150,68 +145,27 @@ const writeSavedCfg = (obj) => { const s = SJ(obj); LS.setItem(STORAGE_PRISM_KEY
 const readLsObj = (k) => safeParseJsonObj(LS.getItem(k));
 const loadSettings = (base, explicitOverride = null) => {
 try {
-const cleanBase = expandSettingAliases(stripRuntimeMetaKeys(base)), baseJson = SJ(cleanBase);
-const prevBaseRaw = LS.getItem(STORAGE_FILE_CFG_KEY), prevBaseObj = safeParseJsonObj(prevBaseRaw);
-const savedLegacyColon = readLsObj(STORAGE_LEGACY_COLON_KEY), savedPrism = readLsObj(STORAGE_PRISM_KEY);
-const mergedSaved = { ...(readLsObj(STORAGE_LEGACY_V3_KEY) || {}), ...(savedLegacyColon || {}), ...(savedPrism || {}) };
+const cleanBase = expandSettingAliases(stripRuntimeMetaKeys(base)), baseJson = SJ(cleanBase), prevBaseRaw = LS.getItem(STORAGE_FILE_CFG_KEY), prevBaseObj = safeParseJsonObj(prevBaseRaw), savedLegacyColon = readLsObj(STORAGE_LEGACY_COLON_KEY), savedPrism = readLsObj(STORAGE_PRISM_KEY), mergedSaved = { ...(readLsObj(STORAGE_LEGACY_V3_KEY) || {}), ...(savedLegacyColon || {}), ...(savedPrism || {}) };
 let savedMutated = false;
 if (prevBaseObj) for (const [k, v] of O.entries(cleanBase)) if (SJ(prevBaseObj[k]) !== SJ(v)) { O.assign(mergedSaved, expandSettingAliases({ [k]: v })); savedMutated = true; }
-if (explicitOverride && typeof explicitOverride === 'object') {
-const cleanOverride = stripRuntimeMetaKeys(explicitOverride);
-if (O.keys(cleanOverride).length) { O.assign(mergedSaved, expandSettingAliases(cleanOverride)); savedMutated = true; }
-}
+if (explicitOverride && typeof explicitOverride === 'object') { const co = stripRuntimeMetaKeys(explicitOverride); if (O.keys(co).length) { O.assign(mergedSaved, expandSettingAliases(co)); savedMutated = true; } }
 if (!prevBaseRaw || prevBaseRaw !== baseJson) LS.setItem(STORAGE_FILE_CFG_KEY, baseJson);
 if (savedMutated || (!savedPrism && (savedLegacyColon || LS.getItem(STORAGE_LEGACY_V3_KEY)))) writeSavedCfg(mergedSaved);
 if (savedLegacyColon) LS.removeItem?.(STORAGE_LEGACY_COLON_KEY);
 return normalizeConfigShape({ ...cleanBase, ...mergedSaved });
-} catch {
-return normalizeConfigShape({ ...stripRuntimeMetaKeys(base), ...stripRuntimeMetaKeys(explicitOverride) });
-}
+} catch { return normalizeConfigShape({ ...stripRuntimeMetaKeys(base), ...stripRuntimeMetaKeys(explicitOverride) }); }
 };
-
 let currentBaseConfig = { ...(initialConfig || {}) };
-delete currentBaseConfig.__fromFile;
-delete currentBaseConfig.__ackEpoch;
-let localWriteEpoch = 0;
-let cfg = loadSettings(currentBaseConfig);
-let destroyed = false;
-let internalDomMutating = false;
-let pendingHiddenFullSync = false;
-
-// 细粒度增量同步标记与脏节点队列
-const dirtyAddedRoots = new Set();
-const dirtyCollapsibleTargets = new Set();
-const dirtyBgCmds = new Set();
-const dirtyTurboRoots = new Set();
-const dirtyTableRoots = new Set();
-let dirtyTableRemoved = false;
-let mainObserver = null;
-let lastFormalConvEl = null;
-let lastFormalCascadeId = '';
-let lastStoreSnapKey = '';
-const DIRTY_KEYS = 'f|t|r|s|a|c|b|o|l|tk|cf|g|m|mp'.split('|');
-const dirtyFlags = {};
-const setAllDirty = (v) => { for (const k of DIRTY_KEYS) dirtyFlags[k] = v; };
+delete currentBaseConfig.__fromFile; delete currentBaseConfig.__ackEpoch;
+let localWriteEpoch = 0, cfg = loadSettings(currentBaseConfig), destroyed = false, internalDomMutating = false, pendingHiddenFullSync = false;
+const dirtyAddedRoots = new Set(), dirtyCollapsibleTargets = new Set(), dirtyBgCmds = new Set(), dirtyTurboRoots = new Set(), dirtyTableRoots = new Set();
+let dirtyTableRemoved = false, mainObserver = null, lastFormalConvEl = null, lastFormalCascadeId = '', lastStoreSnapKey = '';
+const DIRTY_KEYS = 'f|t|r|s|a|c|b|o|l|tk|cf|g|m|mp'.split('|'), dirtyFlags = {}, setAllDirty = (v) => { for (const k of DIRTY_KEYS) dirtyFlags[k] = v; }, markAllDirty = () => setAllDirty(true);
 setAllDirty(true);
-const perfStats = {
-lastSyncMs: 0,
-syncCount: 0,
-iconIncrementalRuns: 0,
-iconFullRuns: 0,
-};
-
-const markAllDirty = () => setAllDirty(true);
-
+const perfStats = { lastSyncMs: 0, syncCount: 0, iconIncrementalRuns: 0, iconFullRuns: 0 };
 const resolveWireSettingPair = (key, value) => {
 const base = currentBaseConfig || {};
-for (const [a, b, boolStr] of [
-['homeLayout', 'homeMode'],
-['homeRipple', 'ripple', 1],
-['composerRestyle', 'composer', 1],
-['placeholderStyle', 'promptStyle'],
-['sidebarRestyle', 'sidebar', 1],
-['language', 'lang'],
-]) {
+for (const [a, b, boolStr] of [['homeLayout','homeMode'],['homeRipple','ripple',1],['composerRestyle','composer',1],['placeholderStyle','promptStyle'],['sidebarRestyle','sidebar',1],['language','lang']]) {
 if (key === a && b in base && !(a in base)) return [b, boolStr ? (value ? 'on' : 'off') : value];
 }
 if (incS('sidebarCompact|smoothCaret|contextMenu'.split('|'), key) && typeof base[key] === 'string') return [key, value ? 'on' : 'off'];
@@ -238,12 +192,7 @@ const persistAndApplyConfigPatch = (rawPatch, emitSingleKey = null) => {
 const prevCfg = { ...cfg }, patch = expandSettingAliases(rawPatch);
 O.assign(currentBaseConfig, stripRuntimeMetaKeys(patch));
 cfg = normalizeConfigShape({ ...cfg, ...patch });
-safe(() => {
-const saved = readLsObj(STORAGE_PRISM_KEY) || {};
-O.assign(saved, patch); writeSavedCfg(saved); LS.removeItem?.(STORAGE_LEGACY_COLON_KEY);
-const lf = readLsObj(STORAGE_FILE_CFG_KEY);
-if (lf) { O.assign(lf, patch); LS.setItem(STORAGE_FILE_CFG_KEY, SJ(lf)); }
-});
+safe(() => { const saved = O.assign(readLsObj(STORAGE_PRISM_KEY) || {}, patch); writeSavedCfg(saved); LS.removeItem?.(STORAGE_LEGACY_COLON_KEY); const lf = readLsObj(STORAGE_FILE_CFG_KEY); if (lf) LS.setItem(STORAGE_FILE_CFG_KEY, SJ(O.assign(lf, patch))); });
 const writeEp = ++localWriteEpoch;
 safe(() => {
 const send = W[cfg.binding] || W.__agPrismSetting || W.__agClaudeStyleSetting;
@@ -251,37 +200,22 @@ if (!isFn(send)) return;
 if (emitSingleKey !== null) { const [key, value] = resolveWireSettingPair(emitSingleKey, rawPatch[emitSingleKey]); send(SJ({ key, value, clientEpoch: writeEp })); }
 else { const entries = {}; for (const [k, v] of O.entries(rawPatch || {})) { const [wk, wv] = resolveWireSettingPair(k, v); entries[wk] = wv; } if (O.keys(entries).length) send(SJ({ action: 'patch-batch', entries, clientEpoch: writeEp })); }
 });
-routeConfigDirtyFlags(prevCfg, cfg, patch);
-applyRootAttrs();
-scheduleSync();
+routeConfigDirtyFlags(prevCfg, cfg, patch); applyRootAttrs(); scheduleSync();
 };
-
 const saveSetting = (key, value) => persistAndApplyConfigPatch({ [key]: value }, key);
-const saveSettingsBatch = (patchObj) => { if (patchObj && typeof patchObj === 'object') persistAndApplyConfigPatch(patchObj, null); };
-
+const saveSettingsBatch = (p) => { if (p && typeof p === 'object') persistAndApplyConfigPatch(p, null); };
 const pickConcreteLang = (v) => (typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'auto' ? v.trim() : '');
-
 const getLang = () => {
 let raw = '';
 for (const v of [cfg.language, cfg.lang, currentBaseConfig?.language, currentBaseConfig?.lang]) if ((raw = pickConcreteLang(v))) break;
 if (!raw) raw = (typeof navigator !== 'undefined' && (navigator.language || navigator.languages?.[0])) || 'en';
 if (isFn(i18nCore?.normalizeLanguage)) return i18nCore.normalizeLanguage(raw, 'en');
 const low = lcw(raw).trim().replace(/_/g, '-');
-if (/^(?:zh|yue|cantonese)/.test(low)) return /tw|hk|mo|hant/.test(low) ? 'zh-TW' : 'zh-CN';
-return low.match(/^(en|ja|ko|es|fr|de)(?:-|$)/)?.[1] || 'en';
+return /^(?:zh|yue|cantonese)/.test(low) ? (/tw|hk|mo|hant/.test(low) ? 'zh-TW' : 'zh-CN') : low.match(/^(en|ja|ko|es|fr|de)(?:-|$)/)?.[1] || 'en';
 };
-
 const uiText = (lang = getLang()) => getLocalesMod()?.getUiStrings?.(lang) || {};
-const isZh = () => { const l = getLang(); return l === 'zh-CN' || l === 'zh-TW'; };
-
-const isDarkTheme = () => {
-for (const l of [D.body?.[K_CL], de()?.[K_CL]]) if (l) {
-if (['theme-light', 'light-theme', 'light'].some((c) => l.contains(c))) return false;
-if (['theme-dark', 'dark', 'dark-theme'].some((c) => l.contains(c))) return true;
-}
-return true;
-};
-
+const isZh = () => /^zh-/.test(getLang());
+const isDarkTheme = () => { for (const l of [D.body?.[K_CL], de()?.[K_CL]]) if (l) { if (['theme-light','light-theme','light'].some((c) => l.contains(c))) return false; if (['theme-dark','dark','dark-theme'].some((c) => l.contains(c))) return true; } return true; };
 const getEffectivePalette = () => pickOf(cfg.palette === 'claude' ? 'warm' : cfg.palette, 'obsidian|warm|hacker|host|sakura', 'obsidian');
 const getLightPreset = () => (cfg.lightPreset === 'alabaster' ? 'alabaster' : 'crystal');
 const getMotionLevel = () => pickOf(cfg.motionLevel, 'off|subtle|standard|ultra', 'ultra');
@@ -745,12 +679,12 @@ const omni = W.__agPrismOmni, meta = W.__agPrismOmniServerMeta || null, sb = W._
 const ctxMenu = getCtx(), hiInst = W.__agPrismHostI18n;
 ownedCtxMenu = ctxMenu || null;
 const motionLv = getMotionLevel(), ctxEnabled = cfg.contextMenu !== false && cfg.contextMenu !== 'off' && !destroyed, hiMode = aoMode('hostLocalization'), curLang = getLang();
-const key = [VERSION, curLang, motionLv, getTelemetryMode(), cfg.telemetryQuotaMode, aoMode('effortSliderModule'), onOffMode('effortMemory'), hiMode, getThoughtTranslateMode(), cfg.thoughtTrigger === 'expand' ? 'expand' : 'preload', getThoughtView(), onOffMode('omniModule'), getLinkTarget(), +(cfg.sidebarStudio === 'on'), +ctxEnabled, meta?.baseUrl || '', sbMeta?.version || '', +!!sbMeta?.serviceReady, +!!tel, +!!eff, +!!cp, +!!hiInst, +!!th, +!!thUi, +!!omni, +!!sb, +!!ctxMenu].join('|');
+const key = [VERSION, curLang, motionLv, getTelemetryMode(), cfg.telemetryQuotaMode, cfg.telemetryMetrics || '', +(cfg.telemetrySpeedCard === true), cfg.telemetryCardOrder || '', cfg.contextGuard, cfg.compactThreshold, aoMode('effortSliderModule'), onOffMode('effortMemory'), hiMode, getThoughtTranslateMode(), cfg.thoughtTrigger === 'expand' ? 'expand' : 'preload', getThoughtView(), onOffMode('omniModule'), getLinkTarget(), +(cfg.sidebarStudio === 'on'), +ctxEnabled, meta?.baseUrl || '', sbMeta?.version || '', ...[sbMeta?.serviceReady, tel, eff, cp, hiInst, th, thUi, omni, sb, ctxMenu].map((x) => +!!x)].join('|');
 if (!force && key === lastAbsorbedSyncKey) return;
 const crystalArrived = Boolean(cp && cp !== lastCrystalPrismCore);
 lastCrystalPrismCore = cp || null;
 lastAbsorbedSyncKey = key;
-safe(() => tel?.sync?.(cfg)); safe(() => eff?.sync?.(cfg));
+safe(() => tel?.sync?.(cfg)); safe(() => eff?.sync?.(cfg)); safe(() => W.__agPrismContextGuard?.sync?.(cfg));
 if (crystalArrived) syncMP(latestPrimaryModelInfo);
 safe(() => { if (hiMode === 'auto' && curLang !== 'zh-CN' && curLang !== 'tr') { hiInst?.destroy?.(); ra(de(), 'data-ag-prism-host-i18n'); } else if (isFn(hiInst?.setMode)) hiInst.setMode(hiMode === 'on' ? 'on' : hiMode === 'off' ? 'off' : 'auto'); });
 safe(() => th?.sync?.(cfg)); safe(() => (onOffMode('omniModule') === 'off' ? omni?.destroy?.() : omni?.sync?.(cfg, meta)));
@@ -764,48 +698,29 @@ const getThemeKey = () => `${getEffectivePalette()}|${getLightPreset()}|${isDark
 function applyRootAttrs(forceAbsorbed = false) {
 const html = de();
 if (!html) return;
-const pal = getEffectivePalette(), lp = getLightPreset(), lang = getLang(), mLv = getMotionLevel(), pm = normPerfMode(cfg.performanceMode);
-const tf = getTargetFps(), tel = getTelemetryMode(), eff = aoMode('effortSliderModule'), dk = isDarkTheme();
-const acc = getAccentTone(), cn = getCornerStyle(), cf = getCodeFont(), lig = isCodeLigaturesEnabled() ? '1' : '0', amb = getAmbientIntensitySetting();
+const pal = getEffectivePalette(), lang = getLang(), mLv = getMotionLevel(), pm = normPerfMode(cfg.performanceMode), tel = getTelemetryMode(), cn = getCornerStyle(), cf = getCodeFont(), lig = isCodeLigaturesEnabled() ? '1' : '0';
 runGuardedMut(() => {
-const csA = {
-style: '1', theme: dk ? 'dark' : 'light', palette: pal, 'light-preset': lp, motion: mLv,
-'perf-mode': pm, 'target-fps': tf, telemetry: tel, 'telemetry-quota': cfg.telemetryQuotaMode, 'telemetry-vial': cfg.telemetryContextMode, 'auto-compact': cfg.telemetryAutoCompact || 'off', 'effort-slider': eff,
-'thought-translate': getThoughtTranslateMode(), accent: acc, corners: cn,
-'scroll-bottom': cfg.scrollBottomMotion, 'code-font': cf, ligatures: lig,
-ambient: String(Number(amb) / 100), 'dark-aura': cfg.darkAura, 'dark-aura-style': cfg.darkAuraStyle, home: cfg.homeLayout,
-composer: cfg.composer, 'logo-ink': cfg.logoInk === 'foreground' ? 'foreground' : 'accent',
-sidebar: cfg.sidebar, 'sidebar-compact': cfg.sidebarCompact ? 'on' : 'off', 'sb-fold': cfg.sidebarNavFold, lang,
-};
-for (const [k, v] of O.entries(csA)) setAttrIfChanged(html, 'data-ag-cs-' + k, v);
+const csK = 'style|theme|palette|light-preset|motion|perf-mode|target-fps|telemetry|telemetry-quota|telemetry-metrics|telemetry-speed-card|telemetry-card-order|telemetry-vial|auto-compact|effort-slider|thought-translate|accent|corners|scroll-bottom|code-font|ligatures|ambient|dark-aura|dark-aura-style|home|composer|logo-ink|sidebar|sidebar-compact|sb-fold|lang'.split('|');
+const csV = ['1', isDarkTheme() ? 'dark' : 'light', pal, getLightPreset(), mLv, pm, getTargetFps(), tel, cfg.telemetryQuotaMode, '' + (cfg.telemetryMetrics || ''), cfg.telemetrySpeedCard === true ? '1' : '0', '' + (cfg.telemetryCardOrder || ''), cfg.telemetryContextMode, cfg.telemetryAutoCompact || 'off', aoMode('effortSliderModule'), getThoughtTranslateMode(), getAccentTone(), cn, cfg.scrollBottomMotion, cf, lig, '' + (Number(getAmbientIntensitySetting()) / 100), cfg.darkAura, cfg.darkAuraStyle, cfg.homeLayout, cfg.composer, cfg.logoInk === 'foreground' ? 'foreground' : 'accent', cfg.sidebar, cfg.sidebarCompact ? 'on' : 'off', cfg.sidebarNavFold, lang];
+for (let i = 0; i < csK.length; i++) setAttrIfChanged(html, 'data-ag-cs-' + csK[i], csV[i]);
 for (const [k, v] of [['', VERSION], ['-omni', onOffMode('omniModule')], ['-link-target', getLinkTarget()], ['-sidebar-studio', cfg.sidebarStudio]]) setAttrIfChanged(html, 'data-ag-prism' + k, v);
 if (cfg.sidebarRestyle === false) { tA(html, 'data-ag-cs-sidebar-collapsed', false); rmAll('.ag-cs-sidebar-glide-pill'); }
 tA(html, 'data-ag-cs-cjk', isFn(i18nCore?.isCjkLanguage) ? i18nCore.isCjkLanguage(lang) : isZh());
-syncMotionOffStyle(mLv === 'off');
-syncBlurCss(html);
-getDomBus()?.applyPerformanceMode?.(cfg.performanceMode, D, W);
+syncMotionOffStyle(mLv === 'off'); syncBlurCss(html); getDomBus()?.applyPerformanceMode?.(cfg.performanceMode, D, W);
 const igRm = !!cfg.ignoreReducedMotion, igFn = W.__agPrismApplyIgnoreReducedMotion;
-if (isFn(igFn)) igFn(igRm, D, W);
-else tA(html, 'data-ag-cs-ignore-rm', igRm);
-safe(() => wMod('__agPrismFontCustomizer')?.applyCustomFonts?.(cfg, D));
-safe(() => wMod('__agPrismCssMgr')?.sync?.(cfg));
-if (pal !== 'sakura') safe(() => wMod('__agPrism' + 'SakuraPetals')?.destroy?.());
+if (isFn(igFn)) igFn(igRm, D, W); else tA(html, 'data-ag-cs-ignore-rm', igRm);
+safe(() => wMod('__agPrismFontCustomizer')?.applyCustomFonts?.(cfg, D)); safe(() => wMod('__agPrismCssMgr')?.sync?.(cfg));
+if (pal !== 'sakura') safe(() => wMod('__agPrismSakuraPetals')?.destroy?.());
 syncAbsorbedModules(forceAbsorbed);
 tA(html, 'data-ag-prism-thought-view', getThoughtTranslateMode() !== 'off', getThoughtView());
 syncCaretListeners(isCaretOn());
 if (tel !== lastAppliedTelemetry) { const p = lastAppliedTelemetry; lastAppliedTelemetry = tel; if (p) ensurePulseBridge(tel !== 'off'); }
 const refreshOptics = () => { rippleCtl.refreshTheme(); convAuraCtl.sync(); convAuraCtl.refreshTheme(); invRim(); };
 const mKey = `${mLv}|${+igRm}|${pm}`;
-if (mKey !== lastAppliedMotion) {
-const p = lastAppliedMotion; lastAppliedMotion = mKey;
-if (p) safe(() => rippleCtl.sync?.());
-refreshOptics();
-if (p) { dirtyFlags.c = true; syncHostAnimatedIcons(null); syncDs(); syncMP(latestPrimaryModelInfo); }
-}
+if (mKey !== lastAppliedMotion) { const p = lastAppliedMotion; lastAppliedMotion = mKey; if (p) safe(() => rippleCtl.sync?.()); refreshOptics(); if (p) { dirtyFlags.c = true; syncHostAnimatedIcons(null); syncDs(); syncMP(latestPrimaryModelInfo); } }
 if (lang !== lastAppliedLang) { const p = lastAppliedLang; lastAppliedLang = lang; if (p) refreshOpenUiForLanguage(); }
 const tKey = getThemeKey();
-if (tKey !== lastThemeKey) { lastThemeKey = tKey; refreshOptics(); safe(() => hostEnhancerCtl.onThemeChange?.()); syncTitleBarOv(false); }
-else if (forceAbsorbed) syncTitleBarOv(false);
+if (tKey !== lastThemeKey) { lastThemeKey = tKey; refreshOptics(); safe(() => hostEnhancerCtl.onThemeChange?.()); syncTitleBarOv(false); } else if (forceAbsorbed) syncTitleBarOv(false);
 const mtKey = `${lang}|${cfg.chatFont}|${cfg.chatFontCustom}|${cf}|${cfg.codeFontCustom}|${lig}|${cn}|${+isCompOn()}|${pm}`;
 if (mtKey !== lastMetricsKey) { const h = lastMetricsKey !== ''; lastMetricsKey = mtKey; if (h) { invRim(); smoothCaretCtl.bumpMetricsEpoch(); smoothCaretCtl.queue(false, true, true); } }
 });

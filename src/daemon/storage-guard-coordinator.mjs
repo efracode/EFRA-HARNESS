@@ -223,6 +223,9 @@ export async function handleAddonsAction(upd, action, rawInput = {}) {
     return { ...res, action, labEnabled: true };
   }
   if (action === 'addons-install') {
+    if (rawInput?.confirm !== true) {
+      return { ok: false, action, labEnabled: true, error: 'confirm_required' };
+    }
     const res = await registry.install({
       manifestUrl: rawInput?.manifestUrl,
       expectedManifestSha256: rawInput?.expectedManifestSha256 ?? null,

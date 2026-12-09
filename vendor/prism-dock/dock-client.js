@@ -147,21 +147,50 @@
       return wpState;
     };
 
+    const applyWpResp = (cl, res) => {
+      if (res && res.ok && res.config) {
+        const applied = isF(cl?.applyConfig) ? cl.applyConfig(res.config) : res.config;
+        wpState = Object.assign({}, wpState, applied || res.config);
+      }
+      syncVisualState();
+    };
+
     const wpAction = (act, val) => {
       const cl = win.__agPrismWallpaper || G.__agPrismWallpaper;
       const br = win.__agPrismWallpaperBridge || G.__agPrismWallpaperBridge || cl?.bridge;
       if (act === 'preview') { cl?.previewVisualVars?.(val); return; }
       if (!br || !isF(br.isOnline) || !br.isOnline()) {
-        if (act === 'setEnabled' && isF(cl?.applyConfig)) cl.applyConfig({ enabled: Boolean(val) });
+        if (act === 'setEnabled') {
+          const nextEn = Boolean(val);
+          if (isF(cl?.applyConfig)) cl.applyConfig({ enabled: nextEn });
+          wpState = Object.assign({}, wpState, { enabled: nextEn });
+        }
         showToast(getStrings().wpHintOffline);
         syncVisualState();
         return;
       }
-      if (act === 'setEnabled') void br.setConfig?.({ enabled: Boolean(val) }).then(() => syncVisualState());
-      else if (act === 'pick') void br.pickFile?.().then((r) => { if (r?.ok && r?.path) void br.setMediaPath?.(r.path, { enabled: true }).then(() => syncVisualState()); });
-      else if (act === 'apply') void br.setMediaPath?.(String(val || '').trim(), { enabled: true }).then(() => syncVisualState());
-      else if (act === 'clear') void br.clear?.().then(() => syncVisualState());
-      else if (act === 'patch') void br.setConfig?.(val).then(() => syncVisualState());
+      const saveCfg = (patch) => {
+        const fn = br.saveConfig || br.setConfig;
+        if (!isF(fn)) return;
+        Promise.resolve(fn.call(br, patch)).then((r) => applyWpResp(cl, r)).catch(() => syncVisualState());
+      };
+      if (act === 'setEnabled') {
+        const nextEn = Boolean(val);
+        wpState = Object.assign({}, wpState, { enabled: nextEn });
+        syncVisualState();
+        saveCfg({ enabled: nextEn });
+      } else if (act === 'pick') {
+        const fn = br.pickMedia || br.pickFile;
+        if (isF(fn)) Promise.resolve(fn.call(br, { autoEnable: true })).then((r) => applyWpResp(cl, r)).catch(() => syncVisualState());
+      } else if (act === 'apply') {
+        const p = String(val || '').trim();
+        saveCfg(p ? { mediaPath: p, enabled: true } : { mediaPath: '', enabled: false });
+      } else if (act === 'clear') {
+        const fn = br.clearMedia || br.clear;
+        if (isF(fn)) Promise.resolve(fn.call(br)).then((r) => applyWpResp(cl, r)).catch(() => syncVisualState());
+      } else if (act === 'patch') {
+        saveCfg(val || {});
+      }
     };
 
     const showToast = (msg) => {

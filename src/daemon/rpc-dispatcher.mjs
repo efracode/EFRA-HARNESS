@@ -2,19 +2,10 @@
 import { OMNI_BINDING } from '../../vendor/omni-viewer/omni-server.mjs';
 import { sanitizeSecretText } from '../../sidecars/daemon/redact.mjs';
 import {
-  METRICS_BINDING,
-  REPO_BINDING,
-  THOUGHT_BINDING,
-  USAGE_BINDING,
-  INLINE_DIFF_BINDING,
-  SIDEBAR_BINDING,
-  WALLPAPER_BINDING,
-  SUGGESTER_BINDING,
-  PARTITIONS_BINDING,
-  WALLPAPER_MAX_PAYLOAD_BYTES,
-  WALLPAPER_ALLOWED_ACTIONS,
-  SUGGESTER_MAX_PAYLOAD_BYTES,
-  SUGGESTER_ALLOWED_ACTIONS,
+  METRICS_BINDING, REPO_BINDING, THOUGHT_BINDING, USAGE_BINDING, INLINE_DIFF_BINDING,
+  SIDEBAR_BINDING, WALLPAPER_BINDING, SUGGESTER_BINDING, PARTITIONS_BINDING, DOCK_BINDING,
+  WALLPAPER_MAX_PAYLOAD_BYTES, WALLPAPER_ALLOWED_ACTIONS,
+  SUGGESTER_MAX_PAYLOAD_BYTES, SUGGESTER_ALLOWED_ACTIONS,
 } from './constants.mjs';
 import { serializeJsonForEval, formatJsonArgForEval } from './fs-atomic.mjs';
 import { isAutomatedTestRuntime } from './pid-lock.mjs';
@@ -23,6 +14,7 @@ import { readSafeInlineDiff } from './inline-diff-service.mjs';
 import { deliverPeriodicPickerFullToEntry } from './channel-sync-engine.mjs';
 import { buildMetricsBindingReply } from './metrics-delta.mjs';
 import { handleProjectPartitionsBinding } from './project-partitions-rpc.mjs';
+import { handleDockBinding, resolveWallpaperExtendedAction, sendSettingAck } from './dock-rpc.mjs';
 
 // 统一 Fire-and-Forget 回调派发：强制 returnByValue:false / awaitPromise:false 且表达式末尾 ;void 0，防 V8 Inspector objectId 泄漏
 function sendFireAndForgetEval(session, expr, executionContextId = null, timeoutMs = 0, { rethrow = false } = {}) {
@@ -135,7 +127,13 @@ export function resolveTrustedBroadcastContextId(other) {
   return { ok: true, contextId: other.sidebarHostContextId };
 }
 
+function makeHostContextChecker(entry, executionContextId) {
+  const initialCtx = typeof executionContextId === 'number' ? entry.contextFrames?.get(executionContextId) : undefined;
+  const expectedDocGen = typeof entry.sidebarDocument === 'number' ? entry.sidebarDocument : null;
+  return () => isTrustedHostContext(entry, executionContextId, expectedDocGen, { expectedContext: initialCtx, requireTrackedFrames: true });
+}
 async function handleSettingBinding(rpc, entry, payload, executionContextId) {
+  if (!makeHostContextChecker(entry, executionContextId)()) return;
   if (typeof payload !== 'string' || payload.length > 8192) return;
   try {
     const parsed = JSON.parse(payload);
@@ -162,10 +160,13 @@ async function handleSettingBinding(rpc, entry, payload, executionContextId) {
       }
       await rpc.invokeBroadcastConfigRefresh();
     }
+    await sendSettingAck(rpc, entry, parsed, updated, executionContextId, sendFireAndForgetEval);
   } catch {}
 }
 
 async function handleRepoBinding(rpc, entry, payload, executionContextId) {
+  const checkCtx = makeHostContextChecker(entry, executionContextId);
+  if (!checkCtx()) return;
   if (typeof payload !== 'string' || payload.length > 4096) return;
   let parsed;
   try { parsed = JSON.parse(payload); } catch { return; }
@@ -195,7 +196,7 @@ async function handleRepoBinding(rpc, entry, payload, executionContextId) {
   if (inputPayload.version === undefined && typeof parsed?.input === 'string') inputPayload.version = parsed.input;
 
   const result = await rpc.invokeExecuteRepoAction({ ...inputPayload, action });
-  if (reqId !== null) {
+  if (reqId !== null && checkCtx()) {
     const safeId = Number(reqId) | 0;
     const payloadExpr = formatJsonArgForEval(result);
     const expr = `(() => {
@@ -211,12 +212,13 @@ async function handleRepoBinding(rpc, entry, payload, executionContextId) {
 }
 
 async function handleMetricsBinding(rpc, entry, payload, executionContextId) {
+  const checkCtx = makeHostContextChecker(entry, executionContextId);
+  if (!checkCtx()) return;
   if (typeof payload !== 'string' || payload.length > 4096) return;
   let parsed;
   try { parsed = JSON.parse(payload); } catch { return; }
   const reqId = parsed && Number.isSafeInteger(parsed.id) ? parsed.id : null;
   if (!reqId) return;
-
   const tel = rpc.telemetrySubsystem;
   const documentGeneration = entry.sidebarDocument;
   let result;
@@ -237,7 +239,7 @@ async function handleMetricsBinding(rpc, entry, payload, executionContextId) {
       }
     }
   }
-  if (entry.session.closed || entry.sidebarDocument !== documentGeneration) return;
+  if (!checkCtx()) return;
   result = buildMetricsBindingReply(result, parsed?.input);
   const safeId = Number(reqId) | 0;
   const expr = `window.__agPrismMetricsResolve && window.__agPrismMetricsResolve(${safeId}, ${formatJsonArgForEval(result)})`;
@@ -245,6 +247,7 @@ async function handleMetricsBinding(rpc, entry, payload, executionContextId) {
 }
 
 async function handleThoughtBinding(rpc, entry, payload, executionContextId) {
+  if (!makeHostContextChecker(entry, executionContextId)()) return;
   if (typeof payload !== 'string' || payload.length > 131072) return;
   let parsed;
   try { parsed = JSON.parse(payload); } catch { return; }
@@ -390,6 +393,8 @@ async function handleThoughtBinding(rpc, entry, payload, executionContextId) {
 }
 
 async function handleUsageBinding(rpc, entry, payload, executionContextId) {
+  const checkCtx = makeHostContextChecker(entry, executionContextId);
+  if (!checkCtx()) return;
   if (typeof payload !== 'string' || payload.length > 65536) return;
   let parsed;
   try { parsed = JSON.parse(payload); } catch { return; }
@@ -411,7 +416,7 @@ async function handleUsageBinding(rpc, entry, payload, executionContextId) {
   } finally {
     tel.endActivity();
   }
-  if (!entry.session.closed) {
+  if (checkCtx()) {
     const safeId = Number(reqId) | 0;
     const resolveExpr = `window.__agPrismUsageResolve && window.__agPrismUsageResolve(${safeId}, ${formatJsonArgForEval(result)})`;
     await sendFireAndForgetEval(entry.session, resolveExpr, executionContextId);
@@ -419,13 +424,7 @@ async function handleUsageBinding(rpc, entry, payload, executionContextId) {
 }
 
 async function handleInlineDiffBinding(_rpc, entry, payload, executionContextId) {
-  const initialCtx = typeof executionContextId === 'number' ? entry.contextFrames?.get(executionContextId) : undefined;
-  const expectedDocGen = typeof entry.sidebarDocument === 'number' ? entry.sidebarDocument : null;
-  const checkCtx = () =>
-    isTrustedHostContext(entry, executionContextId, expectedDocGen, {
-      expectedContext: initialCtx,
-      requireTrackedFrames: true,
-    });
+  const checkCtx = makeHostContextChecker(entry, executionContextId);
   if (!checkCtx()) return;
   if (typeof payload !== 'string' || payload.length > INLINE_DIFF_MAX_PAYLOAD_BYTES) return;
   if (Buffer.byteLength(payload, 'utf8') > INLINE_DIFF_MAX_PAYLOAD_BYTES) return;
@@ -462,6 +461,8 @@ async function handleInlineDiffBinding(_rpc, entry, payload, executionContextId)
 }
 
 async function handleOmniBinding(rpc, entry, payload, executionContextId) {
+  const checkCtx = makeHostContextChecker(entry, executionContextId);
+  if (!checkCtx()) return;
   if (typeof payload !== 'string' || payload.length > 65536) return;
   let parsed;
   try { parsed = JSON.parse(payload); } catch { return; }
@@ -485,7 +486,7 @@ async function handleOmniBinding(rpc, entry, payload, executionContextId) {
       result = { ok: false, error: sanitizeSecretText(err?.message || err) };
     }
   }
-  if (!entry.session.closed) {
+  if (checkCtx()) {
     const safeId = Number(reqId) | 0;
     const jsonRes = formatJsonArgForEval(result);
     const resolveExpr = `(() => { const r = ${jsonRes}; const b = window.__agPrismOmniBridge; if (b && typeof b.resolve === 'function') b.resolve(${safeId}, r); if (typeof window.__agPrismOmniResolve === 'function' && (!b || window.__agPrismOmniResolve !== b.resolve)) window.__agPrismOmniResolve(${safeId}, r); })()`;
@@ -579,9 +580,7 @@ async function handleWallpaperBinding(rpc, entry, payload, executionContextId) {
   let svc = null;
   try {
     svc = await rpc.channelOrchestrator.ensureWallpaperService();
-    result = !svc || typeof svc.handleAction !== 'function'
-      ? { ok: false, error: 'wallpaper_service_unavailable' }
-      : await svc.handleAction(action, actionPayload);
+    result = await resolveWallpaperExtendedAction(svc, action, actionPayload);
   } catch (err) {
     result = { ok: false, error: sanitizeSecretText(err?.message || err) };
   }
@@ -593,13 +592,16 @@ async function handleWallpaperBinding(rpc, entry, payload, executionContextId) {
     await sendFireAndForgetEval(entry.session, resolveExpr, executionContextId);
   }
 
-  if (result && result.ok && (action === 'save-config' || action === 'pick-media' || action === 'clear-media')) {
+  if (result && result.ok && (action === 'save-config' || action === 'pick-media' || action === 'clear-media' || action === 'reset-optics-field')) {
     let latestCfg = result.config || null;
     if (!latestCfg && svc && typeof svc.getConfigSync === 'function') {
       try { latestCfg = svc.getConfigSync(); } catch {}
     }
     if (latestCfg && typeof latestCfg === 'object') {
       const syncExpr = `window.__agPrismWallpaper?.applyConfig?.(${serializeJsonForEval(latestCfg)})`;
+      if (checkCtx()) {
+        void sendFireAndForgetEval(entry.session, syncExpr, executionContextId, 2000);
+      }
       for (const other of rpc.sessionRegistry.sessions.values()) {
         if (!other || other === entry || other.wallpaperSkipped) continue;
         if (!isTrustedHostContext(other, other.sidebarHostContextId, null, { requireTrackedFrames: true })) continue;
@@ -705,6 +707,7 @@ async function handleSuggesterBinding(rpc, entry, payload, executionContextId) {
 
 const PARTITIONS_RPC_HELPERS = Object.freeze({ isTrustedHostContext, resolveTrustedBroadcastContextId, sendFireAndForgetEval });
 const dispatchProjectPartitionsBinding = (rpc, entry, payload, ctxId) => handleProjectPartitionsBinding(rpc, entry, payload, ctxId, PARTITIONS_RPC_HELPERS);
+const dispatchDockBinding = (rpc, entry, payload, ctxId) => handleDockBinding(rpc, entry, payload, ctxId, PARTITIONS_RPC_HELPERS);
 
 const STATIC_BINDING_TABLE = Object.freeze({
   [REPO_BINDING]: handleRepoBinding,
@@ -717,6 +720,7 @@ const STATIC_BINDING_TABLE = Object.freeze({
   [WALLPAPER_BINDING]: handleWallpaperBinding,
   [SUGGESTER_BINDING]: handleSuggesterBinding,
   [PARTITIONS_BINDING]: dispatchProjectPartitionsBinding,
+  [DOCK_BINDING]: dispatchDockBinding,
 });
 
 export class RpcDispatcher {

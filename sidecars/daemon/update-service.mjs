@@ -1,6 +1,4 @@
-// EFRA HARNESS Auto-Update Service (sidecars/daemon/update-service.mjs)
-// Pure Node >= 22 built-ins; all network traffic stays in the sidecar daemon.
-
+// EFRA HARNESS Auto-Update Service
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -484,11 +482,11 @@ export class UpdateService {
         const res = await this._trustedFetch(apiUrl, {
           headers: {
             Accept: 'application/vnd.github+json',
-            'User-Agent': 'Obsidian-Prism-Updater',
+            'User-Agent': 'EFRA-HARNESS-Updater',
           },
           timeoutMs: 15_000,
         });
-        if (!res.ok) {
+        if (!res.ok && !(res.status === 404 && targetChannel !== 'beta')) {
           const errCode = `http_${res.status}`;
           if (this.channel === targetChannel) this._lastError = errCode;
           return {
@@ -500,7 +498,7 @@ export class UpdateService {
             checkedAt: this.nowFn(),
           };
         }
-        const payload = await res.json();
+        const payload = res.ok ? await res.json() : { draft: true };
         const checkedAt = this.nowFn();
 
         let rel = null;

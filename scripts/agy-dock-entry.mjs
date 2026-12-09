@@ -269,9 +269,12 @@ function probeCdpPort(port, timeoutMs = 600) {
   });
 }
 
-async function stopPidGracefully(pid, maxWaitMs = 2500) {
+async function stopPidGracefully(pid, maxWaitMs = 2500, cdp = null) {
   if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid) return false;
   if (!isPidAlive(pid)) return true;
+  if (typeof cdp?.isExpectedDaemonProcess === 'function' && !cdp.isExpectedDaemonProcess(pid, DAEMON_PID_FILE)) {
+    return false;
+  }
 
   // 先写入跨平台优雅停机标记文件，让 Windows/POSIX 子进程均能走 daemon.stop(false) + exit(0)
   writeJsonAtomicSafe(STOP_SIGNAL_FILE, { pid, requestedAt: Date.now() });
@@ -351,7 +354,7 @@ async function cleanupPageDom(cdp, fallbackPort) {
 async function runStop(cdp) {
   const { pids, state } = readTrackedPids();
   for (const pid of pids) {
-    await stopPidGracefully(pid, 2500);
+    await stopPidGracefully(pid, 2500, cdp);
   }
   await cleanupPageDom(cdp, state?.port || null);
   removeFileSafe(STOP_SIGNAL_FILE);
@@ -392,7 +395,7 @@ async function runDaemon(cdp, cliPort) {
       return;
     }
     for (const pid of activePids) {
-      await stopPidGracefully(pid, 1800);
+      await stopPidGracefully(pid, 1800, cdp);
     }
   }
 

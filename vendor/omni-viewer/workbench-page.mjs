@@ -2069,17 +2069,9 @@ function bootPrismWorkbench(INIT_STATE, I18N_TABLE) {
 
   function injectSrcdocCspMeta(rawHtml) {
     const html = String(rawHtml ?? '');
-    const metaTag = '<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">';
-    const doctypeMatch = /^\s*<!doctype\b[^>]*>/i.exec(html);
-    if (doctypeMatch) {
-      const idx = doctypeMatch.index + doctypeMatch[0].length;
-      return `${html.slice(0, idx)}${metaTag}${html.slice(idx)}`;
-    }
-    const htmlOpenMatch = /^\s*<html\b[^>]*>/i.exec(html);
-    if (htmlOpenMatch) {
-      const idx = htmlOpenMatch.index + htmlOpenMatch[0].length;
-      return `${html.slice(0, idx)}${metaTag}${html.slice(idx)}`;
-    }
+    const metaTag = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\' data: blob:; img-src data: blob:; media-src data: blob:; font-src data: blob:; frame-src \'none\'; connect-src \'none\'; form-action \'none\'">';
+    const m = /^\s*(?:<!doctype\b[^>]*>|<html\b[^>]*>)/i.exec(html);
+    if (m) { const i = m.index + m[0].length; return `${html.slice(0, i)}${metaTag}${html.slice(i)}`; }
     return `${metaTag}${html}`;
   }
 

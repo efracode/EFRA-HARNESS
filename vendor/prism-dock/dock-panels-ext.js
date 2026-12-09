@@ -541,16 +541,37 @@
     const wrap = mk(doc, 'div', 'dk-wb');
     let probed = false;
 
-    const invokeRepo = async (payload, outEl) => {
+    const callRepoBridge = (payload) => {
       const br = G.__agPrismRepoBridge;
-      if (!br || typeof br.invoke !== 'function') {
+      if (!br) return null;
+      if (typeof br.call === 'function') return br.call(payload);
+      if (typeof br === 'function') return br(payload);
+      if (typeof br.request === 'function') return br.request(payload);
+      if (typeof br.invoke === 'function') return br.invoke(payload);
+      return null;
+    };
+
+    const invokeRepo = async (payload, outEl) => {
+      const p = callRepoBridge(payload);
+      if (!p) {
         outEl.textContent = txt.offline;
         return null;
       }
       outEl.textContent = '...';
       try {
-        const res = await br.invoke(payload);
-        outEl.textContent = res?.message || res?.summary || res?.version || (res?.ok === false ? txt.err : txt.done);
+        const res = await p;
+        if (res?.offline) {
+          outEl.textContent = txt.offline;
+          return res;
+        }
+        const label =
+          res?.message ||
+          res?.summary ||
+          (res?.value ? `GOMEMLIMIT: ${res.value}` : '') ||
+          (res?.version ? `v${res.version}` : '') ||
+          (res?.branch ? `${res.branch}${res.shortHash ? ` (${res.shortHash})` : ''}` : '') ||
+          (res?.ok === false ? res?.error || txt.err : txt.done);
+        outEl.textContent = label;
         return res;
       } catch {
         outEl.textContent = txt.err;
@@ -674,10 +695,15 @@
     function sync(isVisible) {
       if (!isVisible || probed) return;
       probed = true;
-      if (G.__agPrismRepoBridge?.invoke) {
+      const br = G.__agPrismRepoBridge;
+      if (br && (typeof br === 'function' || typeof br.call === 'function' || typeof br.request === 'function' || typeof br.invoke === 'function')) {
         void invokeRepo({ action: 'update-status' }, updOut);
         void invokeRepo({ action: 'storage-health' }, dbOut);
         void invokeRepo({ action: 'gomemlimit-status' }, goOut);
+      } else {
+        updOut.textContent = txt.offline;
+        dbOut.textContent = txt.offline;
+        goOut.textContent = txt.offline;
       }
     }
 

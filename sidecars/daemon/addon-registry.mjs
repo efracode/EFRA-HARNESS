@@ -1,11 +1,5 @@
-// EFRA HARNESS 可插拔按需扩展底座 (sidecars/daemon/addon-registry.mjs)
-// 纯 Node 内置零外部 npm 依赖：
-// - 持久化目录默认 ~/.gemini/antigravity/sidecar_data/obsidian-prism/addons/（与 telemetry/ 同级）
-// - 严格白名单 HTTPS 下载 + 逐跳重定向重校验（防 SSRF / 开放重定向劫持）
-// - 先全量内存 SHA-256 验签再临时目录原子 rename 落盘
-// - 100% 拦截路径穿越与 Symlink/Junction 逃逸
-// - 内置声明 periodic-picker (bundled)，本地状态查询严格 0 隐藏网络请求
-// - 受 OBSIDIAN_PRISM_ADDONS_LAB=1 开发者隐藏标志门控，默认对普通用户完全不可见
+// EFRA HARNESS Addon Registry (sidecars/daemon/addon-registry.mjs)
+// Zero npm deps; repo-locked HTTPS + SHA-256 + atomic install; gated by OBSIDIAN_PRISM_ADDONS_LAB=1.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -334,7 +328,8 @@ export function resolveSafeAddonsDir({
  * - api.github.com 路径必须以 /repos/efracode/EFRA-HARNESS/ 开头
  * - 拒绝路径穿越（.. / \ / %2e / %5c / %00）
  */
-export function isTrustedAddonUrl(rawUrl) {
+export function isTrustedAddonUrl(rawUrl, opts = null) {
+  const allowRedirectCdn = Boolean(opts && opts.allowRedirectCdn);
   if (typeof rawUrl !== 'string') return false;
   const trimmed = rawUrl.trim();
   if (!trimmed || trimmed.length > 4096) return false;
@@ -368,7 +363,9 @@ export function isTrustedAddonUrl(rawUrl) {
   if (normPathname.split('/').some((seg) => seg === '..' || seg === '.')) return false;
 
   const requiredPrefix = REPO_LOCKED_HOST_PREFIXES[host];
-  if (requiredPrefix) {
+  if (!requiredPrefix) {
+    if (!allowRedirectCdn) return false;
+  } else {
     const lowerPath = normPathname.toLowerCase();
     if (!lowerPath.startsWith(requiredPrefix)) return false;
     if (lowerPath.length <= requiredPrefix.length) return false;
@@ -889,7 +886,7 @@ export class AddonRegistry {
     if (typeof this.fetchFn !== 'function') {
       throw new Error('fetch_unavailable');
     }
-    if (!isTrustedAddonUrl(rawUrl)) {
+    if (!isTrustedAddonUrl(rawUrl, { allowRedirectCdn: redirectCount > 0 })) {
       throw new Error(redirectCount > 0 ? 'untrusted_redirect_url' : 'untrusted_addon_url');
     }
     const signal =
@@ -922,7 +919,7 @@ export class AddonRegistry {
       } catch {
         throw new Error('untrusted_redirect_url');
       }
-      if (!isTrustedAddonUrl(nextUrl)) {
+      if (!isTrustedAddonUrl(nextUrl, { allowRedirectCdn: true })) {
         throw new Error('untrusted_redirect_url');
       }
       const nextHeaders = { ...(opts.headers || {}) };

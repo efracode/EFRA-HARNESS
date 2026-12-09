@@ -47,7 +47,7 @@ Every community Pull Request must pass two review gates:
 
 - **Repository Root**: Core metadata (`README.md`, `README.en.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `CITATION.cff`, `package.json`, `plugin.json`, `config.example.json`, `AGENTS.md`) and allowlisted legacy runtime modules only — **do not add stray docs, scripts, or temp files to root**.
 - **`.github/`**: GitHub workflows, Issue/Discussion/PR templates, and governance docs (`ARCHITECTURE.md`, `CONTRIBUTING.md`, `AI_POLICY.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `labeler.yml`, `release-drafter.yml`).
-- **`docs/`**: Chinese home (`docs/README.zh-CN.md`), Roadmap & Channel Registry (`docs/ROADMAP.md`), Contributors (`docs/CONTRIBUTORS.md`), Code Signing Policy (`docs/CODE_SIGNING_POLICY.md`), ADRs (`docs/adr/README.md`), and Host Compatibility Matrix (`docs/host-compat/matrix.md`).
+- **`docs/`**: Chinese home (`docs/README.zh-CN.md`), Roadmap & Channel Registry (`docs/ROADMAP.md`), Version Control & Rules (`docs/VERSION_CONTROL_AND_RULES.md`), Contributors (`docs/CONTRIBUTORS.md`), Code Signing Policy (`docs/CODE_SIGNING_POLICY.md`), ADRs (`docs/adr/README.md`), and Host Compatibility Matrix (`docs/host-compat/matrix.md`).
 - **`scripts/`**: Build scripts, test runner (`scripts/run-tests.mjs`), version SSOT checker/bumper (`scripts/bump-version.mjs`), and Windows helper batch scripts (`scripts/win/*.bat`).
 - **`src/`, `sidecars/` & `vendor/`**: Layered core libraries (`.cjs` / `.mjs`), persistent background daemon, and 17 on-demand channel modules.
 - **`test/`**:

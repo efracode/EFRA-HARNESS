@@ -253,7 +253,7 @@
       ['presetEco', { motionLevel: 'off', targetFps: '60', homeRipple: false, homeGlow: false, convRipple: 'off', mascot: 'off', sidebarCompact: false, smoothCaret: false, ambientIntensity: '0' }],
     ];
     const preBtns = PRESETS.map(([k, patch]) => {
-      const b = el(doc, 'button', 'dock-btn');
+      const b = el(doc, 'button', 'dock-preset-btn');
       b.type = 'button';
       b.addEventListener('click', () => saveBatch(patch));
       preSeg.appendChild(b);
@@ -377,13 +377,120 @@
     const cTel = addSec(pWs, 'secComposerTelemetry');
     mkSeg(cTel, pWs, 'telemetryModule', 'lblTelMod', [['auto', 'optAuto'], ['on', 'optOn'], ['off', 'optOff']]);
     mkSeg(cTel, pWs, 'telemetryQuotaMode', 'lblTelQuota', [['compact', 'optCompact'], ['both', 'optBoth']], { dimIf: (c) => c?.telemetryModule === 'off' });
-    mkSeg(cTel, pWs, 'telemetryContextMode', 'lblTelContextMode', [['vial', 'optVial'], ['bar', 'optBar']], { dimIf: (c) => c?.telemetryModule === 'off' });
-    mkSeg(cTel, pWs, 'telemetryAutoCompact', 'lblTelAutoCompact', [['off', 'optOff'], ['20', '20%'], ['40', '40%'], ['60', '60%'], ['80', '80%'], ['100', '100%']], { dimIf: (c) => c?.telemetryModule === 'off' });
-    mkSeg(cTel, pWs, 'effortSliderModule', 'lblEffortMod', [['auto', 'optAuto'], ['on', 'optOn'], ['off', 'optOff']]);
-    mkSeg(cTel, pWs, 'effortMemory', 'lblEffortMem', [['on', 'optOn'], ['off', 'optOff']]);
-    mkSeg(cTel, pWs, 'periodicModelPicker', 'lblPeriodic', [['standard', 'optStandard'], ['keyboard3d', 'optKeyboard3d'], ['off', 'optOff']]);
+    mkBoolRow(cTel, pWs, 'telemetrySpeedCard', 'lblTelSpeedCard', { descKey: 'descTelSpeedCard', dimIf: (c) => c?.telemetryModule === 'off' });
+
+    const METS = ['auto', 'five', 'week', 'speed', 'ttft', 'cache', 'tokens', 'context'];
+    const MET_LBL = { auto: 'metAuto', five: 'metFive', week: 'metWeek', speed: 'metSpeed', ttft: 'metTtft', cache: 'metCache', tokens: 'metTokens', context: 'metContext' };
+    const defMets = (q) => (q === 'both' ? ['five', 'week', 'speed', 'cache', 'context'] : ['auto', 'speed', 'cache', 'context']);
+    const parseMets = (raw) => {
+      const s = new Set(String(raw || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean));
+      return METS.filter((k) => s.has(k));
+    };
+    const metRow = el(doc, 'div', 'dock-row');
+    metRow.dataset.dockKey = 'telemetryMetrics';
+    const metTop = el(doc, 'div');
+    const metLbl = el(doc, 'div', 'dock-lbl');
+    const metSub = el(doc, 'div', 'dock-sub');
+    metTop.appendChild(metLbl); metTop.appendChild(metSub);
+    const metWrap = el(doc, 'div', 'dock-metric-pills');
+    const metBtns = METS.map((k) => {
+      const b = el(doc, 'button', 'dock-metric-pill');
+      b.type = 'button';
+      b.setAttribute('data-metric', k);
+      b.addEventListener('click', () => {
+        const cfg = getCfg();
+        const q = cfg?.telemetryQuotaMode === 'both' ? 'both' : 'compact';
+        const cur = parseMets(cfg?.telemetryMetrics);
+        const act = new Set(cur.length ? cur : defMets(q));
+        if (act.has(k)) {
+          if (act.size <= 1) return;
+          act.delete(k);
+        } else act.add(k);
+        const next = METS.filter((x) => act.has(x));
+        const def = defMets(q);
+        const nv = next.length === def.length && next.every((x, i) => x === def[i]) ? '' : next.join(',');
+        save('telemetryMetrics', nv);
+      });
+      metWrap.appendChild(b);
+      return [b, k];
+    });
+    metRow.appendChild(metTop); metRow.appendChild(metWrap);
+    cTel.appendChild(metRow);
+    regRow(metRow, cTel, pWs, (s) => `telemetryMetrics ${s.lblTelMetrics} ${s.descTelMetrics}`);
+    syncers.push((s, cfg) => {
+      metLbl.textContent = s.lblTelMetrics || 'Bottom Bar Metrics';
+      metSub.textContent = s.descTelMetrics || '';
+      const q = cfg?.telemetryQuotaMode === 'both' ? 'both' : 'compact';
+      const cur = parseMets(cfg?.telemetryMetrics);
+      const act = new Set(cur.length ? cur : defMets(q));
+      for (const [b, k] of metBtns) {
+        b.textContent = s[MET_LBL[k]] || k;
+        b.setAttribute('aria-pressed', act.has(k) ? 'true' : 'false');
+      }
+      metRow.setAttribute('data-dim', cfg?.telemetryModule === 'off' ? '1' : '0');
+    });
+
+    const ORDS = ['ctx', 'perf', 'quota'];
+    const ORD_LBL = { ctx: 'ordCtx', perf: 'ordPerf', quota: 'ordQuota' };
+    const parseOrd = (raw) => {
+      const out = [];
+      for (const t of String(raw || '').split(',').map((x) => x.trim().toLowerCase())) {
+        if (ORDS.includes(t) && !out.includes(t)) out.push(t);
+      }
+      for (const k of ORDS) if (!out.includes(k)) out.push(k);
+      return out;
+    };
+    const ordRow = el(doc, 'div', 'dock-row');
+    ordRow.dataset.dockKey = 'telemetryCardOrder';
+    const ordTop = el(doc, 'div');
+    const ordLbl = el(doc, 'div', 'dock-lbl');
+    const ordSub = el(doc, 'div', 'dock-sub');
+    ordTop.appendChild(ordLbl); ordTop.appendChild(ordSub);
+    const ordList = el(doc, 'div', 'dock-order-list');
+    ordRow.appendChild(ordTop); ordRow.appendChild(ordList);
+    cTel.appendChild(ordRow);
+    regRow(ordRow, cTel, pWs, (s) => `telemetryCardOrder ${s.lblTelCardOrder} ${s.descTelCardOrder}`);
+    syncers.push((s, cfg) => {
+      ordLbl.textContent = s.lblTelCardOrder || 'Card Order';
+      ordSub.textContent = s.descTelCardOrder || '';
+      const cur = parseOrd(cfg?.telemetryCardOrder);
+      while (ordList.firstChild) ordList.firstChild.remove();
+      cur.forEach((id, i) => {
+        const item = el(doc, 'div', 'dock-order-item');
+        const meta = el(doc, 'div', 'dock-order-meta');
+        meta.appendChild(el(doc, 'span', 'dock-order-idx', String(i + 1)));
+        meta.appendChild(el(doc, 'span', '', s[ORD_LBL[id]] || id));
+        const acts = el(doc, 'div', 'dock-order-acts');
+        const mkMove = (dir, glyph, disabled) => {
+          const btn = el(doc, 'button', 'dock-order-btn', glyph);
+          btn.type = 'button';
+          btn.disabled = disabled;
+          btn.addEventListener('click', () => {
+            const j = dir === 'up' ? i - 1 : i + 1;
+            if (j < 0 || j >= cur.length) return;
+            const nx = [...cur];
+            [nx[i], nx[j]] = [nx[j], nx[i]];
+            save('telemetryCardOrder', nx.every((x, idx) => x === ORDS[idx]) ? '' : nx.join(','));
+          });
+          return btn;
+        };
+        acts.appendChild(mkMove('up', '\u2191', i === 0));
+        acts.appendChild(mkMove('down', '\u2193', i === cur.length - 1));
+        item.appendChild(meta); item.appendChild(acts);
+        ordList.appendChild(item);
+      });
+      ordRow.setAttribute('data-dim', cfg?.telemetryModule === 'off' ? '1' : '0');
+    });
+
+    const cGuard = addSec(pWs, 'secContextGuard');
+    mkBoolRow(cGuard, pWs, 'contextGuard', 'lblContextGuard', { onVal: 'on', offVal: 'off' });
+    const ctRow = mkSeg(cGuard, pWs, 'compactThreshold', 'lblCompactThreshold', [['off', 'optOff'], ['75', '75%'], ['80', '80%'], ['85', '85%'], ['90', '90%']]);
+    syncers.push((_s, cfg) => { ctRow.hidden = cfg?.contextGuard !== 'on' && cfg?.contextGuard !== true; });
 
     const cCmp = addSec(pWs, 'secComposerSidebar');
+    mkSeg(cCmp, pWs, 'periodicModelPicker', 'lblPeriodic', [['standard', 'optStandard'], ['keyboard3d', 'optKeyboard3d'], ['off', 'optOff']]);
+    mkSeg(cCmp, pWs, 'effortSliderModule', 'lblEffortMod', [['auto', 'optAuto'], ['on', 'optOn'], ['off', 'optOff']]);
+    mkSeg(cCmp, pWs, 'effortMemory', 'lblEffortMem', [['on', 'optOn'], ['off', 'optOff']]);
     mkBoolRow(cCmp, pWs, 'composerRestyle', 'lblComposer');
     mkSeg(cCmp, pWs, 'placeholderStyle', 'lblPlaceholder', [['studio', 'optStudio'], ['host', 'optHost']]);
     mkBoolRow(cCmp, pWs, 'smoothCaret', 'lblSmoothCaret');

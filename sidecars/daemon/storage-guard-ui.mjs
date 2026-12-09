@@ -291,7 +291,7 @@ export function buildStorageGuardBannerExpression(payload = {}) {
               btnConfirm.disabled = true;
               btnArchiveRestart.disabled = true;
               setStatus(c.runningMsg || 'Saving token ledger & launching safe offline archiver...', '');
-              void callRepo({ action: 'bootstrap-watcher' }).then((b) => {
+              void callRepo({ action: 'bootstrap-watcher', confirm: true }).then((b) => {
                 if (b && b.ok) {
                   void callRepo({ action: 'archive-and-restart', confirm: true }).then(handleArchiveResult);
                   return;

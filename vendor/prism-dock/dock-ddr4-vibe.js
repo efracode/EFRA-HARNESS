@@ -5,9 +5,9 @@
   const PROJ_SK = 'ag-efra-dock-proj-v1';
   const VIBE_KEYS = ['palette', 'accentTone', 'homeLayout', 'telemetryContextMode', 'telemetryAutoCompact'];
   const BUILTIN_VIBES = [
-    { id: 'obsidian', label: 'Obsidian Studio', patch: { palette: 'obsidian', accentTone: 'cobalt', homeLayout: 'studio', telemetryContextMode: 'vial', telemetryAutoCompact: 'off' } },
-    { id: 'sakura', label: 'Sakura Night', patch: { palette: 'sakura', accentTone: 'follow', homeLayout: 'studio', telemetryContextMode: 'vial', telemetryAutoCompact: '80' } },
-    { id: 'hacker', label: 'Hacker Neon', patch: { palette: 'hacker', accentTone: 'follow', homeLayout: 'studio', telemetryContextMode: 'bar', telemetryAutoCompact: '60' } },
+    { id: 'obsidian', label: 'Obsidian', patch: { palette: 'obsidian', accentTone: 'follow', homeLayout: 'studio', telemetryContextMode: 'vial', telemetryAutoCompact: 'off' } },
+    { id: 'sakura', label: 'Sakura', patch: { palette: 'sakura', accentTone: 'follow', homeLayout: 'studio', telemetryContextMode: 'vial', telemetryAutoCompact: '80' } },
+    { id: 'hacker', label: 'Hacker', patch: { palette: 'hacker', accentTone: 'follow', homeLayout: 'studio', telemetryContextMode: 'bar', telemetryAutoCompact: '60' } },
   ];
 
   function mk(doc, tag, cls, txt) {
@@ -61,22 +61,22 @@
   }
 
   function buildRamCard(doc, win) {
-    const card = mk(doc, 'div', 'dk-wb-card');
-    card.appendChild(mk(doc, 'div', 'dk-subhead', '16GB DDR4 RAM Guard'));
-    const stat = mk(doc, 'div', 'dk-note', '');
-    const row = mk(doc, 'div', 'dk-wb-actions');
+    const card = mk(doc, 'section', 'dock-card');
+    card.appendChild(mk(doc, 'h3', 'dock-card-title', '16GB DDR4 RAM Guard'));
+    const stat = mk(doc, 'p', 'dock-muted', '');
+    const row = mk(doc, 'div', 'dock-btn-row');
     const refresh = () => {
       const s = getStats(doc, win);
       stat.textContent = s.usedMB
         ? `Heap: ${s.usedMB} MB (${s.pressure}) | Canvas: ${s.canvases} | Cache: ${s.metrics}`
         : `Canvas: ${s.canvases} | Cache: ${s.metrics}`;
     };
-    row.appendChild(mkBtn(doc, 'dk-btn dk-btn-primary', 'Smart Trim', () => {
+    row.appendChild(mkBtn(doc, 'dock-btn dock-btn-sm dock-btn-primary', 'Smart Trim', () => {
       const res = smartTrim(doc, win);
       refresh();
       if (res.freedMetrics) stat.textContent += ` (-${res.freedMetrics} cache)`;
     }));
-    row.appendChild(mkBtn(doc, 'dk-btn', 'Refresh', refresh));
+    row.appendChild(mkBtn(doc, 'dock-btn dock-btn-sm', 'Refresh', refresh));
     card.appendChild(stat);
     card.appendChild(row);
     refresh();
@@ -84,21 +84,21 @@
   }
 
   function buildVibeCard(doc, win, ctx) {
-    const card = mk(doc, 'div', 'dk-wb-card');
-    card.appendChild(mk(doc, 'div', 'dk-subhead', '1-Click Vibe Switcher'));
-    const row = mk(doc, 'div', 'dk-wb-actions');
+    const wrap = mk(doc, 'div', 'ctrl-row is-stacked');
+    wrap.appendChild(mk(doc, 'span', 'ctrl-label', 'Theme Presets'));
+    const row = mk(doc, 'div', 'dock-btn-row');
     for (const v of BUILTIN_VIBES) {
-      row.appendChild(mkBtn(doc, 'dk-chip', v.label, () => ctx.saveBatch(v.patch)));
+      row.appendChild(mkBtn(doc, 'dock-btn dock-btn-sm', v.label, () => ctx.saveBatch(v.patch)));
     }
     const readCustom = () => {
       try { return JSON.parse(win?.localStorage?.getItem?.(VIBE_SK) || 'null'); } catch { return null; }
     };
-    const myBtn = mkBtn(doc, 'dk-chip', 'My Vibe', () => {
+    const myBtn = mkBtn(doc, 'dock-btn dock-btn-sm', 'Saved Preset', () => {
       const saved = readCustom();
       if (saved && typeof saved === 'object') ctx.saveBatch(saved);
     });
     myBtn.hidden = !readCustom();
-    row.appendChild(mkBtn(doc, 'dk-btn', 'Save Vibe', () => {
+    row.appendChild(mkBtn(doc, 'dock-btn dock-btn-sm', 'Save Current', () => {
       const cfg = ctx.getCfg() || {};
       const snap = {};
       for (const k of VIBE_KEYS) if (cfg[k] !== undefined) snap[k] = cfg[k];
@@ -106,8 +106,8 @@
       myBtn.hidden = false;
     }));
     row.appendChild(myBtn);
-    card.appendChild(row);
-    return { el: card, sync() { myBtn.hidden = !readCustom(); } };
+    wrap.appendChild(row);
+    return { el: wrap, sync() { myBtn.hidden = !readCustom(); } };
   }
 
   function detectProjectKey(doc, win) {
@@ -119,10 +119,10 @@
   }
 
   function buildProjectProfileCard(doc, win, ctx) {
-    const card = mk(doc, 'div', 'dk-wb-card');
-    card.appendChild(mk(doc, 'div', 'dk-subhead', 'Per-Project Auto Profile'));
-    const info = mk(doc, 'div', 'dk-note', '');
-    const row = mk(doc, 'div', 'dk-wb-actions');
+    const card = mk(doc, 'section', 'dock-card');
+    card.appendChild(mk(doc, 'h3', 'dock-card-title', 'Per-Project Auto Profile'));
+    const info = mk(doc, 'p', 'dock-muted', '');
+    const row = mk(doc, 'div', 'dock-btn-row');
     let lastAppliedProj = '';
 
     const readMap = () => {
@@ -145,7 +145,7 @@
       }
     };
 
-    row.appendChild(mkBtn(doc, 'dk-btn dk-btn-primary', 'Pin Vibe to Project', () => {
+    row.appendChild(mkBtn(doc, 'dock-btn dock-btn-sm dock-btn-primary', 'Pin Profile', () => {
       const pk = detectProjectKey(doc, win);
       const cfg = ctx.getCfg() || {};
       const map = readMap();
@@ -158,7 +158,7 @@
       lastAppliedProj = pk;
       sync();
     }));
-    row.appendChild(mkBtn(doc, 'dk-btn', 'Unpin', () => {
+    row.appendChild(mkBtn(doc, 'dock-btn dock-btn-sm', 'Unpin', () => {
       const pk = detectProjectKey(doc, win);
       const map = readMap();
       delete map[pk];

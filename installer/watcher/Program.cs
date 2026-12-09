@@ -39,24 +39,13 @@ namespace AgyClaudeStyle.Watcher
                 try { ctxId = Convert.ToInt64(ctxIdObj); }
                 catch { hasCtxId = false; }
             }
+            if (!hasCtxId) return false;
             FrameContextMeta meta;
-            if (hasCtxId && ContextFrames.TryGetValue(ctxId, out meta) && meta != null)
-            {
-                if (!meta.IsDefault) return false;
-                if (!string.IsNullOrEmpty(meta.ContextType) && !string.Equals(meta.ContextType, "default", StringComparison.Ordinal)) return false;
-                if (!string.IsNullOrEmpty(MainFrameId) && !string.IsNullOrEmpty(meta.FrameId) &&
-                    !string.Equals(meta.FrameId, MainFrameId, StringComparison.Ordinal))
-                {
-                    return false;
-                }
-                return true;
-            }
-            if (HasFrameTree)
-            {
-                if (!hasCtxId) return false;
-                if (ContextFrames.Count > 0) return false;
-            }
-            return true;
+            if (!ContextFrames.TryGetValue(ctxId, out meta) || meta == null) return false;
+            if (!meta.IsDefault) return false;
+            if (!string.Equals(meta.ContextType, "default", StringComparison.Ordinal)) return false;
+            if (string.IsNullOrEmpty(MainFrameId) || string.IsNullOrEmpty(meta.FrameId)) return false;
+            return string.Equals(meta.FrameId, MainFrameId, StringComparison.Ordinal);
         }
     }
 
@@ -545,6 +534,11 @@ namespace AgyClaudeStyle.Watcher
                         await RuntimeChannelFallback.RemoveNewDocScriptAsync(entry.Session, entry.InlineDiffScriptId).ConfigureAwait(false);
                         entry.InlineDiffScriptId = null;
                         await RuntimeChannelFallback.RemoveAllScriptsAsync(entry.Session, entry.RuntimeChannelScriptIds).ConfigureAwait(false);
+                        foreach (string bName in new[] { manifest.SettingBinding, "__agClaudeStyleSetting" })
+                        {
+                            if (string.IsNullOrEmpty(bName)) continue;
+                            try { await entry.Session.SendAsync("Runtime.removeBinding", new Dictionary<string, object>(StringComparer.Ordinal) { { "name", bName } }, 2000).ConfigureAwait(false); } catch { }
+                        }
                         return evalDict;
                     }
 
@@ -634,8 +628,8 @@ namespace AgyClaudeStyle.Watcher
                             long cid;
                             try { cid = Convert.ToInt64(idObj); } catch { return; }
                             FrameContextMeta meta = new FrameContextMeta();
-                            meta.IsDefault = true;
-                            meta.ContextType = "default";
+                            meta.IsDefault = false;
+                            meta.ContextType = "";
                             meta.FrameId = "";
                             object auxObj;
                             if (ctxDict.TryGetValue("auxData", out auxObj) && auxObj is Dictionary<string, object>)
@@ -797,6 +791,13 @@ namespace AgyClaudeStyle.Watcher
                         }
                         Dictionary<string, object> res = await applyAsync(entry, exprSnapshot, omniSnapshot, thoughtSnapshot, inlineDiffSnapshot, runtimeChannelsSnapshot).ConfigureAwait(false);
                         string status = (res != null && res.ContainsKey("status")) ? Convert.ToString(res["status"]) : "ok";
+                        if (string.Equals(status, "skipped-non-host", StringComparison.Ordinal))
+                        {
+                            AttachedEntry ignoredEntry; attached.TryRemove(page.Id, out ignoredEntry);
+                            try { session.Close(); } catch { }
+                            Log(InstallerI18n.TrFormat("[↷] 已跳过非宿主页面: {0}", "[↷] Skipped non-host target: {0}", entry.Title));
+                            return;
+                        }
                         Log(InstallerI18n.TrFormat(
                             "[✓] 已注入 obsidian-prism: {0} ({1})",
                             "[✓] Injected obsidian-prism: {0} ({1})",

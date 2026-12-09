@@ -802,6 +802,9 @@ async function watch() {
         entry.inlineDiffBindingAdded = false;
       }
       await rmPartBind(entry.session, entry, PARTITIONS_BINDING);
+      for (const bName of [SETTING_BINDING, LEGACY_SETTING_BINDING, OMNI_BINDING, SUGGESTER_BINDING]) {
+        if (bName) await entry.session.send('Runtime.removeBinding', { name: bName }).catch(() => {});
+      }
       entry.thoughtMounted = false;
       entry.inlineDiffMounted = false;
       entry.inlineDiffSkipped = true;
@@ -987,7 +990,7 @@ async function watch() {
         entry.hasFrameTree = true;
       }
       session.on('Runtime.bindingCalled', async ({ name, payload, executionContextId }) => {
-        if (!isTrustedMainFrameContext(entry, executionContextId)) return;
+        if (entry.sidebarHostVerified !== true || !isTrustedMainFrameContext(entry, executionContextId)) return;
         if (name === OMNI_BINDING && omniServer) {
           if (typeof payload !== 'string' || payload.length > 65536) return;
           let parsed;

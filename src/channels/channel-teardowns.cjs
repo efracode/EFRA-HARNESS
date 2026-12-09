@@ -463,6 +463,25 @@ const PRISM_DOCK_REMOVE_EXPRESSION = `(() => {
   return { ok: true, status: 'off' };
 })()`;
 
+const CONTEXT_GUARD_REMOVE_EXPRESSION = `(() => {
+  try { ((typeof window !== 'undefined' && window.__agPrismContextGuardPending) || globalThis.__agPrismContextGuardPending)?.(); } catch {}
+  try { ((typeof window !== 'undefined' && window.__agPrismContextGuard) || globalThis.__agPrismContextGuard)?.destroy?.(); } catch {}
+  try { document.getElementById?.('ag-prism-context-guard-cd-css')?.remove?.(); } catch {}
+  try { document.querySelectorAll?.('[data-ag-prism-cg-owned="1"],[data-testid="ag-prism-context-guard-countdown"]')?.forEach?.((n) => n.remove?.()); } catch {}
+  try {
+    for (const sel of ['#ag-prism-pulse-bar', '[data-ag-prism-pulse-bar]', '#ag-pulse-status-bar', '[data-ag-pulse-bar="true"]']) {
+      document.querySelectorAll?.(sel)?.forEach?.((h) => h?.shadowRoot?.querySelectorAll?.('[data-ag-prism-cg-owned="1"]')?.forEach?.((n) => n.remove?.()));
+    }
+  } catch {}
+  try { if (typeof window !== 'undefined' && window.__agSessionGuardOwner === 'obsidian-prism') delete window.__agSessionGuardOwner; } catch {}
+  try { if (globalThis.__agSessionGuardOwner === 'obsidian-prism') delete globalThis.__agSessionGuardOwner; } catch {}
+  for (const k of ['__agPrismContextGuard', '__agPrismContextGuardFactory', '__agPrismContextGuardShield', '__agPrismContextGuardI18n', '__agPrismContextGuardPending']) {
+    try { if (typeof window !== 'undefined') delete window[k]; } catch {}
+    try { delete globalThis[k]; } catch {}
+  }
+  return { ok: true, status: 'off' };
+})()`;
+
 const CHANNEL_TEARDOWN_MAP = Object.freeze({
   omni: OMNI_REMOVE_EXPRESSION,
   sidebar: SIDEBAR_REMOVE_EXPRESSION,
@@ -482,6 +501,7 @@ const CHANNEL_TEARDOWN_MAP = Object.freeze({
   contextMenu: CONTEXT_MENU_REMOVE_EXPRESSION,
   projectPartitions: PROJECT_PARTITIONS_REMOVE_EXPRESSION,
   prismDock: PRISM_DOCK_REMOVE_EXPRESSION,
+  contextGuard: CONTEXT_GUARD_REMOVE_EXPRESSION,
 });
 
 module.exports = {
@@ -505,5 +525,6 @@ module.exports = {
   CONTEXT_MENU_REMOVE_EXPRESSION,
   PROJECT_PARTITIONS_REMOVE_EXPRESSION,
   PRISM_DOCK_REMOVE_EXPRESSION,
+  CONTEXT_GUARD_REMOVE_EXPRESSION,
   CHANNEL_TEARDOWN_MAP,
 };

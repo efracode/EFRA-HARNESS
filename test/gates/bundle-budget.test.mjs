@@ -108,6 +108,7 @@ test('Law 4+: Declarative CHANNEL_REGISTRY multi-channel payloads stay within pe
     sidebarNavFold: true,
     projectPartitions: 'on',
     prismDock: 'on',
+    contextGuard: 'on',
     scrollBottomMotion: 'on',
     sidebarRestyle: true,
   };

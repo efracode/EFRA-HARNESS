@@ -114,3 +114,4 @@ node scripts/run-tests.mjs --all
 - 架构决策记录（ADR）：[`docs/adr/README.md`](./docs/adr/README.md)
 - 代码签名与发布合规：[`docs/CODE_SIGNING_POLICY.md`](./docs/CODE_SIGNING_POLICY.md)
 - 贡献指南与测试规范：[`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md)
+- 版本控制、发布与工程规范：[`docs/VERSION_CONTROL_AND_RULES.md`](./docs/VERSION_CONTROL_AND_RULES.md)

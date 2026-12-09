@@ -68,17 +68,24 @@ function createDirLink(targetDir, linkPath) {
 }
 
 test('isTrustedAddonUrl enforces HTTPS allowlist, efracode/EFRA-HARNESS repo prefix, and blocks ports/userInfo/traversal', () => {
-  // 允许的白名单 URL
+  // 允许的白名单初始 URL（必须锁定仓库前缀）
   const allowed = [
     'https://github.com/efracode/EFRA-HARNESS/releases/download/v1.0.8/manifest.json',
     'https://raw.githubusercontent.com/efracode/EFRA-HARNESS/main/addons/demo/manifest.json',
     'https://api.github.com/repos/efracode/EFRA-HARNESS/releases/latest',
+  ];
+  for (const url of allowed) {
+    assert.equal(isTrustedAddonUrl(url), true, `Expected trusted URL to pass: ${url}`);
+  }
+  // 多租户 GitHub CDN 仅允许在重定向跳转阶段放行，禁止作为初始 manifestUrl/file.url
+  const redirectCdnOnly = [
     'https://objects.githubusercontent.com/github-production-release-asset-123/asset.js?sig=abc',
     'https://release-assets.githubusercontent.com/asset/foo.js',
     'https://github-releases.githubusercontent.com/1234/demo.js',
   ];
-  for (const url of allowed) {
-    assert.equal(isTrustedAddonUrl(url), true, `Expected trusted URL to pass: ${url}`);
+  for (const url of redirectCdnOnly) {
+    assert.equal(isTrustedAddonUrl(url), false, `Expected CDN URL blocked as initial URL: ${url}`);
+    assert.equal(isTrustedAddonUrl(url, { allowRedirectCdn: true }), true, `Expected CDN URL allowed on redirect: ${url}`);
   }
 
   // 严禁的非白名单 / SSRF / 绕过 URL
@@ -628,7 +635,7 @@ test('PrismDaemon executeRepoAction gates addons-* behind OBSIDIAN_PRISM_ADDONS_
     assert.equal(statusRes.addon.installed, true);
     assert.equal(fetchCalls, 0);
 
-    const instRes = await daemon.executeRepoAction({ action: 'addons-install', manifestUrl });
+    const instRes = await daemon.executeRepoAction({ action: 'addons-install', manifestUrl, confirm: true });
     assert.equal(instRes.ok, true);
     assert.equal(instRes.id, 'lab-mod');
     assert.equal(fs.existsSync(path.join(addonsDir, 'lab-mod', 'mod.js')), true);

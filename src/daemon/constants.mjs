@@ -31,15 +31,27 @@ export const WALLPAPER_BINDING = '__agPrismWallpaperCall';
 export const SUGGESTER_BINDING = '__agPrismSuggestCall';
 export const PARTITIONS_BINDING = '__agPrismPartitionsCall';
 export const PARTITIONS_MAX_PAYLOAD_BYTES = 65536;
+export const DOCK_BINDING = '__agPrismDockCall';
+export const DOCK_MAX_PAYLOAD_BYTES = 131072;
 
 export const WALLPAPER_MAX_PAYLOAD_BYTES = 131072;
 export const WALLPAPER_ALLOWED_ACTIONS = new Set([
   'get-config',
+  'get-state',
   'save-config',
   'pick-media',
   'clear-media',
   'get-media-blob',
   'status',
+  'reset-optics-field',
+  'reset-media-preset',
+  'detect-steam',
+  'scan-steam',
+  'authorize-steam',
+  'select-recent',
+  'remove-recent',
+  'restore-recent',
+  'toggle-favorite',
 ]);
 
 export const SUGGESTER_MAX_PAYLOAD_BYTES = 131072;

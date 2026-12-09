@@ -399,10 +399,14 @@ test('Coordinators handle Win32 Job Object pre-installed wake, auto-compile, exp
     assert.equal(resD.clipPath, resD.helperScriptPath);
     assert.equal(resD.error, storageMsgs.getStorageMessage('watcherRequiredWin32Sidecar', 'zh-CN'));
 
-    // E) executeRepoAction('bootstrap-watcher') & storage-auto-exit wake
+    // E) executeRepoAction('bootstrap-watcher') requires confirm:true & wakes watcher
+    const unconfirmedBoot = await executeRepoAction(upd, { action: 'bootstrap-watcher', lang: 'en' });
+    assert.equal(unconfirmedBoot.ok, false);
+    assert.equal(unconfirmedBoot.error, 'confirm_required');
     const wDirE = path.join(tmp, 'watcher-e');
     const bootRes = await executeRepoAction(upd, {
       action: 'bootstrap-watcher',
+      confirm: true,
       lang: 'en',
       _testOverrides: {
         winBootstrap: {
