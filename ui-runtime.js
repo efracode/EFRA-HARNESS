@@ -2106,20 +2106,22 @@ for (let j = 0; j < list.length; j++) {
 const node = list[j];
 if (!isElementLike(node) || isThoughtIsolatedNode(node) || isOwnPluginNode(node, !!pCtx) || isHoverCardNode(node)) continue;
 const nt = tidOf(node);
-if (inEditor && !nt && !isTkOrQHit(node)) { const t = tagU(node); if (t !== 'BUTTON' && t !== 'STYLE' && t !== 'IMG') continue; }
-if (pCtx?.c && !inComposerBox && !inEditor && !nt && !isTkOrQHit(node) && !fe(node)) { const t = tagU(node); if (t === 'SPAN' || t === 'P' || t === 'STRONG' || t === 'EM' || t === 'A' || t === 'LI') continue; }
-if (isAdd && nt === T_SBR && ga(node, 'data-selected') === 'true') stSbRun(node);
-if (!inEditor && bS++ >= 40) {
+if (!inEditor && bS >= 40) {
 if (pCtx?.c && !inComposerBox) { dirtyFlags.l = dirtyFlags.b = true; }
 else { for (const k of 'rclbosg') dirtyFlags[k] = true; }
 dirtyFlags.tk = dirtyFlags.cf = anyRelevant = true;
 if (isAdd && isElementLike(tgt)) dirtyTurboRoots.add(tgt);
 break;
 }
+const tkHit = isTkOrQHit(node);
+if (inEditor && !nt && !tkHit) { const t = tagU(node); if (t !== 'BUTTON' && t !== 'STYLE' && t !== 'IMG') continue; }
+if (pCtx?.c && !inComposerBox && !inEditor && !nt && !tkHit && !fe(node)) { const t = tagU(node); if (t === 'SPAN' || t === 'P' || t === 'STRONG' || t === 'EM' || t === 'A' || t === 'LI') continue; }
+if (isAdd && nt === T_SBR && ga(node, 'data-selected') === 'true') stSbRun(node);
+if (!inEditor) bS++;
 classifyDirtySubtree(node, isAdd, pCtx);
 if (inComposerBox && !inEditor) { dirtyFlags.c = dirtyFlags.r = caretDirty = true; }
 if (nt === T_CV || nt === 'autoscroll-viewport' || (!pCtx?.c && !pCtx?.p && !pCtx?.s && (fe(node) || chOf(node)?.length) && qs(node, `${S_CV},${S_VP}`))) { if (isAdd) convMount = true; }
-else if (isTkOrQHit(node) || isSibHost) { dirtyFlags.c = dirtyFlags.o = urgentTk = true; }
+else if (tkHit || isSibHost) { dirtyFlags.c = dirtyFlags.o = urgentTk = true; }
 anyRelevant = true;
 }
 };

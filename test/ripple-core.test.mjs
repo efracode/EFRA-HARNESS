@@ -87,31 +87,31 @@ test('RIPPLE high-chroma Google AI four-color spectrum (dark & daylight jewel st
   assert.equal(RIPPLE.prismThreshold, 0.2);
 
   assert.deepEqual(SPECTRUM, [
-    [0, 255, 65],     // Matrix Phosphor
-    [0, 224, 92],     // Terminal Green
-    [57, 255, 112],   // Cyber Neon
-    [140, 245, 156],  // Soft Phosphor
+    [66, 133, 244],
+    [155, 114, 203],
+    [234, 67, 53],
+    [251, 188, 4],
   ]);
 
   assert.deepEqual(SPECTRUM_LIGHT, [
-    [5, 150, 105],    // Emerald #059669
-    [4, 120, 87],     // Deep Emerald #047857
-    [16, 185, 129],   // Jade #10B981
-    [22, 163, 74],    // Terminal Green #16A34A
+    [37, 99, 235],
+    [124, 58, 237],
+    [234, 67, 53],
+    [217, 119, 6],
   ]);
 
   const out = [0, 0, 0];
-  assert.deepEqual(spectrumRgb(0, out), [0, 255, 65]);
-  assert.deepEqual(spectrumRgb(0.25, out), [0, 224, 92]);
-  assert.deepEqual(spectrumRgb(0.5, out), [57, 255, 112]);
-  assert.deepEqual(spectrumRgb(0.75, out), [140, 245, 156]);
-  assert.deepEqual(spectrumRgb(1.0, out), [0, 255, 65]);
+  assert.deepEqual(spectrumRgb(0, out), [66, 133, 244]);
+  assert.deepEqual(spectrumRgb(0.25, out), [155, 114, 203]);
+  assert.deepEqual(spectrumRgb(0.5, out), [234, 67, 53]);
+  assert.deepEqual(spectrumRgb(0.75, out), [251, 188, 4]);
+  assert.deepEqual(spectrumRgb(1.0, out), [66, 133, 244]);
 
-  assert.deepEqual(spectrumRgb(0, out, false), [5, 150, 105]);
-  assert.deepEqual(spectrumRgb(0.25, out, false), [4, 120, 87]);
-  assert.deepEqual(spectrumRgb(0.5, out, false), [16, 185, 129]);
-  assert.deepEqual(spectrumRgb(0.75, out, false), [22, 163, 74]);
-  assert.deepEqual(spectrumRgb(1.0, out, false), [5, 150, 105]);
+  assert.deepEqual(spectrumRgb(0, out, false), [37, 99, 235]);
+  assert.deepEqual(spectrumRgb(0.25, out, false), [124, 58, 237]);
+  assert.deepEqual(spectrumRgb(0.5, out, false), [234, 67, 53]);
+  assert.deepEqual(spectrumRgb(0.75, out, false), [217, 119, 6]);
+  assert.deepEqual(spectrumRgb(1.0, out, false), [37, 99, 235]);
 });
 
 test('waves.skimmer excites fluid wake proportional to speedNorm without blowing out load or heightCap', () => {
@@ -1062,8 +1062,8 @@ test('style.css enforces GPU compositor offloading, dual daylight presets (Cryst
 
   // 4) 双浅色白昼光学重塑（Daylight Crystal & Warm Alabaster）+ Hero C/D/E 非白扫白高饱和宝石四色
   for (const token of [
-    '--sidebar:#E4F5EA !important',
-    '--background:#F2FBF5 !important',
+    '--sidebar:#E4F5EA!important',
+    '--background:#F2FBF5!important',
     '--ag-cs-bubble:#E5F6EC',
     'data-ag-cs-light-preset="alabaster"',
     '--sidebar:#EBE6DC !important',

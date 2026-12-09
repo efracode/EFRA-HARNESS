@@ -351,10 +351,10 @@ test('inject expression mounts cleanly without model-button or telemetry conflic
   sandbox.globalThis = sandbox;
 
   try {
-    const res = vm.runInNewContext(cdp.buildInjectExpression(cdp.DEFAULT_CONFIG), sandbox);
+    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
     assert.equal(res.status, 'ok');
     // Load Channel 10 Mascot, Channel 12 Home Studio, Channel 9 Settings & Phase 3B offloaded Channels 13~16 on demand
-    vm.runInNewContext(cdp.buildMascotChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
+    vm.runInNewContext(cdp.buildMascotChannelExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
     vm.runInNewContext(cdp.buildHomeStudioChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
     vm.runInNewContext(cdp.buildSettingsChannelExpression(), sandbox);
     vm.runInNewContext(cdp.buildTelemetryChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
@@ -498,10 +498,11 @@ test('inject expression mounts cleanly without model-button or telemetry conflic
     const aboutBox = settingsSec.querySelector('.ag-cs-about-box');
     assert.ok(aboutBox, 'Expected .ag-cs-about-box inside About group');
     const creditLinks = aboutBox.querySelectorAll('a');
-    assert.equal(creditLinks.length, 9, 'Expected all 9 upstream credited repository links');
+    assert.equal(creditLinks.length, 10, 'Expected all 10 upstream credited repository links');
     assert.deepEqual(
       creditLinks.map((a) => a.getAttribute('href')),
       [
+        'https://github.com/RMvdesi/obsidian-prism',
         'https://github.com/0DNANCY/agy-claude-style',
         'https://github.com/ATtacK030130/antigrative-dashboard',
         'https://github.com/LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider',
@@ -688,7 +689,7 @@ test('inject expression mounts cleanly without model-button or telemetry conflic
     assert.equal(html.hasAttribute('data-ag-cs-sidebar-collapsed'), false);
 
     // CP-2: file-driven config refresh updates mutable base config so cross-window `storage` events & zero-arg refreshConfig() never roll back to boot defaults
-    sandbox.window.__agPrism.refreshConfig({ ...cdp.DEFAULT_CONFIG, palette: 'warm', accentTone: 'cobalt', __fromFile: true });
+    sandbox.window.__agPrism.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', palette: 'warm', accentTone: 'cobalt', __fromFile: true });
     assert.equal(html.getAttribute('data-ag-cs-palette'), 'warm');
     assert.equal(html.getAttribute('data-ag-cs-accent'), 'cobalt');
     sandbox.dispatchWin('storage', { key: 'ag-prism:config' });
@@ -1095,10 +1096,10 @@ test('Q&A takeover card, side-question panel, and running tasks clear Clawd masc
   sandbox.globalThis = sandbox;
 
   try {
-    const res = vm.runInNewContext(cdp.buildInjectExpression(cdp.DEFAULT_CONFIG), sandbox);
+    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
     assert.equal(res.status, 'ok');
     // Load Channel 10 Mascot, Channel 12 Home Studio, Channel 9 Settings & Phase 3B offloaded Channels 13~16 on demand
-    vm.runInNewContext(cdp.buildMascotChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
+    vm.runInNewContext(cdp.buildMascotChannelExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
     vm.runInNewContext(cdp.buildHomeStudioChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
     vm.runInNewContext(cdp.buildSettingsChannelExpression(), sandbox);
     vm.runInNewContext(cdp.buildTelemetryChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
@@ -1115,7 +1116,7 @@ test('Q&A takeover card, side-question panel, and running tasks clear Clawd masc
     // 2. When queued message is also present, queuedWrap takes the 46px clearance and takeoverWrap avoids double spacing
     const queuedItem = makeEl('div', { text: '排队中的消息' });
     queuedWrap.appendChild(queuedItem);
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.equal(queuedWrap.getAttribute('data-ag-cs-queued'), '1');
     assert.equal(queuedWrap.style.getPropertyValue('margin-bottom'), '46px');
     assert.equal(takeoverWrap.hasAttribute('data-ag-cs-takeover'), false);
@@ -1125,14 +1126,14 @@ test('Q&A takeover card, side-question panel, and running tasks clear Clawd masc
     queuedItem.remove();
     const sideQ = makeEl('div', { attrs: { 'data-testid': 'side-question-panel' } });
     rtcWrap.insertBefore(sideQ, contentsWrap);
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.equal(sideQ.getAttribute('data-ag-cs-takeover'), '1');
     assert.equal(sideQ.style.getPropertyValue('margin-bottom'), '46px');
     assert.equal(takeoverWrap.hasAttribute('data-ag-cs-takeover'), false);
 
     // 4. When running-items-panel expands (grid-rows-[1fr]), its wrapper takes the 46px clearance
     runningPanel.className = 'grid grid-rows-[1fr]';
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.equal(runningWrap.getAttribute('data-ag-cs-queued'), '1');
     assert.equal(runningWrap.style.getPropertyValue('margin-bottom'), '46px');
     assert.equal(sideQ.hasAttribute('data-ag-cs-takeover'), false);
@@ -1147,14 +1148,14 @@ test('Q&A takeover card, side-question panel, and running tasks clear Clawd masc
     assert.equal(runningWrap.hasAttribute('data-ag-cs-queued'), false);
 
     // 6. Re-enable crab, verify takeover clearance returns, then verify REMOVE_EXPRESSION tears down cleanly
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.equal(takeoverWrap.getAttribute('data-ag-cs-takeover'), '1');
     assert.equal(takeoverWrap.style.getPropertyValue('margin-bottom'), '46px');
     vm.runInNewContext(cdp.REMOVE_EXPRESSION, sandbox);
     assert.equal(takeoverWrap.hasAttribute('data-ag-cs-takeover'), false);
     assert.equal(takeoverWrap.style.getPropertyValue('margin-bottom'), '');
 
-    const injectedCss = cdp.buildInjectExpression(cdp.DEFAULT_CONFIG);
+    const injectedCss = cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.ok(injectedCss.includes('interaction-takeover-card'));
     assert.ok(injectedCss.includes('side-question-panel'));
   } finally {
@@ -1498,10 +1499,10 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
   docRef.defaultView = sandbox;
 
   try {
-    const res = vm.runInNewContext(cdp.buildInjectExpression(cdp.DEFAULT_CONFIG), sandbox);
+    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
     assert.equal(res.status, 'ok');
     // Load Channel 10 Mascot, Channel 12 Home Studio, Channel 9 Settings & Phase 3B offloaded Channels 13~16 on demand
-    vm.runInNewContext(cdp.buildMascotChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
+    vm.runInNewContext(cdp.buildMascotChannelExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
     vm.runInNewContext(cdp.buildHomeStudioChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
     vm.runInNewContext(cdp.buildSettingsChannelExpression(), sandbox);
     vm.runInNewContext(cdp.buildTelemetryChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
@@ -1560,7 +1561,7 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
     claudeMenuItem.className = 'agy-overlay-item text-foreground';
     modelBtn.setAttribute('aria-label', 'Select model, current: Claude Sonnet 4.6');
     modelSpan.textContent = 'Claude Sonnet 4.6';
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.equal(claudeRowGlyph.getAttribute('data-selected'), 'true');
     assert.equal(claudeRowGlyph.style.getPropertyValue('opacity'), '1');
     assert.ok(claudeRowGlyph.style.getPropertyValue('filter').includes('drop-shadow'));
@@ -1574,7 +1575,7 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
     hoverHydrogenOpt.setAttribute('data-selected', 'true');
     modelBtn.setAttribute('aria-label', 'Select model, current: Gemini 4 Hydrogen Extra');
     modelSpan.textContent = 'Gemini 4 Hydrogen Extra';
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.equal(glyph.getAttribute('data-brand'), 'gemini');
     assert.equal(glyph.getAttribute('data-tier'), 'xhigh');
     assert.equal(hydrogenRowGlyph.getAttribute('data-selected'), 'true');
@@ -1586,7 +1587,7 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
     // Disabling composerRestyle cleanly removes panel row glyphs, and re-enabling restores them idempotently
     sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, composerRestyle: false });
     assert.equal(modelPanel.querySelectorAll('.ag-cs-panel-row-glyph').length, 0);
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.equal(modelPanel.querySelectorAll('.ag-cs-panel-row-glyph').length, 3);
 
     // 4. Thinking spark mounts on thinking-collapsible-trigger
@@ -1633,7 +1634,7 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
 });
 
 test('v3.6.1 auto-unfolds inner thinking & tool collapsibles idempotently and drives 4-state conversation horizon aura (< 690 KiB)', async () => {
-  const injectExpr = cdp.buildInjectExpression(cdp.DEFAULT_CONFIG);
+  const injectExpr = cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
   const totalBytes = Buffer.byteLength(injectExpr, 'utf8');
   assert.ok(totalBytes < 690 * 1024, `Expected total bundle < 690KB, got ${totalBytes}`);
 
@@ -1957,7 +1958,7 @@ test('v3.6.1 auto-unfolds inner thinking & tool collapsibles idempotently and dr
     toolChild.click();
     assert.equal(toolChild.getAttribute('aria-expanded'), 'false');
     sandbox.window.__agClaudeStyle.sync();
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.equal(toolChild.getAttribute('aria-expanded'), 'false');
     assert.equal(toolChild._clicks, 2, 'Plugin must never override manual secondary collapse');
 
@@ -2013,7 +2014,7 @@ test('v3.6.1 auto-unfolds inner thinking & tool collapsibles idempotently and dr
 });
 
 test('v3.7 orchestrates 4-tier motionLevel, Hero A~E optical transitions, dual-track streaming 250ms unwrap, cryo-lens, and lossless host icons', async () => {
-  const injectExpr = cdp.buildInjectExpression(cdp.DEFAULT_CONFIG);
+  const injectExpr = cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
   const timers = new Set();
   const winListeners = new Map();
   const docListeners = new Map();
@@ -2635,7 +2636,7 @@ test('v3.7 orchestrates 4-tier motionLevel, Hero A~E optical transitions, dual-t
 });
 
 test('Prism v1.0 regression guard: Thought Translator overlay (.ag-prism-thought-overlay & .ag-prism-thought-raw-toggle) suffers 0 child mutations, 0 normalize, and 0 flicker; lightPreset & 0fps idle aura sleep work cleanly', async () => {
-  const injectExpr = cdp.buildInjectExpression(cdp.DEFAULT_CONFIG);
+  const injectExpr = cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
   const timers = new Set();
   const activeObservers = [];
   let fakeNow = 50000;
@@ -4067,7 +4068,7 @@ test('Channel 1 budget (< 684,500 B), periodicModelPicker default standard, styl
     'periodic-picker.js',
   ]);
 
-  const expr = cdp.buildInjectExpression(cdp.DEFAULT_CONFIG);
+  const expr = cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
   const ch1Bytes = Buffer.byteLength(expr, 'utf8');
   assert.ok(ch1Bytes < 684500, `Channel 1 bundle must stay strictly < 684,500 B (got ${ch1Bytes} B)`);
 
@@ -4224,9 +4225,9 @@ test('Issue #175 / PR #114: home toolbarPlacement="top" stays compact (no 46px g
   const flushRaf = () => { while (rafQueue.length) rafQueue.shift()(Date.now()); };
 
   try {
-    const res = vm.runInNewContext(cdp.buildInjectExpression(cdp.DEFAULT_CONFIG), sandbox);
+    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
     assert.equal(res.status, 'ok');
-    vm.runInNewContext(cdp.buildMascotChannelExpression(cdp.DEFAULT_CONFIG), sandbox);
+    vm.runInNewContext(cdp.buildMascotChannelExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
     assert.equal(topToolbarWrap.getAttribute('data-ag-cs-top-toolbar'), '1', 'home top toolbar wrapper must get data-ag-cs-top-toolbar');
     assert.equal(topToolbarWrap.style.getPropertyValue('margin-bottom'), '', 'home top toolbar wrapper must stay compact without 46px gap');
     const crabStage = card.querySelector('.ag-cs-crab');
@@ -4256,7 +4257,7 @@ test('Issue #175 / PR #114: home toolbarPlacement="top" stays compact (no 46px g
     assert.equal(topToolbarWrap.hasAttribute('data-ag-cs-top-toolbar'), false, 'mascot=off must clear data-ag-cs-top-toolbar');
     assert.equal(topToolbarWrap.style.getPropertyValue('margin-bottom'), '', 'mascot=off must clear margin-bottom');
 
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
     assert.equal(topToolbarWrap.getAttribute('data-ag-cs-top-toolbar'), '1');
     vm.runInNewContext(cdp.REMOVE_EXPRESSION, sandbox);
     assert.equal(topToolbarWrap.hasAttribute('data-ag-cs-top-toolbar'), false, 'REMOVE_EXPRESSION must strip data-ag-cs-top-toolbar');

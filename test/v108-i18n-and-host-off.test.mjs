@@ -1157,7 +1157,8 @@ test('Channel 12 (homeStudio): deferred extraction, cold/route-switch mount, ide
     'utf8'
   );
   assert.ok(homeStudioPreparedBytes > 20_000, `Expected split home-studio-panel.js savings > 20 KB, got ${homeStudioPreparedBytes} B`);
-  assert.equal(ch1AutoExpr.includes('syncHomeStudio') && ch1AutoExpr.includes('__agHomeStudioPanel'), true, 'Channel 1 ui-runtime bridge must expose syncHomeStudio and __agHomeStudioPanel hook');
+  const uiRuntimeSrc = fs.readFileSync(path.join(ROOT, 'ui-runtime.js'), 'utf8');
+  assert.equal(ch1AutoExpr.includes('syncHomeStudio') && uiRuntimeSrc.includes('__agHomeStudioPanel'), true, 'Channel 1 ui-runtime bridge must expose syncHomeStudio and __agHomeStudioPanel hook');
   assert.equal(ch1AutoExpr.includes('.ag-cs-home-panel-head{'), false, 'Channel 1 must NOT inline home-studio-panel.js STUDIO_EXTRA_CSS body');
   const refExpr = cdp.buildConfigRefreshExpression({ homeLayout: 'classic' });
   assert.ok(Buffer.byteLength(refExpr, 'utf8') < 4096, `configRefresh must stay < 4096 B, got ${Buffer.byteLength(refExpr, 'utf8')} B`);
@@ -1333,6 +1334,8 @@ test('Channel 12 (homeStudio): deferred extraction, cold/route-switch mount, ide
       url: 'https://127.0.0.1:42000/',
       title: 'Antigravity',
       mainFrameId: 'main-frame',
+      hasFrameTree: true,
+      sidebarHostVerified: true,
       contextFrames: new Map([[42, { frameId: 'main-frame', isDefault: true, type: 'default' }]]),
       homeStudioScriptId: null,
       homeStudioMounted: false,

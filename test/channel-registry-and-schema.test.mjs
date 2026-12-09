@@ -194,6 +194,7 @@ test('CHANNEL_REGISTRY contract covers all 16 delayed/on-demand channels with va
     'contextMenu',
     'projectPartitions',
     'prismDock',
+    'contextGuard',
   ];
 
   const descriptors = cdp.getChannelDescriptors();
@@ -523,7 +524,7 @@ test('Phase 4D: settings-panel schema aligns with schema.cjs, cdp.js prunes 8 zo
 test('Native CdpClient.cs & CdpClient.swift align 100% bidirectionally with all 60 keys in src/config/schema.cjs', () => {
   const schema = cdp.CONFIG_SCHEMA;
   const allSchemaKeys = Object.keys(schema).sort();
-  assert.equal(allSchemaKeys.length, 60, 'CONFIG_SCHEMA expected 60 keys');
+  assert.equal(allSchemaKeys.length, 68, 'CONFIG_SCHEMA expected 68 keys');
 
   const canonicalLangs = [...schema.language.values];
   const autoOnOff = ['auto', 'on', 'off'];

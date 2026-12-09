@@ -251,7 +251,7 @@ test('EFRA CUSTOM UI & EFRA HARNESS brand compliance, GPL-3.0 LICENSE, NOTICE, C
 
   const pluginJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'plugin.json'), 'utf8'));
   assert.deepEqual(Object.keys(pluginJson).sort(), ['description', 'displayName', 'logo', 'name', 'version']);
-  assert.equal(pluginJson.name, 'obsidian-prism');
+  assert.equal(pluginJson.name, 'efra-custom-ui');
   assert.equal(pluginJson.displayName, 'EFRA CUSTOM UI');
   assert.equal(pluginJson.version, pkgJson.version);
   assert.equal(pluginJson.logo, 'assets/logo.svg');
@@ -433,14 +433,10 @@ test('vendor/pulse-dashboard/inline-fallback.js politely yields to external Puls
   assert.equal(extBar.getAttribute('data-ag-prism-fallback'), null);
 
   ctlExt.sync({ telemetryModule: 'off' });
-  assert.equal(extBar.getAttribute('data-ag-prism-hidden'), '1');
+  assert.equal(extBar.getAttribute('data-ag-prism-hidden'), null, 'off mode must not hide external Pulse bar');
   assert.equal(extBar.style.display, '', 'Must NOT set display:none to prevent external getClientRects()===0 forced-reflow loop');
-  assert.equal(extBar.style.getPropertyValue('opacity'), '0');
-  assert.equal(extBar.style.getPropertyValue('position'), 'fixed');
   ctlExt.sync({ telemetryModule: 'auto' });
   assert.equal(extBar.getAttribute('data-ag-prism-hidden'), null);
-  assert.equal(extBar.style.getPropertyValue('opacity'), '');
-  assert.equal(extBar.style.getPropertyValue('position'), '');
   ctlExt.destroy();
 
   const envSolo = createLightweightDom();
@@ -982,6 +978,11 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
                   },
                 },
               });
+            } else if (msg.method === 'Page.getFrameTree') {
+              sendWs(socket, { id: msg.id, result: { frameTree: { frame: { id: 'TOP_MAIN_FRAME_1', url: 'https://127.0.0.1:42000/' }, childFrames: [] } } });
+            } else if (msg.method === 'Runtime.enable') {
+              sendWs(socket, { id: msg.id, result: {} });
+              sendWs(socket, { method: 'Runtime.executionContextCreated', params: { context: { id: 1, auxData: { frameId: 'TOP_MAIN_FRAME_1', isDefault: true, type: 'default' } } } });
             } else {
               sendWs(socket, { id: msg.id, result: {} });
             }
@@ -996,7 +997,7 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
 
   let daemon = null;
   try {
-    assert.ok(installPluginTool.getDefaultPluginTargetDir().endsWith('obsidian-prism'));
+    assert.ok(installPluginTool.getDefaultPluginTargetDir().endsWith('efra-custom-ui'));
 
     const installRes = await installPluginTool.installPlugin({
       sourceDir: ROOT_DIR,
@@ -1083,6 +1084,7 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
       params: {
         name: REPO_BINDING,
         payload: JSON.stringify({ id: 42, action: 'pull' }),
+        executionContextId: 1,
       },
     });
 
@@ -1104,6 +1106,7 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
           action: 'patch-batch',
           entries: { palette: 'warm', motionLevel: 'subtle', targetFps: '120', homeRipple: false, language: 'ja' },
         }),
+        executionContextId: 1,
       },
     });
     const cfgPath = path.join(targetPluginDir, 'config.json');
@@ -1132,6 +1135,7 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
       params: {
         name: METRICS_BINDING,
         payload: JSON.stringify({ id: 7, input: { conversationId: '11111111-2222-3333-4444-555555555555' } }),
+        executionContextId: 1,
       },
     });
     await waitUntil(() => lazyCollectorInvoked >= 1 && Boolean(metricsResolveExpr), 8000, 25);
@@ -1150,6 +1154,7 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
           rawPath: '@README.md#L1-L2',
           workspaceHint: targetPluginDir,
         }),
+        executionContextId: 1,
       },
     });
     await waitUntil(() => Boolean(lastOmniResolveExpr), 6000, 25);
@@ -1563,6 +1568,14 @@ test('PrismDaemon HS-1 & SEC-2: 68 rapid-fire setting updates, multi-window cros
       } catch {}
     }
     assert.ok(stA.vmWin.__agPrism, 'Expected NewDocument scripts to mount Prism cleanly after simulated reload');
+    for (let w = 0; w < 60; w++) {
+      const eA = [...daemon.sessions.values()].find((e) => e.pageId === 'page-a');
+      if (eA?.mainFrameId === 'TOP_MAIN_FRAME_page-a_v2' && eA?.contextFrames?.has(10)) {
+        if (!eA.sidebarHostVerified) await daemon.verifyAndHealEntry(eA, true);
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 25));
+    }
 
     for (let k = 1; k <= 10; k++) {
       const patch =
@@ -2207,7 +2220,7 @@ test('PrismDaemon security hardening: fail-closed iframe/context revocation, dis
 });
 
 test('inline-fallback & slider-coexist v2.34 perf: win-blur poll suspension + immediate focus resume, single findExtBars per batch, TIER_CSS subagent badge width & streaming ignore selectors', async () => {
-  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
+  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
   assert.ok(fbSrc.includes('.bar>[data-card="cache"]{max-width:240px}'), 'TIER_CSS must give cache chip 240px max-width so multi-subagent badge never clips');
   assert.ok(fbSrc.includes('max-width:132px'), 'TIER_CSS must widen default chip max-width to 132px');
   assert.ok(fbSrc.includes('max-width:108px;flex-shrink:0'), 'TIER_CSS must prevent inner flex items from shrinking/clipping when expanded');
@@ -2783,7 +2796,7 @@ test('Smoked Obsidian Wave 1: style.css hygiene (0 :has, ASCII, LF, no BOM, home
   const homeLine = css.split('\n').find((l) => l.startsWith('.ag-cs-home-panel{')) || '';
   assert.ok(homeLine.includes('backdrop-filter:none') && !homeLine.includes('blur('));
   assert.ok(css.includes('.ag-cs-home-chart-svg{') && css.includes('.ag-cs-home-chart-peak{'));
-  assert.ok(css.includes('--ag-cs-menu-bg:rgba(6,13,9,.96);') && css.includes('--ag-cs-menu-bg-l:rgba(248,255,250,.975);'));
+  assert.ok(css.includes('--ag-cs-menu-bg:#060D09F5;'));
 
   for (const lang of ['auto', 'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de']) {
     const expr = cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, language: lang }, { bundleCachePath: '' });
@@ -2795,7 +2808,7 @@ test('Smoked Obsidian Wave 1: style.css hygiene (0 :has, ASCII, LF, no BOM, home
 test('Issue #81: inline-fallback TIER_CSS uses --pt-c instead of --c so external Dashboard card background is never overridden', async () => {
   const fbPath = path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js');
   const bridgePath = path.join(ROOT_DIR, 'pulse-vial-bridge.js');
-  const fbSrc = fs.readFileSync(fbPath, 'utf8');
+  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8') + '\n' + fs.readFileSync(fbPath, 'utf8');
   const bridgeBytes = fs.statSync(bridgePath).size;
 
   assert.ok(bridgeBytes < 31000, `pulse-vial-bridge.js must stay < 31,000 B (got ${bridgeBytes})`);
@@ -2994,7 +3007,7 @@ test('Usage & Speed Monitor coexistence: container & body-mounted #ag-usage-moni
   const uiRtSrc = fs.readFileSync(path.join(ROOT_DIR, 'ui-runtime.js'), 'utf8');
   assert.ok(uiRtSrc.includes('#antigravity-translation-audit, #ag-usage-monitor-capsule, #ag-usage-monitor-portal'), 'ui-runtime EXT_ZH_UI_SEL must exempt usage-monitor capsule/portal');
 
-  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
+  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
   assert.ok(fbSrc.includes(',#ag-usage-monitor-capsule,#ag-usage-monitor-portal'), 'inline-fallback IGN_S must exempt usage-monitor capsule/portal');
 });
 

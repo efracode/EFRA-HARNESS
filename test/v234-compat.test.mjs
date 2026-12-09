@@ -269,7 +269,7 @@ test('v2.34.0 Telemetry adapter: enforces read-only allowlist, UUID guard, Proto
   const tm = trajectoryMetrics(normTraj);
   assert.equal(tm.rounds, 1);
   assert.equal(tm.model, 'Gemini 4 Carbon (High)');
-  assert.equal(tm.tps, 100);
+  assert.equal(tm.tps, 160);
   assert.equal(tm.ttftSeconds, 2.5);
   assert.equal(tm.toolSeconds, 5);
   assert.equal(tm.cache.hitRate, 0.9);

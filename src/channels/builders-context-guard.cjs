@@ -160,7 +160,7 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
     }
     return mountOrReuse();
   } catch (e) {
-    return { ok: false, status: 'error', channel: 'contextGuard', error: String((e && e.message) || e).slice(0, 300) };
+    return { ok: false, status: 'error', channel: 'contextGuard', error: String((e && e.message) || e).slice(0, 300), stack: String((e && e.stack) || '').slice(0, 600) };
   }
 })()`;
   }

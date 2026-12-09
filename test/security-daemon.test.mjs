@@ -1686,7 +1686,7 @@ test('security-daemon 24: RetrieveUserQuotaSummary({ forceRefresh: true }) enfor
             parsed = { forceRefresh: /"forceRefresh"\s*:\s*true/.test(String(expr || '')) };
           }
           sentBodies.push(parsed);
-          return { ok: true, data: { userStatus: { cascadeModelConfigData: { clientModelConfigs: [{ label: `q-${sentBodies.length}` }] } }, seq: sentBodies.length } };
+          return { ok: true, data: { groups: [{ buckets: [{ bucketId: '5h', window: '5h', remainingFraction: 0.8 }] }], seq: sentBodies.length } };
         },
       },
     },
@@ -1887,7 +1887,7 @@ test('Renderer quota cooldown follows the account and canonical scope across win
     return { pageId, detectedScopeKey, session: { evaluate: async expr => {
       if (expr.includes('"method":"GetUserStatus"')) return { ok: true, data: { userStatus: { email } } };
       sends.push(/"forceRefresh":true/.test(expr));
-      return { ok: true, data: { groups: [] } };
+      return { ok: true, data: { groups: [{ buckets: [{ bucketId: '5h', window: '5h', remainingFraction: 0.9 }] }] } };
     } } };
   }
   const quota = 'RetrieveUserQuotaSummary';

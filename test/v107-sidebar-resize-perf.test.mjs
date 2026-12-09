@@ -311,6 +311,8 @@ test('P0-1 stream-choreography: running row recognition (spinner + stop button +
   };
   sb.window = sb;
   sb.globalThis = sb;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'telemetry-speed-card.js'), 'utf8'), sb);
   vm.runInNewContext(src, sb);
 
   const ctl = sb.__agPrismStreamChoreography.createStreamChoreographyController({
@@ -451,6 +453,8 @@ test('P0-2 conv-aura: continuous resize & html[data-ag-cs-resizing="1"] defer ba
   };
   sb.window = sb;
   sb.globalThis = sb;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'telemetry-speed-card.js'), 'utf8'), sb);
   vm.runInNewContext(src, sb);
 
   let resizeCalls = 0;
@@ -613,6 +617,8 @@ test('P0-2 prism-rim-canvas: zero querySelectorAll, zero getBoundingClientRect, 
   };
   sb.window = sb;
   sb.globalThis = sb;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'telemetry-speed-card.js'), 'utf8'), sb);
   vm.runInNewContext(src, sb);
 
   const ctl = sb.__agPrismRimCanvas.createPrismRimCanvasController({
@@ -784,6 +790,8 @@ test('P0-2 pulse inline-fallback: tierRo uses entry.contentRect.width without ex
   };
   sb.window = sb;
   sb.globalThis = sb;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'telemetry-speed-card.js'), 'utf8'), sb);
   vm.runInNewContext(src, sb);
 
   sb.__agPrismTelemetry.sync({ telemetryModule: 'on', language: 'zh-CN' });

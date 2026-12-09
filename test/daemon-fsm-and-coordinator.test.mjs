@@ -288,6 +288,7 @@ test('FSM 2: Per-Channel circuit breaker trips to cooldown after 3 consecutive f
       periodicModelPicker: 'off',
       mascot: 'off',
       homeLayout: 'default',
+      prismDock: 'off',
     },
   });
   daemon.cdp.shouldEnableThought = () => true;
@@ -808,6 +809,7 @@ test('Phase 4D: all 16 channel builders wrap execution in structured try/catch e
     workbenchEnhancer: 'on',
     contextMenu: true,
     projectPartitions: 'on',
+    contextGuard: 'on',
   };
 
   for (const ch of cdp.CHANNEL_REGISTRY) {
@@ -868,6 +870,8 @@ test('Phase 4D: all 16 channel builders wrap execution in structured try/catch e
       __agPrismHostEnhancer: trapExisting,
       __agPrismContextMenu: trapExisting,
       __agPrismProjectPartitions: trapExisting,
+      __agPrismDock: trapExisting,
+      __agPrismContextGuard: trapExisting,
     };
     hostileWin.self = hostileWin;
     hostileWin.top = hostileWin;

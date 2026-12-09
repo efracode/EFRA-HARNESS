@@ -852,11 +852,10 @@ namespace AgyClaudeStyle
         private static readonly string[] CanonicalLangValues = new string[] { "auto", "zh-CN", "zh-TW", "en", "ja", "ko", "es", "fr", "de", "tr" };
         private static readonly string[] OnOffValues = new string[] { "on", "off" };
         private static readonly string[] AutoOnOffValues = new string[] { "auto", "on", "off" };
-        private static readonly string[] StrictOnBoolKeys = new string[] { "ignoreReducedMotion", "sidebarCompact", "codeLigatures", "autoArchiveOnExit" };
+        private static readonly string[] StrictOnBoolKeys = new string[] { "ignoreReducedMotion", "sidebarCompact", "codeLigatures", "autoArchiveOnExit", "telemetrySpeedCard", "prismDockPinned" };
         private static readonly string[] NotOffBoolKeys = new string[] { "homeGlow", "smoothCaret", "contextMenu" };
-        private static readonly string[] BoolToOnOffKeys = new string[] { "telemetryModule", "effortSliderModule", "effortMemory", "sidebarNavFold", "projectPartitions", "prismDock", "omniModule", "sidebarStudio", "autoUpdate" };
+        private static readonly string[] BoolToOnOffKeys = new string[] { "telemetryModule", "effortSliderModule", "effortMemory", "sidebarNavFold", "projectPartitions", "prismDock", "contextGuard", "omniModule", "sidebarStudio", "autoUpdate" };
 
-        // Schema 表（与 schema.cjs 56 键对齐）
         private static readonly string[,] EnumSchemaSpecs = new string[,]
         {
             { "language", "auto", "L" }, { "lang", "auto", "L" },
@@ -872,6 +871,7 @@ namespace AgyClaudeStyle
             { "placeholderStyle", "studio", "studio,host" }, { "promptStyle", "studio", "studio,host" },
             { "mascot", "off", "crab,minis,quad,quad-minis,dual,off" }, { "logoInk", "accent", "accent,foreground" },
             { "sidebar", "on", "O" }, { "sidebarNavFold", "off", "off,on" }, { "projectPartitions", "off", "O" }, { "prismDock", "on", "O" },
+            { "contextGuard", "off", "O" }, { "compactThreshold", "80", "off,75,80,85,90" }, { "themeOverride", "auto", "auto,dark,light" },
             { "scrollBottomMotion", "smooth", "smooth,instant" }, { "accentTone", "follow", "follow,cobalt,iris,amber,mono" },
             { "cornerStyle", "balanced", "sharp,balanced,soft" }, { "chatFont", "default", "default,system-sans,noto-sans,inter,harmony,custom" },
             { "codeFont", "default", "default,jetbrains,cascadia,sfmono,custom" }, { "ambientIntensity", "100", "0,35,70,100" },
@@ -881,20 +881,19 @@ namespace AgyClaudeStyle
             { "autoUpdate", "off", "O" }, { "updateChannel", "stable", "stable,beta" }
         };
         private static readonly string[] BoolSchemaDefaultTrueKeys = new string[] { "homeRipple", "homeGlow", "composerRestyle", "sidebarRestyle", "smoothCaret", "contextMenu" };
-        private static readonly string[] BoolSchemaDefaultFalseKeys = new string[] { "ignoreReducedMotion", "sidebarCompact", "codeLigatures", "autoArchiveOnExit" };
-        private static readonly string[] StringSchemaKeys = new string[] { "chatFontCustom", "codeFontCustom", "homePromptPrefix" };
+        private static readonly string[] BoolSchemaDefaultFalseKeys = new string[] { "ignoreReducedMotion", "sidebarCompact", "codeLigatures", "autoArchiveOnExit", "telemetrySpeedCard", "prismDockPinned" };
+        private static readonly string[] StringSchemaKeys = new string[] { "chatFontCustom", "codeFontCustom", "homePromptPrefix", "telemetryMetrics", "telemetryCardOrder", "hiddenDockTabs" };
 
         private static List<object> ExpandEnumSpec(string spec)
         {
             string[] items = spec == "L" ? CanonicalLangValues : (spec == "A" ? AutoOnOffValues : (spec == "O" ? OnOffValues : spec.Split(',')));
-            List<object> list = new List<object>(items.Length);
+            var list = new List<object>(items.Length);
             for (int i = 0; i < items.Length; i++) list.Add(items[i]);
             return list;
         }
-
         public static Dictionary<string, object> CreateDefaultConfig()
         {
-            Dictionary<string, object> d = new Dictionary<string, object>(StringComparer.Ordinal);
+            var d = new Dictionary<string, object>(StringComparer.Ordinal);
             for (int i = 0; i < EnumSchemaSpecs.GetLength(0); i++) d[EnumSchemaSpecs[i, 0]] = EnumSchemaSpecs[i, 1];
             for (int i = 0; i < BoolSchemaDefaultTrueKeys.Length; i++) d[BoolSchemaDefaultTrueKeys[i]] = true;
             for (int i = 0; i < BoolSchemaDefaultFalseKeys.Length; i++) d[BoolSchemaDefaultFalseKeys[i]] = false;

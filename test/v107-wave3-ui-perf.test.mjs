@@ -568,7 +568,7 @@ test('Wave 3 ui-runtime: P1-1 mascot power sync, P1-2a narrowed dirtyFlags, P1-2
   };
   html.ownerDocument = head.ownerDocument = body.ownerDocument = convView.ownerDocument = inputBox.ownerDocument = card.ownerDocument = fakeDoc;
 
-  vm.runInNewContext(`(${uiMainFactory.toString()})(${JSON.stringify(cdp.DEFAULT_CONFIG)})`, sb);
+  vm.runInNewContext(`(${uiMainFactory.toString()})(${JSON.stringify({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' })})`, sb);
   const api = sb.window.__agPrism;
   assert.ok(api && mainMo, 'ui-runtime and mainObserver must boot cleanly');
 
@@ -1035,6 +1035,8 @@ test('Wave 3 stream-choreography P1-3c: historical English "Thinking Process" ne
   };
   sb.window = sb;
   sb.globalThis = sb;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'telemetry-speed-card.js'), 'utf8'), sb);
   vm.runInNewContext(src, sb);
 
   const ctl = sb.__agPrismStreamChoreography.createStreamChoreographyController({
@@ -1137,6 +1139,8 @@ test('Wave 3 home-studio-panel P2-3: quota telemetry refreshes perform 0 panel r
   };
   sb.window = sb;
   sb.globalThis = sb;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'telemetry-speed-card.js'), 'utf8'), sb);
   vm.runInNewContext(src, sb);
 
   const usageCore = {
@@ -1289,6 +1293,8 @@ test('Wave 3 model-glyph-crystal P2-4: stepCrystalLoop reads fillRatio before wr
   };
   sb.window = sb;
   sb.globalThis = sb;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'telemetry-speed-card.js'), 'utf8'), sb);
   vm.runInNewContext(src, sb);
 
   let stepFillRatios = [];
@@ -1420,6 +1426,8 @@ test('Wave 3 pulse inline-fallback P2-5: seatObs merges duplicate isConv() and f
   };
   sb.window = sb;
   sb.globalThis = sb;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'telemetry-speed-card.js'), 'utf8'), sb);
   vm.runInNewContext(src, sb);
 
   // 1) Start in auto mode on conversation page (fbEl mounted + data-ag-owned="1")

@@ -201,7 +201,7 @@ function createMockCdpServer(options = {}) {
           },
         };
       } else {
-        lastInjectedExpr = expr;
+        if (expr.includes('globalThis.__agCsUiMain') || expr.includes('"codeHash"')) lastInjectedExpr = expr;
         prismMounted = true;
         result = {
           result: {
@@ -424,7 +424,7 @@ test('installer manifest validators match inject.js, cdp.js, and config.example.
   assert.equal(cdp.DEFAULT_CONFIG.telemetryModule, 'auto');
   assert.equal(cdp.DEFAULT_CONFIG.effortSliderModule, 'auto');
 
-  assert.deepEqual(VALIDATORS.palette, ['host', 'obsidian', 'warm', 'claude']);
+  assert.deepEqual(VALIDATORS.palette, ['host', 'obsidian', 'warm', 'hacker', 'claude', 'sakura', 'calm-water']);
   assert.deepEqual(VALIDATORS.lightPreset, ['crystal', 'alabaster']);
   assert.deepEqual(VALIDATORS.motionLevel, ['off', 'subtle', 'standard', 'ultra']);
   assert.deepEqual(VALIDATORS.telemetryModule, ['auto', 'on', 'off']);
@@ -464,7 +464,7 @@ test(
     const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-prism-e2e-'));
     const installerExe = path.join(workDir, 'installer.exe');
     const installDir = path.join(workDir, 'installed');
-    const nativePluginDir = path.join(workDir, 'plugins', 'obsidian-prism');
+    const nativePluginDir = path.join(workDir, 'plugins', 'efra-custom-ui');
     const outInstall = path.join(workDir, 'install.json');
     const outUpgrade = path.join(workDir, 'upgrade.json');
     const outUninstall = path.join(workDir, 'uninstall.json');
@@ -525,7 +525,7 @@ test(
       assert.equal(installResult.preservedExistingConfig, false);
       assert.deepEqual(installResult.injectedPages, ['Antigravity']);
       const hostRegistryAfterInstall = JSON.parse(fs.readFileSync(sandboxHostCfgPath, 'utf8'));
-      assert.deepEqual(hostRegistryAfterInstall.plugins['obsidian-prism'], { enabled: true });
+      assert.deepEqual(hostRegistryAfterInstall.plugins['efra-custom-ui'], { enabled: true });
       assert.ok(fs.existsSync(path.join(installDir, 'obsidian-prism-watcher.exe')));
       assert.ok(fs.existsSync(path.join(installDir, 'obsidian-prism-installer.exe')));
       assert.ok(fs.existsSync(path.join(installDir, 'manifest.json')));
@@ -788,17 +788,17 @@ test('CLI syncHostPluginRegistry safely initializes 0-byte config.json and prese
 
     assert.equal(cliInstaller.syncHostPluginRegistry(workDir, true), true);
     const enabledCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-    assert.deepEqual(enabledCfg.plugins['obsidian-prism'], { enabled: true });
+    assert.deepEqual(enabledCfg.plugins['efra-custom-ui'], { enabled: true });
 
     enabledCfg.plugins['antigravity-prism'] = { enabled: true };
-    enabledCfg.sidecars = { 'obsidian-prism/daemon': { enabled: true }, other: { enabled: true } };
+    enabledCfg.sidecars = { 'efra-custom-ui/daemon': { enabled: true }, other: { enabled: true } };
     fs.writeFileSync(cfgPath, JSON.stringify(enabledCfg, null, 2), 'utf8');
 
     assert.equal(cliInstaller.syncHostPluginRegistry(workDir, false), true);
     const cleanedCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-    assert.equal(cleanedCfg.plugins['obsidian-prism'], undefined);
+    assert.equal(cleanedCfg.plugins['efra-custom-ui'], undefined);
     assert.equal(cleanedCfg.plugins['antigravity-prism'], undefined);
-    assert.equal(cleanedCfg.sidecars['obsidian-prism/daemon'], undefined);
+    assert.equal(cleanedCfg.sidecars['efra-custom-ui/daemon'], undefined);
     assert.deepEqual(cleanedCfg.sidecars.other, { enabled: true });
     assert.equal(fs.existsSync(cachePath), false);
     assert.equal(fs.existsSync(secretPath), true);
@@ -814,7 +814,7 @@ test(
     const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-prism-zero-node-'));
     const installerExe = path.join(workDir, 'installer.exe');
     const installDir = path.join(workDir, 'installed');
-    const nativePluginDir = path.join(workDir, 'plugins', 'obsidian-prism');
+    const nativePluginDir = path.join(workDir, 'plugins', 'efra-custom-ui');
     const outInstall = path.join(workDir, 'install.json');
     const outStatus = path.join(workDir, 'status.json');
     const outUninstall = path.join(workDir, 'uninstall.json');
@@ -988,7 +988,7 @@ test(
     const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-prism-v233-'));
     const installerExe = path.join(workDir, 'installer.exe');
     const installDir = path.join(workDir, 'installed');
-    const nativePluginDir = path.join(workDir, 'plugins', 'obsidian-prism');
+    const nativePluginDir = path.join(workDir, 'plugins', 'efra-custom-ui');
     const shortcutDir = path.join(workDir, 'shortcuts');
     const fakeBinDir = path.join(workDir, 'fake-bin');
     const fakeAppData = path.join(workDir, 'appdata');
@@ -1420,7 +1420,7 @@ test('remove.js preserves usage rollup cache by default and --purge-data safely 
   try {
     const geminiDir = path.join(workDir, '.gemini');
     const cfgDir = path.join(geminiDir, 'config');
-    const telemetryDir = path.join(geminiDir, 'antigravity', 'sidecar_data', 'obsidian-prism', 'telemetry');
+    const telemetryDir = path.join(geminiDir, 'antigravity', 'sidecar_data', 'efra-custom-ui', 'telemetry');
     const redlineDir = path.join(geminiDir, 'antigravity', 'conversations_archive');
     const overrideDir = path.join(workDir, 'override-usage');
     fs.mkdirSync(cfgDir, { recursive: true });
@@ -2115,7 +2115,7 @@ test(
     const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-prism-i18n-e2e-'));
     const installerExe = path.join(workDir, 'installer.exe');
     const installDir = path.join(workDir, 'installed');
-    const nativePluginDir = path.join(workDir, 'plugins', 'obsidian-prism');
+    const nativePluginDir = path.join(workDir, 'plugins', 'efra-custom-ui');
     const outHelpEn = path.join(workDir, 'help-en.txt');
     const outHelpZh = path.join(workDir, 'help-zh.txt');
     const outStatusEnvEn = path.join(workDir, 'status-env-en.json');

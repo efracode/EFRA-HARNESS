@@ -1468,7 +1468,7 @@ test('Battle 3: strict HTML sandbox="allow-scripts", srcdoc CSP meta, /sandbox-i
   assert.equal(srcdocFrame.getAttribute('sandbox'), 'allow-scripts');
   assert.equal(srcdocFrame.getAttribute('referrerpolicy'), 'no-referrer');
   assert.ok(
-    String(srcdocFrame.srcdoc || '').includes('<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">'),
+    String(srcdocFrame.srcdoc || '').includes('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\' data: blob:; img-src data: blob:; media-src data: blob:; font-src data: blob:; frame-src \'none\'; connect-src \'none\'; form-action \'none\'">'),
     'srcdoc must inject strict connect-src/form-action CSP meta'
   );
   assert.ok(String(srcdocFrame.srcdoc || '').includes('<script>window.x=1;</script>'), 'srcdoc must preserve inline script animations');

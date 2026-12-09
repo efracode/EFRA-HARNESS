@@ -183,7 +183,7 @@ test('盲区 1 & 4 (Windows C#): 死端口探活、非默认目录快捷方式�
           type: 'page',
           title: 'Antigravity',
           url: 'https://127.0.0.1:9999/',
-          webSocketDebuggerUrl: 'ws://127.0.0.1:1/p1',
+          webSocketDebuggerUrl: 'ws://127.0.0.1:1/devtools/page/p1',
         },
       ]));
       return;

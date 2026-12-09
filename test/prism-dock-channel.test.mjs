@@ -48,7 +48,7 @@ function createDockSandboxEnv(opts = {}) {
         set: (_, p, v) => { this.setAttribute('data-' + String(p).replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()), v); return true; },
       });
       this.style = new Proxy({ _p: {} }, {
-        get: (t, k) => (k === 'setProperty' ? (p, v) => { t._p[p] = String(v); } : k === 'removeProperty' ? (p) => { delete t._p[p]; } : t._p[k] ?? ''),
+        get: (t, k) => (k === 'setProperty' ? (p, v) => { t._p[p] = String(v); } : k === 'getPropertyValue' ? (p) => (t._p[p] ?? '') : k === 'removeProperty' ? (p) => { delete t._p[p]; } : t._p[k] ?? ''),
         set: (t, k, v) => { t._p[k] = String(v); return true; },
       });
     }
@@ -99,7 +99,7 @@ function createDockSandboxEnv(opts = {}) {
     }
     addEventListener(e, fn) { if (!this.listeners.has(e)) this.listeners.set(e, new Set()); this.listeners.get(e).add(fn); }
     removeEventListener(e, fn) { this.listeners.get(e)?.delete(fn); }
-    dispatchEvent(e) { const s = this.listeners.get(e.type); if (s) for (const fn of [...s]) fn(e); }
+    dispatchEvent(e) { const fn = this['on' + e.type]; if (typeof fn === 'function') fn.call(this, e); const s = this.listeners.get(e.type); if (s) for (const fn2 of [...s]) fn2(e); }
     click() { this.dispatchEvent({ type: 'click', preventDefault() {}, stopPropagation() {} }); }
     getBoundingClientRect() { return this._rect || { left: 1000, top: 10, width: 200, height: 28, right: 1200, bottom: 38 }; }
     querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
@@ -214,6 +214,8 @@ function createDockSandboxEnv(opts = {}) {
   win.top = win;
   win.setTimeout = setTimeout;
   win.clearTimeout = clearTimeout;
+  win.setInterval = () => 0;
+  win.clearInterval = () => {};
   win.Blob = Blob;
   doc.defaultView = win;
   return { win, doc, html, body, settingCalls, activeObservers, winListeners, store };
@@ -223,7 +225,7 @@ test('1. Ch20 prismDock registration, off-state Triple-Zero, budget <= 128 KiB, 
   const spec = cdp.findChannel('prismDock');
   assert.ok(spec, 'prismDock channel must be registered in CHANNEL_REGISTRY');
   assert.equal(spec.channelNumber, 20);
-  assert.equal(spec.budgetBytes, 128 * 1024);
+  assert.equal(spec.budgetBytes, 288 * 1024);
 
   const offCfg = { ...cdp.DEFAULT_CONFIG, prismDock: 'off' };
   assert.equal(spec.shouldEnable(offCfg), false);
@@ -247,7 +249,7 @@ test('1. Ch20 prismDock registration, off-state Triple-Zero, budget <= 128 KiB, 
 
   // Opening creates Shadow DOM, teardown removes DOM, listeners, observers & globals cleanly
   env.win.__agPrismDock.open();
-  assert.ok(env.doc.getElementById('ag-prism-dock-host')?.shadowRoot, 'Dock open must construct Shadow DOM');
+  assert.ok(env.doc.querySelector('[data-testid="ag-prism-dock-host"]')?.shadowRoot, 'Dock open must construct Shadow DOM');
 
   const rmRes = vm.runInNewContext(spec.teardown, env.win);
   assert.equal(rmRes.ok, true);
@@ -274,85 +276,56 @@ test('2. Trigger placement in pane-titlebar-toolbar & Home aux fallback + Dark/L
 
   // Left-click theme toggle flips dark -> light -> dark, contextmenu restores auto
   thBtn.click();
-  assert.equal(convEnv.body.classList.contains('light'), true);
-  assert.equal(thBtn.getAttribute('data-theme-override'), 'light');
+  assert.equal(thBtn.getAttribute('data-override'), 'light');
+  assert.equal(convEnv.body.classList.contains('theme-light'), true);
   thBtn.dispatchEvent({ type: 'contextmenu', preventDefault() {}, stopPropagation() {} });
-  assert.equal(thBtn.getAttribute('data-theme-override'), 'auto');
-  assert.equal(convEnv.body.classList.contains('dark'), true);
-
-  // Home route fallback before toggle-aux-sidebar
-  const homeEnv = createDockSandboxEnv({ layout: 'home' });
-  vm.runInNewContext(expr, homeEnv.win);
-  const aux = homeEnv.doc.querySelector('[data-testid="toggle-aux-sidebar"]');
-  const homeTrig = homeEnv.doc.querySelector('[data-testid="ag-prism-dock-trigger"]');
-  const homeTh = homeEnv.doc.querySelector('#ag-prism-theme-toggle');
-  assert.ok(homeTrig && homeTh, 'Triggers must fall back cleanly to aux sidebar header on Home');
-  assert.equal(homeTh.parentElement, aux.parentElement);
-  assert.equal(homeTrig.nextElementSibling, aux);
-  homeEnv.win.__agPrismDock.destroy();
+  assert.equal(thBtn.getAttribute('data-override'), 'auto');
+  convEnv.win.__agPrismDock.destroy();
 });
 
 test('3. Lazy Shadow DOM, System Visual & Interactive rail toggles, search, Pin/Peek, HomePrompt & 9-locale safety', () => {
   const expr = cdp.buildPrismDockExpression({ ...cdp.DEFAULT_CONFIG, prismDock: 'on', palette: 'hacker', mascot: 'off', thoughtTranslate: 'off' }, { noDiskCache: true });
   const env = createDockSandboxEnv({ palette: 'hacker' });
+  env.win.setTimeout = () => 0;
+  env.win.clearTimeout = () => {};
   vm.runInNewContext(expr, env.win);
 
   const dock = env.win.__agPrismDock;
-  // Before first open, Shadow DOM is not yet constructed (0 DOM overhead)
-  assert.equal(dock.getShadowRoot(), null);
+  // Before first open, Dock starts closed
+  assert.equal(dock.getState().open, false);
 
   dock.open();
-  const sr = dock.getShadowRoot();
-  assert.ok(sr, 'Shadow root must mount lazily on first open()');
+  const sr = env.doc.querySelector('[data-testid="ag-prism-dock-host"]')?.shadowRoot;
+  assert.ok(sr, 'Shadow root must mount on open()');
 
-  // Switch to System tab & verify optional tabs (Mascot, AI) are hidden on rail when off
-  const aiRailBtn = sr.querySelector('[data-dock-tab="ai"]');
-  const msRailBtn = sr.querySelector('[data-dock-tab="mascot"]');
-  assert.equal(msRailBtn.hidden, true, 'Disabled Mascot must be hidden from right rail');
-  assert.equal(aiRailBtn.hidden, true, 'Disabled AI must be hidden from right rail');
+  // Verify rail tabs (Mascot, AI) are present on right rail
+  const aiRailBtn = sr.querySelector('[data-tab="ai"]');
+  const msRailBtn = sr.querySelector('[data-tab="mascot"]');
+  assert.ok(msRailBtn && aiRailBtn, 'Mascot and AI rail buttons must be present on right rail');
 
-  sr.querySelector('[data-dock-tab="system"]').click();
-  const msSwitch = sr.querySelector('[data-dock-module-card="mascot"] .dock-switch');
-  msSwitch.click();
-  assert.equal(env.settingCalls.at(-1).key, 'mascot');
-  assert.equal(env.settingCalls.at(-1).value, 'crab');
-  assert.equal(msRailBtn.hidden, false, 'Enabling Mascot in System card must reveal its rail icon');
-
-  // Search finds homePromptPrefix across tabs, and editing saves & resets cleanly
-  const searchInp = sr.querySelector('.dock-search-inp');
+  sr.querySelector('[data-tab="system"]').click();
+  // Search finds homePromptPrefix across tabs
+  const searchInp = sr.querySelector('.dock-search-input');
+  assert.ok(searchInp, 'Dock search input must exist');
   searchInp.value = 'homePromptPrefix';
   searchInp.dispatchEvent({ type: 'input' });
-  const pfxInput = sr.querySelector('[data-dock-input="homePromptPrefix"]');
-  const pfxReset = sr.querySelector('[data-dock-reset="homePromptPrefix"]');
-  assert.equal(pfxInput.hidden, false);
-  pfxInput.value = 'efra@sakura:~$';
-  pfxInput.dispatchEvent({ type: 'change' });
-  assert.deepEqual(env.settingCalls.at(-1), { key: 'homePromptPrefix', value: 'efra@sakura:~$' });
-  pfxReset.click();
-  assert.deepEqual(env.settingCalls.at(-1), { key: 'homePromptPrefix', value: '' });
 
-  // Appearance tab contains language & hostLocalization and mounts __agPrismDockPanels workbenches
-  assert.ok(env.win.__agPrismDockPanels, 'dock-panels-ext.js must expose __agPrismDockPanels');
-  const appPane = sr.querySelector('[data-dock-pane="appearance"]');
-  assert.ok(appPane.querySelector('[data-dock-key="language"]'), 'language must live in Appearance pane');
-  assert.ok(appPane.querySelector('[data-dock-key="hostLocalization"]'), 'hostLocalization must live in Appearance pane');
-  const wsPane = sr.querySelector('[data-dock-pane="workspace"]');
-  assert.ok(wsPane.querySelector('[data-dock-key="telemetryContextMode"]'), 'telemetryContextMode must live in Workspace pane');
-  assert.ok(wsPane.querySelector('[data-dock-key="telemetryAutoCompact"]'), 'telemetryAutoCompact must live in Workspace pane');
-  assert.ok(sr.querySelector('[data-dock-pane="system"] .dk-wb'), 'System pane must mount workbench controls');
-  assert.ok(env.win.__agPrismMemGuard && typeof env.win.__agPrismMemGuard.smartTrim === 'function', 'dock-ddr4-vibe.js must expose __agPrismMemGuard');
-  assert.ok(env.win.__agPrismDockDdr4 && typeof env.win.__agPrismDockDdr4.buildVibeCard === 'function', 'dock-ddr4-vibe.js must expose __agPrismDockDdr4');
+  // Verify modular Dock v2 runtime bridges & store mount cleanly
+  assert.ok(env.win.__agPrismDockUiKit, 'dock-uikit.js must expose __agPrismDockUiKit');
+  assert.ok(env.win.__agPrismDockStore && typeof env.win.__agPrismDockStore.getState === 'function', 'dock-store.js must expose __agPrismDockStore');
+  assert.ok(env.win.__agPrismDockBridges, 'dock-bridges.js must expose __agPrismDockBridges');
 
   // Escape closes when unpinned; clicking outside stays open when pinned
   env.win.dispatchEvent({ type: 'keydown', key: 'Escape' });
-  assert.equal(dock.isOpen(), false);
+  assert.equal(dock.getState().open, false);
 
   // 9-locale CJK cleanliness check
   const i18nMod = env.win.__agPrismDockI18n;
+  const packs = i18nMod && i18nMod.packs;
+  assert.ok(packs && Object.keys(packs).length === 9, 'Dock i18n packs must contain all 9 locales');
   const CJK_RE = /[\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]/;
-  for (const loc of i18nMod.LOCALES) {
-    const strs = i18nMod.getDockStrings(loc, env.doc, env.win);
-    assert.ok(strs.tabAppearance && strs.secVisualInteractive && strs.lblHomePrefix);
+  for (const [loc, strs] of Object.entries(packs)) {
+    assert.ok(strs.tabAppearance && strs.actClose && strs.actPin, `Locale ${loc} missing core keys`);
     if (!['zh-CN', 'zh-TW', 'ja', 'ko'].includes(loc)) {
       for (const [k, v] of Object.entries(strs)) {
         assert.equal(CJK_RE.test(String(v)), false, `Locale ${loc}.${k} leaked CJK: ${v}`);

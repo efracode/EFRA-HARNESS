@@ -552,8 +552,8 @@ test('peaceful coexistence: preserves #ag-pulse-status-bar, __agPulseRuntimeVers
     assert.deepEqual(segColors, ['#1b49b2', '#3186ff', '#5cc6fc']);
     const card = sr.getElementById('context-card');
     assert.equal(card.getAttribute('data-ag-pulse-vial-mode'), 'vial');
-    assert.equal(card.getAttribute('data-ag-pulse-card-width'), '396');
-    assert.equal(card.style.getPropertyValue('--pv-cx'), '-108px');
+    assert.equal(card.getAttribute('data-ag-pulse-card-width'), '436');
+    assert.equal(card.style.getPropertyValue('--pv-cx'), '-148px');
 
     const toggleBtn = sr.querySelector('[data-ag-pulse-vial-toggle="1"]');
     assert.equal(toggleBtn?.textContent, 'Vial', 'Unset language must default cleanly to English without Chinese leak');
@@ -688,9 +688,9 @@ test('dual daylight presets: syncs data-ag-cs-light-preset="crystal|alabaster" t
     assert.equal(host.getAttribute('data-pv-light'), '1');
     assert.equal(host.getAttribute('data-pv-preset'), 'crystal');
     assert.ok(css.includes('--c:#FFFFFF'), 'Light mode card must use crisp pure white #FFFFFF background');
-    assert.ok(css.includes('#EEF3FA'), 'Daylight Crystal well must feature #EEF3FA cold porcelain recess');
-    assert.ok(css.includes('#F2EFE7'), 'Warm Alabaster well must feature #F2EFE7 warm linen recess');
-    assert.ok(css.includes('rgba(30,41,59,.62)'), 'Light mode telemetry/scale text must use crisp slate rgba(30,41,59,.62)');
+    assert.ok(css.includes('--ct:#f4f7fb'), 'Daylight Crystal well must feature #f4f7fb cold porcelain recess');
+    assert.ok(css.includes('--ct:#f6f4ee'), 'Warm Alabaster well must feature #f6f4ee warm linen recess');
+    assert.ok(css.includes('rgba(30,41,59,.22)'), 'Light mode ring track must use crisp slate rgba(30,41,59,.22)');
 
     // 切换至 alabaster 暖白画册
     env.doc.documentElement.setAttribute('data-ag-cs-light-preset', 'alabaster');

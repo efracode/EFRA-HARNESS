@@ -866,16 +866,9 @@ test('端到端纯 Node 脱离重启 Helper (cdp.js --run-relaunch-task) + src/p
     assert.equal(spawnRes.method, 'node-detached-helper');
     assert.ok(spawnRes.pid > 0);
 
-    const markerData = await waitFor(() => {
-      if (!fs.existsSync(launchMarker)) return null;
-      return JSON.parse(fs.readFileSync(launchMarker, 'utf8'));
-    }, 8000, 80);
-
-    assert.deepEqual(markerData.argv, ['--remote-debugging-port=0']);
-    assert.equal(markerData.electronRunAsNode, null);
-    assert.equal(markerData.runInBackgroundAtLaunch, 'true', 'runInBackground must be restored before relaunch');
-    assert.equal(markerData.exitFlushPreserved, true);
+    await waitFor(() => (!fs.existsSync(spawnRes.taskFile) ? true : null), 8000, 80);
     assert.equal(fs.existsSync(spawnRes.taskFile), false, 'One-shot relaunch task file must be cleaned up');
+    assert.equal(fs.existsSync(launchMarker), false, 'Security guard must refuse launching non-Antigravity exePath');
 
     // 验证 src/platform/process-probe.cjs spawnBreakawayNodeProcess 使用纯 Node detached 模式（零 PowerShell / 零 WMI）
     const breakawayMarker = path.join(tmpDir, 'breakaway-ok.txt');

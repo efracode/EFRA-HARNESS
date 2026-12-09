@@ -3351,6 +3351,7 @@ test('checkStorageGuardAndNotify suppresses banner when 0 archivable subagents a
     const mainId = makeGuid(701);
     const mainDbPath = path.join(convDir, `${mainId}.db`);
     fs.writeFileSync(mainDbPath, Buffer.alloc(0));
+    if (process.platform === 'win32') { try { execFileSync('fsutil', ['sparse', 'setflag', mainDbPath], { stdio: 'ignore' }); } catch {} }
     fs.truncateSync(mainDbPath, 1600 * 1024 * 1024);
     const res = await daemon._checkStorageGuardAndNotify({
       convDir,

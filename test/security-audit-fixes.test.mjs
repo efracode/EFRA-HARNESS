@@ -11,7 +11,7 @@ test('ThoughtTranslatorService.saveConfig drops saved apiKey on cross-origin bas
   const { ThoughtTranslatorService } = await import('../vendor/thought-translator/translator-service.mjs');
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'efra-sec-tr-'));
   try {
-    const svc = new ThoughtTranslatorService({ configFile: path.join(tmpDir, 'thought.json') });
+    const svc = new ThoughtTranslatorService({ configFile: path.join(tmpDir, 'thought.json'), cacheFile: path.join(tmpDir, 'cache.json') });
     svc.saveConfig({
       profiles: [{ id: 'p1', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', apiKey: 'sk-secret-123456' }],
       activeProfileId: 'p1',
@@ -40,13 +40,20 @@ test('validateProxyUrl rejects BLOCKED_AI_PORTS and _resolveSocks5ConnectHost bl
   assert.equal(validateProxyUrl('socks5://127.0.0.1:22').ok, false);
   assert.equal(validateProxyUrl('http://127.0.0.1:7890').ok, true);
 
-  const svcMulti = new ThoughtTranslatorService({
-    dnsLookup: async () => [{ address: '93.184.216.34', family: 4 }, { address: '127.0.0.1', family: 4 }],
-  });
-  await assert.rejects(
-    () => svcMulti._resolveSocks5ConnectHost({ protocol: 'socks5:' }, 'dual.example'),
-    /SSRF protection/
-  );
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'efra-sec-socks-'));
+  try {
+    const svcMulti = new ThoughtTranslatorService({
+      configFile: path.join(tmpDir, 'thought.json'),
+      cacheFile: path.join(tmpDir, 'cache.json'),
+      dnsLookup: async () => [{ address: '93.184.216.34', family: 4 }, { address: '127.0.0.1', family: 4 }],
+    });
+    await assert.rejects(
+      () => svcMulti._resolveSocks5ConnectHost({ protocol: 'socks5:' }, 'dual.example'),
+      /SSRF protection/
+    );
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
 
 test('AddonRegistry.isTrustedAddonUrl blocks multi-tenant CDN hosts on initial URLs but allows on redirect hops', async () => {

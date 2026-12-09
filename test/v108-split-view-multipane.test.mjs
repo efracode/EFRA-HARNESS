@@ -389,6 +389,8 @@ test('Issue #62 Multi-Pane Telemetry & Single-Vial Follow: independent bars/RO/c
   sb.window = sb;
   sb.globalThis = sb;
 
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8'), sb);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'telemetry-speed-card.js'), 'utf8'), sb);
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8'), sb);
   const tel = sb.__agPrismTelemetry;
   tel.sync({ telemetryModule: 'on', language: 'zh-CN' });
@@ -629,7 +631,7 @@ test('Issue #62 ui-runtime Multi-Pane Wiring: all visible prism-box, single masc
   vm.runInNewContext(streamChoreoSrc, sb);
   vm.runInNewContext(modelGlyphSrc, sb);
 
-  const bootSrc = `(${uiMainFactory.toString()})(${JSON.stringify({ ...cdp.DEFAULT_CONFIG, motionLevel: 'ultra', smoothCaret: false })}, { version: '1.0.8-beta.3', codeHash: 'split-test' });`;
+  const bootSrc = `(${uiMainFactory.toString()})(${JSON.stringify({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', motionLevel: 'ultra', smoothCaret: false })}, { version: '1.0.8-beta.3', codeHash: 'split-test' });`;
   vm.runInNewContext(bootSrc, sb);
   const api = sb.__agPrism;
 

@@ -143,7 +143,7 @@
   const S_STR = OF({ type: 'string', default: '', maxLength: 160 });
 
   const PRISM_SETTINGS_SCHEMA = OF({
-    palette: mkSp(['obsidian', 'host', 'warm', 'hacker', 'sakura'], null, { claude: 'warm' }),
+    palette: mkSp(['obsidian', 'host', 'warm', 'hacker', 'sakura', 'calm-water'], null, { claude: 'warm' }),
     lightPreset: mkSp(['crystal', 'alabaster']),
     darkAuraStyle: mkSp(['prism', 'neon'], 'prism'),
     accentTone: mkSp(['follow', 'cobalt', 'iris', 'amber', 'mono']),
@@ -178,6 +178,14 @@
     sidebarNavFold: mkSp(['off', 'on']),
     projectPartitions: S_OFF,
     prismDock: S_ON,
+    prismDockPinned: S_F,
+    hiddenDockTabs: OF({ type: 'string', default: '', maxLength: 120 }),
+    themeOverride: mkSp(['auto', 'dark', 'light']),
+    contextGuard: S_OFF,
+    compactThreshold: mkSp(['off', '75', '80', '85', '90'], '80'),
+    telemetryMetrics: S_STR,
+    telemetrySpeedCard: S_F,
+    telemetryCardOrder: S_STR,
     thoughtTranslate: mkSp(['off', 'machine', 'ai']),
     thoughtTrigger: mkSp(['preload', 'expand']),
     thoughtView: mkSp(['immersive', 'bilingual']),

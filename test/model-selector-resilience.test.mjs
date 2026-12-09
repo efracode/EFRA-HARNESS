@@ -774,7 +774,7 @@ test('Scenario 5 (多触发器分屏 + 自定义模型 + 双 Observer 防互激 
 
   // 4) ui-runtime OWN_PLUGIN_SELECTOR & 模型选择器展开保留桌宠交接动画校验
   const uiSrc = fs.readFileSync(path.join(ROOT, 'ui-runtime.js'), 'utf8');
-  assert.ok(uiSrc.includes('.ces-ag-section, .ces-set, #ag-codex-effort-slider-styles'));
+  assert.ok(uiSrc.includes('.ces-ag-section,.ces-set,#ag-codex-effort-slider-styles') || uiSrc.includes('.ces-ag-section, .ces-set, #ag-codex-effort-slider-styles'));
   assert.equal(uiSrc.includes("document.querySelector?.('[data-testid=\"model-selector-panel\"]')"), false);
 
   // 5) model-glyph-crystal Orchestrator WebGL2 首帧 rAF 延后挂载与 teardown 取消

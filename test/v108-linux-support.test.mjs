@@ -443,12 +443,19 @@ test('LINUX_DETACHED_RELAUNCH_SH and spawnDetachedHostRelaunchHelper obey inject
   assert.equal(/app\.asar/i.test(sh), false);
   assert.equal(/(?:^|\s)(?:source|eval)\s+/m.test(sh), false);
 
-  // Verify positional argument passing with shell metacharacters in exePath
-  const maliciousPath = '/home/user/Apps/Antigravity; touch /tmp/pwned $(id).AppImage';
+  // Reject shell metacharacters in exePath (fail-closed path validation)
+  const blockedRes = cdp.spawnDetachedHostRelaunchHelper(
+    { hostPid: 43210, exePath: '/home/user/Apps/Antigravity; touch /tmp/pwned $(id).AppImage' },
+    { platformOverride: 'linux', spawnFn() { throw new Error('must not spawn untrusted path'); } }
+  );
+  assert.equal(blockedRes.spawned, false);
+
+  // Clean antigravity Linux binary passes basename validation and preserves positional args
+  const validPath = '/home/user/Apps/antigravity-custom.AppImage';
   let captured = null;
   let unrefCalled = false;
   const res = cdp.spawnDetachedHostRelaunchHelper(
-    { hostPid: 43210, exePath: maliciousPath },
+    { hostPid: 43210, exePath: validPath },
     {
       platformOverride: 'linux',
       env: { PATH: '/usr/bin', ELECTRON_RUN_AS_NODE: '1' },
@@ -467,11 +474,11 @@ test('LINUX_DETACHED_RELAUNCH_SH and spawnDetachedHostRelaunchHelper obey inject
   assert.equal(res.method, 'linux-sh');
   assert.equal(unrefCalled, true);
   assert.equal(captured.cmd, '/bin/sh');
-  assert.deepEqual(captured.args, ['-c', sh, '--', '43210', maliciousPath]);
+  assert.deepEqual(captured.args, ['-c', sh, '--', '43210', validPath]);
   assert.equal(captured.opts.detached, true);
   assert.equal(captured.opts.env.ELECTRON_RUN_AS_NODE, undefined);
   // Script text itself must never contain interpolated user path
-  assert.equal(captured.args[1].includes(maliciousPath), false);
+  assert.equal(captured.args[1].includes(validPath), false);
 
   // Validate readLinuxGoMemLimitFromEnvD strict regex & injection rejection
   const tmpRoot = makeTempDir();

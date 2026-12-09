@@ -711,6 +711,9 @@ test('Channel 5 (5/5): PrismDaemon Channel 5 lifecycle (off skip, off->ai hot-in
     assert.equal(pageEnv.sandbox.window.__agPrismThoughtSettingsUi, undefined);
 
     // Expand settings panel while off to test live hot-plug via daemon broadcast
+    if (!pageEnv.doc.getElementById('ag-cs-settings-sec') && typeof daemon._deliverSettingsChannelToEntry === 'function') {
+      await daemon._deliverSettingsChannelToEntry(entry, 1);
+    }
     const settingsSec = pageEnv.doc.getElementById('ag-cs-settings-sec');
     assert.ok(settingsSec);
     settingsSec.querySelector('.ag-cs-settings-fold-head').dispatch('click');

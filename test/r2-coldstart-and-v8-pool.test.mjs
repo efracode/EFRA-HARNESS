@@ -501,6 +501,7 @@ test('R2 Task 4: fs.watch port wake (<30ms target + realpathSync.native), parall
     const rpcEntry = {
       mainFrameId: 'F1',
       hasFrameTree: true,
+      sidebarHostVerified: true,
       contextFrames: new Map([[5, { frameId: 'F1', isDefault: true, type: 'default', docGen: 0 }]]),
       session: {
         closed: false,

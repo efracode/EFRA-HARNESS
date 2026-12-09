@@ -554,7 +554,7 @@ export async function applyAllChannelsToEntry(orch, entry) {
     }
 
     entry.lastVerifyAt = Date.now();
-    entry.healthyStreak = 1;
+    entry.healthyStreak = (Number(entry.healthyStreak) || 0) + 1;
     entry.verifyDirty = false;
     entry.lastVerifiedCodeHash = orch.codeHash || '';
     entry.appliedConfigSeq = orch._configSeq;

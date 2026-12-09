@@ -961,7 +961,8 @@ test('12. Red-team robustness: Phase-1 upward .return store lookup beats deep 65
   const exprOff = cdp.buildInjectExpression({ contextMenu: false });
   assert.doesNotThrow(() => new vm.Script(exprOff));
   assert.ok(exprOff.includes('"contextMenu":false'), 'buildInjectExpression({ contextMenu: false }) must serialize contextMenu:false');
-  assert.ok(exprOff.includes('__agPrismContextMenu'), 'Channel 1 bundle must include context-menu-btw.js');
+  const exprCtxOn = cdp.buildContextMenuChannelExpression({ contextMenu: true });
+  assert.ok(exprCtxOn.includes('__agPrismContextMenu'), 'Channel 17 contextMenu bundle must include context-menu-btw.js');
 
   // Execute REMOVE_EXPRESSION in lightweight VM sandbox and verify __agPrismContextMenu + DOM nodes are cleaned up
   let destroyCalled = 0;

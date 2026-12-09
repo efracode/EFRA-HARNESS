@@ -240,7 +240,7 @@ test('style.css excludes hover-card-popup from backdrop-filter and enforces Ligh
   );
   assert.ok(css.includes('padding-bottom:76px !important;'), 'conversation viewport must reserve 76px bottom clearance for dual mascots');
   assert.ok(css.includes('padding-bottom:72px !important;'), 'studio home must reserve 72px bottom clearance for dual mascots');
-  assert.ok(css.includes('--muted-foreground:#3A6E52 !important;'), 'Crystal light muted foreground must meet WCAG AA contrast');
+  assert.ok(css.includes('--muted-foreground:#3A6E52!important;'), 'Crystal light muted foreground must meet WCAG AA contrast');
   assert.ok(css.includes('--muted-foreground:#574F45 !important;'), 'Alabaster light muted foreground must meet WCAG AA contrast');
 });
 

@@ -1447,7 +1447,7 @@ test('security-sidecar 6: red-team hardening for NT device/mixed-slash UNC white
     assert.equal(sbCsp.includes("default-src 'none'"), false, 'Isolated /sandbox/ HTML must not set default-src none CSP');
     assert.equal(
       sbCsp,
-      "sandbox allow-scripts; connect-src 'none'; form-action 'none'; navigate-to 'none'",
+      "sandbox allow-scripts; default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; frame-src 'none'; connect-src 'none'; form-action 'none'; navigate-to 'none'",
       'Isolated /sandbox/ HTML must enforce strict opaque-origin sandbox CSP'
     );
   }
