@@ -269,7 +269,7 @@
     syncers.push((s) => { for (const [b, k] of preBtns) b.textContent = s[k] || k; });
 
     const cTheme = addSec(pApp, 'secTheme');
-    mkSeg(cTheme, pApp, 'palette', 'lblPalette', [['obsidian', 'optObsidian'], ['warm', 'optWarm'], ['hacker', 'optHacker'], ['sakura', 'optSakura'], ['host', 'optHost']]);
+    mkSeg(cTheme, pApp, 'palette', 'lblPalette', [['obsidian', 'optObsidian'], ['warm', 'optWarm'], ['hacker', 'optHacker'], ['sakura', 'optSakura'], ['calm-water', 'optCalmWater'], ['host', 'optHost']]);
     mkSeg(cTheme, pApp, 'lightPreset', 'lblLightPreset', [['crystal', 'optCrystal'], ['alabaster', 'optAlabaster']]);
     mkSeg(cTheme, pApp, 'language', 'lblLang', [['auto', 'optAuto'], ['en', 'English'], ['zh-CN', '简体中文'], ['zh-TW', '繁體中文'], ['ja', '日本語'], ['ko', '한국어'], ['es', 'Espanol'], ['fr', 'Francais'], ['de', 'Deutsch'], ['tr', 'Turkce']]);
     mkSeg(cTheme, pApp, 'hostLocalization', 'lblHostI18n', [['auto', 'optAuto'], ['on', 'optOn'], ['off', 'optOff']]);

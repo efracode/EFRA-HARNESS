@@ -5,6 +5,18 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 本项目遵循语义化版本（SemVer）规范，自 **EFRA** 主导维护周期起记录各版本的新增功能、架构变更、安全加固与缺陷修复。
 
+## [1.0.10] - 2026-12-09
+
+### English Summary
+- **Standalone Plugin Identity (`ADR-007`)**: Migrated default plugin directory & registry entry to `efra-custom-ui` (`~/.gemini/config/plugins/efra-custom-ui`) so upstream `obsidian-prism` installations are never overwritten.
+- **Security & Native Hardening (`#1`–`#13`)**: Enforced `isTrustedHostContext` across all legacy CDP bindings (`setting`, `repo`, `metrics`, `thought`, `usage`, `omni`) and `inject.js`, required `confirm: true` on `bootstrap-watcher` and `addons-install`, and hardened Windows C# & macOS Swift Watchers/CDP clients with fail-closed binding auth and `IsTrustedCdpWsUrl` loopback validation.
+- **UI & Theme Polish**: Deepened `calm-water` (Deep Sea) dark background to `#060A10` / `#04070B` / `#0B121B`, synced `Context: Bar / Vial` between Dock and Context Window popover, fixed `Orchestrator` quota tab truncation, wired `Open Settings` to Antigravity's native Settings button, and updated About UI `Apply Update` state feedback.
+- **Version Control & Release Rules**: Added [`docs/VERSION_CONTROL_AND_RULES.md`](./docs/VERSION_CONTROL_AND_RULES.md) documenting SSOT version bumping, `DevToolsActivePort` auto-detect policy, and GitHub Release publishing so standalone clients detect updates cleanly.
+
+### 中文更新摘要
+- **独立插件目录（`ADR-007`）**：默认安装目录与注册表迁移至 `efra-custom-ui`，不再覆盖上游 `obsidian-prism`。
+- **纵深安全加固与界面修复**：全量 CDP 旧绑定补齐 `isTrustedHostContext`、原生 C#/Swift Watcher fail-closed 校验、加深 Deep Sea (`calm-water`) 暗色背景、同步 Dock 与弹窗 `Bar / Vial` 状态、修复 `Orchestrator` 标签截断与 `Open Settings` 直达原生设置。
+
 ## [1.0.9] - 2026-12-08
 
 ### English Summary

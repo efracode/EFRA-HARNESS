@@ -73,6 +73,7 @@
     optWarm: ['暖岩灰', '暖岩灰', 'Warm Stone', 'Warm Stone', 'Warm Stone', 'Piedra calida', 'Pierre chaude', 'Warm Stone', 'Sicak Tas'],
     optHacker: ['极客绿', '極客綠', 'Hacker Green', 'Hacker Green', '해커 그린', 'Verde Hacker', 'Vert Hacker', 'Hacker Grun', 'Hacker Yesili'],
     optSakura: ['樱花粉', '櫻花粉', 'Sakura', 'さくら', '사쿠라', 'Sakura', 'Sakura', 'Sakura', 'Sakura'],
+    optCalmWater: ['静水蓝', '靜水藍', 'Calm Water', 'カームウォーター', '고요한 물', 'Agua Calma', 'Eau Calme', 'Stilles Wasser', 'Sakin Su'],
     optHost: ['跟随宿主', '跟隨宿主', 'Host Native', 'ホスト標準', '호스트 기본', 'Nativo del host', 'Natif hote', 'Host-Standard', 'Ana Tema'],
     lblLightPreset: ['浅色质感', '淺色質感', 'Light Preset', 'ライト質感', '라이트 프리셋', 'Estilo claro', 'Style clair', 'Heller Stil', 'Acik Stili'],
     optCrystal: ['水晶通透', '水晶通透', 'Crystal', 'クリスタル', '크리스탈', 'Cristal', 'Cristal', 'Kristall', 'Kristal'],

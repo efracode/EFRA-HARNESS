@@ -140,7 +140,7 @@ final class PluginManifest {
         let manifestPath = (baseDir as NSString).appendingPathComponent("manifest.json")
         let text = try String(contentsOfFile: manifestPath, encoding: .utf8)
         let raw = try MiniJson.parseObject(text)
-        let version = raw["version"]?.stringValue ?? "1.0.9"
+        let version = raw["version"]?.stringValue ?? "1.0.10"
         let styleId = raw["styleId"]?.stringValue ?? "ag-prism-css"
         let settingBinding = raw["settingBinding"]?.stringValue ?? "__agPrismSetting"
         let removeExpression = raw["removeExpression"]?.stringValue ?? ""
@@ -573,7 +573,7 @@ enum CdpHelper {
     // 单源声明式 Schema 表（与 src/config/schema.cjs 全部 56 键 100% 对齐）
     private static let enumSchemaSpecs: [(String, String, String)] = [
         ("language", "auto", "L"), ("lang", "auto", "L"),
-        ("palette", "obsidian", "host,obsidian,warm,hacker,claude,sakura"), ("lightPreset", "crystal", "crystal,alabaster"),
+        ("palette", "obsidian", "host,obsidian,warm,hacker,claude,sakura,calm-water"), ("lightPreset", "crystal", "crystal,alabaster"),
         ("darkAuraStyle", "prism", "prism,neon"), ("motionLevel", "ultra", "off,subtle,standard,ultra"),
         ("performanceMode", "balanced", "balanced,performance,quality,auto,eco"), ("targetFps", "180", "60,120,180,native"),
         ("telemetryModule","auto","A"),("telemetryQuotaMode","compact","compact,both"),("telemetryContextMode","vial","vial,bar"),("telemetryAutoCompact","off","off,20,40,60,80,100"),

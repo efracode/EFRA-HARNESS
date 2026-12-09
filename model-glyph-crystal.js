@@ -142,7 +142,7 @@
       const h = getRootHtml(), t = ga(h, 'data-ag-cs-accent') || 'follow';
       if (/^(mono|cobalt|iris|amber)$/.test(t)) return t;
       const p = ga(h, 'data-ag-cs-palette') || 'obsidian';
-      return p === 'warm' || p === 'claude' || (!dk && p === 'obsidian' && ga(h, 'data-ag-cs-light-preset') === 'alabaster') ? 'warm' : 'default';
+      return p === 'calm-water' ? 'cobalt' : p === 'warm' || p === 'claude' || (!dk && p === 'obsidian' && ga(h, 'data-ag-cs-light-preset') === 'alabaster') ? 'warm' : 'default';
     };
     const isEffortSliderOff = () => ga(getRootHtml(), 'data-ag-cs-effort-slider') === 'off' || getCfg?.()?.effortSliderModule === 'off';
     const readRootAmbientFloat = () => {

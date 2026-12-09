@@ -176,7 +176,7 @@ namespace AgyClaudeStyle
             string manifestPath = Path.Combine(baseDir, "manifest.json");
             Dictionary<string, object> raw = MiniJson.ParseObject(File.ReadAllText(manifestPath, Encoding.UTF8));
             PluginManifest m = new PluginManifest();
-            m.Version = GetString(raw, "version", "1.0.9");
+            m.Version = GetString(raw, "version", "1.0.10");
             m.StyleId = GetString(raw, "styleId", "ag-prism-css");
             m.SettingBinding = GetString(raw, "settingBinding", "__agPrismSetting");
             m.RemoveExpression = GetString(raw, "removeExpression", "");
@@ -860,7 +860,7 @@ namespace AgyClaudeStyle
         private static readonly string[,] EnumSchemaSpecs = new string[,]
         {
             { "language", "auto", "L" }, { "lang", "auto", "L" },
-            { "palette", "obsidian", "host,obsidian,warm,hacker,claude,sakura" }, { "lightPreset", "crystal", "crystal,alabaster" },
+            { "palette", "obsidian", "host,obsidian,warm,hacker,claude,sakura,calm-water" }, { "lightPreset", "crystal", "crystal,alabaster" },
             { "darkAuraStyle", "prism", "prism,neon" }, { "motionLevel", "ultra", "off,subtle,standard,ultra" },
             { "performanceMode", "balanced", "balanced,performance,quality,auto,eco" }, { "targetFps", "180", "60,120,180,native" },
             { "telemetryModule", "auto", "A" }, { "telemetryQuotaMode", "compact", "compact,both" },

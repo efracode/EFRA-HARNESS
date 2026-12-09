@@ -68,10 +68,11 @@
     const pal = gH('data-ag-cs-palette') || 'obsidian';
     if (pal === 'sakura') return 'sakura';
     if (pal === 'hacker') return 'hacker';
+    if (pal === 'calm-water') return 'calm-water';
     return pal === 'warm' || pal === 'claude' || (!dark && pal === 'obsidian' && gH('data-ag-cs-light-preset') === 'alabaster') ? 'warm' : 'default';
   }
 
-  const defTok = (dark, sp) => ({ ink: sp === 'sakura' ? (dark ? [229, 169, 201] : [194, 100, 144]) : dark ? [0, 230, 82] : [20, 120, 68], wave: sp === 'sakura' ? (dark ? [251, 207, 232] : [244, 114, 182]) : dark ? [57, 255, 102] : sp === 'mono' ? [51, 65, 85] : sp === 'iris' ? [124, 58, 237] : sp === 'amber' ? [217, 119, 6] : sp === 'warm' ? [194, 89, 52] : [5, 150, 105], dark, fontFamily: 'ui-monospace, Consolas, monospace' });
+  const defTok = (dark, sp) => ({ ink: sp === 'sakura' ? (dark ? [229, 169, 201] : [194, 100, 144]) : sp === 'calm-water' ? (dark ? [123, 164, 196] : [78, 116, 145]) : dark ? [0, 230, 82] : [20, 120, 68], wave: sp === 'sakura' ? (dark ? [251, 207, 232] : [244, 114, 182]) : sp === 'calm-water' ? (dark ? [95, 168, 211] : [43, 110, 148]) : dark ? [57, 255, 102] : sp === 'mono' ? [51, 65, 85] : sp === 'iris' ? [124, 58, 237] : sp === 'amber' ? [217, 119, 6] : sp === 'warm' ? [194, 89, 52] : [5, 150, 105], dark, fontFamily: 'ui-monospace, Consolas, monospace' });
   function sampleTok(el) {
     const cs = el && typeof getComputedStyle === 'function' ? getComputedStyle(el) : null, dk = isDarkTheme(), t = defTok(dk, specMode(dk));
     if (!cs) return t;

@@ -29,6 +29,7 @@
    npm run version:check
    ```
    `bump-version.mjs` synchronizes all **37 static version anchors** across `plugin.json`, `CITATION.cff`, `README.md`, `docs/README.zh-CN.md`, C#/Swift defaults, and browser fallbacks.
+   - **Bump on every release/update**: Never leave `package.json#version` static across shipped updates; bump at least the patch version (`x.y.z+1`) and publish a GitHub Release (`efra-harness-installer.exe` + `SHA256SUMS.txt`) so standalone `.exe` clients detect updates instead of reporting `Up to date`.
 3. **Changelog Synchronization**:
    - Every user-facing feature, security hardening batch, or release MUST update [`CHANGELOG.md`](../CHANGELOG.md) under the active version heading (`## [x.y.z] - YYYY-MM-DD`).
    - Dock v2 **Update Log UI** (`About EFRA CUSTOM UI`) parses [`CHANGELOG.md`](../CHANGELOG.md) directly to display recent changes in-app.

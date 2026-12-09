@@ -10,7 +10,7 @@
 
 <p>
   <a href="https://github.com/efracode/EFRA-HARNESS/releases"><img src="https://img.shields.io/github/v/release/efracode/EFRA-HARNESS?style=flat-square&color=00e65b&label=Release" alt="Latest Release" /></a>
-  <img src="https://img.shields.io/badge/Version-1.0.9-0f172a?style=flat-square" alt="Version 1.0.9" />
+  <img src="https://img.shields.io/badge/Version-1.0.10-0f172a?style=flat-square" alt="Version 1.0.10" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20Universal%20%7C%20Linux-1e293b?style=flat-square" alt="Platform" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-10b981?style=flat-square" alt="License: GPL-3.0" /></a>
   <a href="./NOTICE"><img src="https://img.shields.io/badge/Author-EFRA-00e65b?style=flat-square" alt="Author: EFRA" /></a>
@@ -30,7 +30,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/hero-dark.webp" />
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/hero-light.webp" />
-  <img src="assets/screenshots/hero-dark.webp" width="100%" alt="EFRA CUSTOM UI v1.0.9 showcase" />
+  <img src="assets/screenshots/hero-dark.webp" width="100%" alt="EFRA CUSTOM UI v1.0.10 showcase" />
 </picture>
 
 <sub>Rendered frame-by-frame against this repository's front-end source. All workspaces and conversations shown are fictional.</sub>
@@ -43,7 +43,7 @@
 
 ## Architecture & Engineering Invariants
 
-**EFRA CUSTOM UI (`v1.0.9`)** & **EFRA HARNESS** attach cleanly to Antigravity `v2.33.0+` over local CDP (`--remote-debugging-port=0`) with a lean `Ch1` microkernel and 17 lazy, zero-overhead-when-off channels (`Ch2–Ch17`).
+**EFRA CUSTOM UI (`v1.0.10`)** & **EFRA HARNESS** attach cleanly to Antigravity `v2.33.0+` over local CDP (`--remote-debugging-port=0`) with a lean `Ch1` microkernel and 17 lazy, zero-overhead-when-off channels (`Ch2–Ch17`).
 
 ```mermaid
 flowchart LR
@@ -175,7 +175,7 @@ On Windows PowerShell, you can also run `.\scripts\win\setup-efra-harness.ps1`. 
 
 ```text
 efra-harness/
-├── plugin.json                         # Antigravity native plugin manifest (obsidian-prism@1.0.9)
+├── plugin.json                         # Antigravity native plugin manifest (obsidian-prism@1.0.10)
 ├── LICENSE / NOTICE / CITATION.cff     # GPL-3.0-only license, Section 7 attribution & citation metadata
 ├── THIRD_PARTY_NOTICES.md              # Preserved copyright & license notices for MIT upstreams
 ├── assets/                             # Vector logo & documentation screenshots
@@ -231,7 +231,7 @@ efra-harness/
   author       = {EFRA},
   title        = {{EFRA CUSTOM UI & EFRA HARNESS: Hacker-Green Optical UI, Terminal Overlay & Runtime Harness for Antigravity}},
   year         = {2026},
-  version      = {1.0.9},
+  version      = {1.0.10},
   license      = {GPL-3.0-only},
   url          = {https://github.com/efracode/EFRA-HARNESS}
 }

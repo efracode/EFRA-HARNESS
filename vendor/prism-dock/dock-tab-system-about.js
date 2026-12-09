@@ -49,7 +49,7 @@ function renderAbout(ct,ctx,H0){
     renderLog(r);
   };
   ck.addEventListener('click',()=>{ct.__agAboutSeq++;ck.disabled=true;uS.textContent=t(ctx,'dock.sys.checkingUpdate');void cr(ctx,'check-update',{force:true,manual:true}).then((r)=>{ck.disabled=false;if(r?.ok){applyStatus(r);}else{const h=er(ctx,r||{code:'network_unreachable'});uS.textContent=h?.what||t(ctx,'dock.sys.updateCheckFail');}}).catch((e)=>{ck.disabled=false;er(ctx,e);});});
-  ap.addEventListener('click',()=>{ap.disabled=true;void cr(ctx,'apply-update',{confirm:true}).then((r)=>{ap.disabled=false;r?.ok?ctx?.toast?.(t(ctx,'dock.sys.updateApplied'),'ok'):er(ctx,r||{code:'unknown_error'});}).catch((e)=>{ap.disabled=false;er(ctx,e);});});
+  ap.addEventListener('click',()=>{ap.disabled=true;void cr(ctx,'apply-update',{confirm:true}).then((r)=>{if(r?.ok){uS.textContent=t(ctx,'dock.sys.updateApplied');ap.setAttribute?.('disabled','');renderLog(r);ctx?.toast?.(t(ctx,'dock.sys.updateApplied'),'ok');}else{ap.disabled=false;er(ctx,r||{code:'unknown_error'});}}).catch((e)=>{ap.disabled=false;er(ctx,e);});});
   const nb=mkBt(d,t(ctx,'dock.ai.openNativeSettings'),'host-bridge-open-settings');
   nb.addEventListener('click',()=>{
     const w=ctx?.win||(typeof window!=='undefined'?window:null),doc=w?.document||d;

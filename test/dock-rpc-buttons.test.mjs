@@ -231,13 +231,14 @@ test('All rendered Dock v2 tab buttons & switches execute without error and only
   assert.deepEqual(humanErrors, [], `Dock buttons triggered showHumanError: ${JSON.stringify(humanErrors)}`);
 
   const { buildCombinedUpdateStatus } = await import('../src/daemon/repo-update-coordinator.mjs');
+  const pkgVersion = require('../package.json').version;
   const status = buildCombinedUpdateStatus(
-    { rootDir: ROOT, gitRepoDir: ROOT, getCdp: () => ({ PLUGIN_VERSION: '1.0.9', readConfig: () => ({}) }), updateService: { getStatus: () => ({ latestVersion: '1.0.9', hasUpdate: false, checkedAt: Date.now() }) } },
+    { rootDir: ROOT, gitRepoDir: ROOT, getCdp: () => ({ PLUGIN_VERSION: pkgVersion, readConfig: () => ({}) }), updateService: { getStatus: () => ({ latestVersion: pkgVersion, hasUpdate: false, checkedAt: Date.now() }) } },
     { gitState: { isGitRepo: true, hasRemote: true, behind: 0, branch: 'main', commit: '67e9b91' } }
   );
   assert.equal(status.repo, 'efracode/EFRA-HARNESS');
   assert.ok(Array.isArray(status.updateLog) && status.updateLog.length >= 2, 'updateLog should parse CHANGELOG.md');
-  assert.ok(status.updateLog[0].includes('1.0.9'), `first log entry should mention version, got: ${status.updateLog[0]}`);
+  assert.ok(status.updateLog[0].includes(pkgVersion), `first log entry should mention version, got: ${status.updateLog[0]}`);
 
   const findAttr = (n, k, v) => {
     if (!n) return null;
