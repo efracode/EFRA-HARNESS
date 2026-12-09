@@ -136,7 +136,12 @@ export async function handleDockBinding(
       result = { ok: true, snapshots: [] };
     } else if (action === 'proxy-get' || action === 'proxy-save') {
       result = { ok: true, proxy: { mode: 'system', url: String(data.url || '') } };
-    } else if (action === 'host-bridge-open-settings' || action === 'host-bridge-open-appearance' || action === 'mascot-stage-open') {
+    } else if (action === 'host-bridge-open-settings' || action === 'host-bridge-open-appearance') {
+      if (checkCtx()) {
+        await sendFireAndForgetEval(entry.session, `(() => { const b = document.querySelector('[data-testid="settings-button"],button[aria-label*="Settings"],button[title*="Settings"]'); if (b && typeof b.click === 'function') b.click(); })()`, executionContextId);
+      }
+      result = { ok: true, openedSettings: true };
+    } else if (action === 'mascot-stage-open') {
       result = { ok: true, openedSettings: true };
     } else if (action === 'host-bridge-probe') {
       result = { ok: true, fallbackToNative: true, probe: { entries: [] } };
