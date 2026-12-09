@@ -95,7 +95,7 @@ out.performanceMode = normPerfMode(out.performanceMode);
 out.homeLayout = out.homeMode = pickOf(out.homeLayout ?? out.homeMode, 'classic|off', 'studio');
 out.ambientIntensity = String(out.ambientIntensity ?? '100');
 for (const [k, s, d] of [
-['palette', 'host|obsidian|warm|hacker|sakura', 'obsidian'], ['motionLevel', 'off|subtle|standard|ultra', 'ultra'],
+['palette', 'host|obsidian|warm|hacker|sakura|calm-water', 'obsidian'], ['motionLevel', 'off|subtle|standard|ultra', 'ultra'],
 ['targetFps', '60|120|180|native', '180'], ['telemetryModule', 'on|off', 'auto'], ['compactThreshold', 'off|75|80|85|90', '80'],
 ['effortSliderModule', 'on|off', 'auto'], ['hostLocalization', 'on|off', 'auto'],
 ['thoughtTranslate', 'machine|ai', 'off'], ['accentTone', 'follow|cobalt|iris|amber|mono', 'follow'],
@@ -216,7 +216,7 @@ return /^(?:zh|yue|cantonese)/.test(low) ? (/tw|hk|mo|hant/.test(low) ? 'zh-TW' 
 const uiText = (lang = getLang()) => getLocalesMod()?.getUiStrings?.(lang) || {};
 const isZh = () => /^zh-/.test(getLang());
 const isDarkTheme = () => { for (const l of [D.body?.[K_CL], de()?.[K_CL]]) if (l) { if (['theme-light','light-theme','light'].some((c) => l.contains(c))) return false; if (['theme-dark','dark','dark-theme'].some((c) => l.contains(c))) return true; } return true; };
-const getEffectivePalette = () => pickOf(cfg.palette === 'claude' ? 'warm' : cfg.palette, 'obsidian|warm|hacker|host|sakura', 'obsidian');
+const getEffectivePalette = () => pickOf(cfg.palette === 'claude' ? 'warm' : cfg.palette, 'obsidian|warm|hacker|host|sakura|calm-water', 'obsidian');
 const getLightPreset = () => (cfg.lightPreset === 'alabaster' ? 'alabaster' : 'crystal');
 const getMotionLevel = () => pickOf(cfg.motionLevel, 'off|subtle|standard|ultra', 'ultra');
 const syncBlurCss = (h) => h && tA(h, 'data-ag-cs-blur-p', normPerfMode(cfg.performanceMode) === 'performance' && (ha(h, BLUR_ATTR) || ha(h, 'data-ag-pp-open')));
@@ -237,9 +237,7 @@ const resolveAuraSpectrumMode = () => {
 const acc = getAccentTone();
 if (acc !== 'follow') return acc;
 const pal = getEffectivePalette();
-if (pal === 'warm' || pal === 'sakura' || pal === 'hacker') return pal;
-if (pal === 'obsidian' && !isDarkTheme() && getLightPreset() === 'alabaster') return 'warm';
-return 'default';
+return /^(warm|sakura|hacker|calm-water)$/.test(pal)?pal:(pal==='obsidian'&&!isDarkTheme()&&getLightPreset()==='alabaster')?'warm':'default';
 };
 
 const isMascotEnabled = () => cfg.mascot !== 'off', isStudioHome = () => cfg.homeLayout === 'studio', isCompOn = () => cfg.composerRestyle !== false, isCaretOn = () => cfg.smoothCaret !== false;
@@ -1194,11 +1192,11 @@ getOverlayPortal()?.appendChild?.(pill);
 safe(() => motionEngine.glideIndicator(pill, pr || prevBtn, nr || nextBtn, { durationMs: 220 }));
 streamChoreoCtl.scheduleTransient(() => pill.remove(), 240);
 };
-  const formatSettingsSummary = (lang, ui) => {
-    const pal = getEffectivePalette(), ml = getMotionLevel();
-    const pL = pal === 'host' ? ui.optHost || 'Host' : pal === 'warm' ? ui.optWarm || 'Alabaster' : pal === 'sakura' ? ui.optSakura || 'Sakura' : ui.optObsidian || 'Obsidian';
-    const lP = getLightPreset() === 'alabaster' ? ui.optLightAlabaster || 'Warm Alabaster' : ui.optLightCrystal || 'Daylight Crystal';
-    const mL = ml === 'off' ? ui.optMotionOff || 'Off' : ml === 'subtle' ? ui.optMotionSubtle || 'Subtle' : ml === 'standard' ? ui.optMotionStandard || 'Standard' : ui.optMotionUltra || 'Ultra';
+  const formatSettingsSummary=(lang,ui)=>{
+    const pal=getEffectivePalette(),ml=getMotionLevel();
+    const pL={host:ui.optHost||'Host',warm:ui.optWarm||'Alabaster',sakura:ui.optSakura||'Sakura','calm-water':ui.optCalmWater||'Calm Water'}[pal]||ui.optObsidian||'Obsidian';
+    const lP=getLightPreset()==='alabaster'?ui.optLightAlabaster||'Warm Alabaster':ui.optLightCrystal||'Daylight Crystal';
+    const mL={off:ui.optMotionOff||'Off',subtle:ui.optMotionSubtle||'Subtle',standard:ui.optMotionStandard||'Standard'}[ml]||ui.optMotionUltra||'Ultra';
     return `${pL} · ${lP} · ${mL}`;
   };
   const resolveSettingRowActiveValue = (key, lang) => key === 'language' ? lang : key === 'mascot' && cfg.mascot === 'dual' ? 'crab' : normalizeConfigShape(cfg)[key];
@@ -1245,54 +1243,28 @@ if (!destroyed && dNow() - lastSettingsChannelReqAt >= 1000 && (qs(D, S_DLG) || 
   };
   const actPulse = (h) => { safe(() => getTel()?.setActiveBar?.(h)); setPbHost(h); };
   const syncContextCardOpenNotify = () => {
-    const { o, h } = readOpenPulseCardState();
-    if (h) actPulse(h);
-    const changed = o !== wasContextCardOpen;
-    if (o && !wasContextCardOpen) notifyMascot('vial-opened');
-    wasContextCardOpen = o;
-    if (changed && !destroyed) { dirtyFlags.c = true; scheduleSync(); }
+    const { o, h } = readOpenPulseCardState(); if (h) actPulse(h);
+    const ch = o !== wasContextCardOpen; if (o && !wasContextCardOpen) notifyMascot('vial-opened');
+    wasContextCardOpen = o; if (ch && !destroyed) { dirtyFlags.c = true; scheduleSync(); }
   };
 
-  function detachPulseBridge() {
-    safe(() => pulseBridgeInst?.destroy?.());
-    pulseBridgeInst = pulseBridgeModRef = null;
-  }
-  const ensurePulseBridge = (forceSync = false) => {
+  function detachPulseBridge() { safe(() => pulseBridgeInst?.destroy?.()); pulseBridgeInst = pulseBridgeModRef = null; }
+  const ensurePulseBridge = (f = false) => {
     healBlockedExternalPulseBar(); syncContextCardOpenNotify();
-    const mod = getPulseVialBridgeMod();
-    if (destroyed || !isFn(mod?.mountPulseVialBridge) || getTelemetryMode() === 'off') { detachPulseBridge(); return; }
-    if (!pulseBridgeInst || pulseBridgeModRef !== mod) { detachPulseBridge(); pulseBridgeModRef = mod; pulseBridgeInst = safe(() => mod.mountPulseVialBridge({ win: W, doc: D, defaultMode: cfg.telemetryContextMode })) || null; }
-    else if (forceSync && isFn(pulseBridgeInst.sync)) safe(() => void pulseBridgeInst.sync());
+    const m = getPulseVialBridgeMod();
+    if (destroyed || !isFn(m?.mountPulseVialBridge) || getTelemetryMode() === 'off') return detachPulseBridge();
+    if (!pulseBridgeInst || pulseBridgeModRef !== m) { detachPulseBridge(); pulseBridgeModRef = m; pulseBridgeInst = safe(() => m.mountPulseVialBridge({ win: W, doc: D, defaultMode: cfg.telemetryContextMode })) || null; }
+    else f && safe(() => pulseBridgeInst.sync?.(cfg.telemetryContextMode));
   };
 
-  // FastDOM Sync Loop
-  let syncQueued = false;
-  let syncTimer = null;
-  let syncIsRaf = false;
+  let syncQueued = false, syncTimer = null, syncIsRaf = false;
+  const cancelScheduledSync = () => { if (syncTimer !== null) { safe(() => (syncIsRaf ? cAF(syncTimer) : CT(syncTimer))); syncTimer = null; syncQueued = false; } };
 
-const cancelScheduledSync = () => {
-if (syncTimer === null) return;
-safe(() => (syncIsRaf ? cAF(syncTimer) : CT(syncTimer)));
-syncTimer = null; syncQueued = false;
-};
+const OWN_PLUGIN_SELECTOR='.ag-cs-home-panel-seat,.ag-cs-ripple-host,.ag-cs-conv-aura-host,.ag-cs-crab,.ag-cs-prism-rim-cv,.ag-cs-model-glyph,[data-testid="orchestrator-effort-bar"],.ag-cs-smooth-caret,.ag-cs-pill-glide,.ag-cs-stream-chunk,.ag-cs-thought-chunk,.ag-anim-icon,.ag-prism-omni-menu,.ag-prism-omni-pane,[data-ag-prism-omni-owned="1"],[data-ag-prism-sidebar-owned="1"],.ces-ag-section,.ces-set,#ag-codex-effort-slider-styles,#ag-pulse-status-bar,[data-ag-prism-pulse-bar],[data-ag-prism-fallback="1"],#context-card,#'+SETTINGS_SEC_ID+',#ag-prism-css,#ag-prism-omni-css,#ag-prism-sidebar-studio-css,#ag-prism-periodic-picker-root,#ag-prism-periodic-picker-css,.ag-pp-hold-ring,.ag-pp-mini-keycap,#ag-claude-style-css,'+EXT_ZH_UI_SEL;
+  const isOwnPluginNode=(t,s)=>{const el=t?(t.closest?t:t[K_PE]):null;if(!el?.closest)return false;if(cl(el,'[data-ag-owned],[data-prism-ignore]'))return true;return s&&el===t&&el.matches?el.matches(OWN_PLUGIN_SELECTOR):!!cl(el,OWN_PLUGIN_SELECTOR);};
+  const isOwnPluginMutation=(m)=>isMutAll(m,isOwnPluginNode);
 
-const OWN_PLUGIN_SELECTOR =
-'.ag-cs-home-panel-seat,.ag-cs-ripple-host,.ag-cs-conv-aura-host,.ag-cs-crab,.ag-cs-prism-rim-cv,.ag-cs-model-glyph,[data-testid="orchestrator-effort-bar"],.ag-cs-smooth-caret,.ag-cs-pill-glide,.ag-cs-stream-chunk,.ag-cs-thought-chunk,.ag-anim-icon,.ag-prism-omni-menu,.ag-prism-omni-pane,[data-ag-prism-omni-owned="1"],[data-ag-prism-sidebar-owned="1"],.ces-ag-section, .ces-set, #ag-codex-effort-slider-styles,#ag-pulse-status-bar,[data-ag-prism-pulse-bar],[data-ag-prism-fallback="1"],#context-card,#' +
-SETTINGS_SEC_ID +
-',#ag-prism-css,#ag-prism-omni-css,#ag-prism-sidebar-studio-css,#ag-prism-periodic-picker-root,#ag-prism-periodic-picker-css,.ag-pp-hold-ring,.ag-pp-mini-keycap,#ag-claude-style-css,' +
-EXT_ZH_UI_SEL;
-
-  const isOwnPluginNode = (t, selfOnly) => {
-    const el = t ? (t.closest ? t : t[K_PE]) : null;
-    if (!el?.closest) return false;
-    if (cl(el, '[data-ag-owned],[data-prism-ignore]')) return true;
-    return selfOnly && el === t && el.matches ? el.matches(OWN_PLUGIN_SELECTOR) : !!cl(el, OWN_PLUGIN_SELECTOR);
-  };
-  const isOwnPluginMutation = (m) => isMutAll(m, isOwnPluginNode);
-
-  const FAST_PRUNE_LEAF_TAGS = new Set([
-    'SPAN', 'P', 'CODE', 'STRONG', 'EM', 'B', 'I', 'LI', 'TD', 'TH', 'TR', 'BR', 'HR', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
-  ]);
+  const FAST_PRUNE_LEAF_TAGS = new Set('SPAN P CODE STRONG EM B I LI TD TH TR BR HR H1 H2 H3 H4 H5 H6'.split(' '));
 
   const syncBgCmdWrapParent = (p) => {
     if (isDis(p) || tagU(p) !== 'DIV') return;
