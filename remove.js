@@ -141,12 +141,12 @@ function resolveSafeTelemetryDir(hostConfigDir, geminiRoot, envTelemetryDir) {
     );
     if (!matchedRoot) return null;
     const segs = candidate.split(/[\\/]+/).filter(Boolean);
-    const owned = segs.some((s) => s.toLowerCase() === 'telemetry' || s.toLowerCase() === 'obsidian-prism');
+    const owned = segs.some((s) => s.toLowerCase() === 'telemetry' || s.toLowerCase() === 'efra-custom-ui' || s.toLowerCase() === 'obsidian-prism');
     if (!owned || hasSymlinkInChain(candidate, matchedRoot)) return null;
     return candidate;
   }
   if (!geminiRoot) return null;
-  const defaultDir = path.join(geminiRoot, 'antigravity', 'sidecar_data', 'obsidian-prism', 'telemetry');
+  const defaultDir = path.join(geminiRoot, 'antigravity', 'sidecar_data', 'efra-custom-ui', 'telemetry');
   if (hasRedlineSegment(defaultDir) || hasSymlinkInChain(defaultDir, geminiRoot)) return null;
   return defaultDir;
 }
@@ -166,12 +166,12 @@ function resolveSafeAddonsDir(hostConfigDir, geminiRoot, envAddonsDir) {
     );
     if (!matchedRoot) return null;
     const segs = candidate.split(/[\\/]+/).filter(Boolean);
-    const owned = segs.some((s) => s.toLowerCase() === 'addons' || s.toLowerCase() === 'obsidian-prism');
+    const owned = segs.some((s) => s.toLowerCase() === 'addons' || s.toLowerCase() === 'efra-custom-ui' || s.toLowerCase() === 'obsidian-prism');
     if (!owned || hasSymlinkInChain(candidate, matchedRoot)) return null;
     return candidate;
   }
   if (!geminiRoot) return null;
-  const defaultDir = path.join(geminiRoot, 'antigravity', 'sidecar_data', 'obsidian-prism', 'addons');
+  const defaultDir = path.join(geminiRoot, 'antigravity', 'sidecar_data', 'efra-custom-ui', 'addons');
   if (hasRedlineSegment(defaultDir) || hasSymlinkInChain(defaultDir, geminiRoot)) return null;
   return defaultDir;
 }

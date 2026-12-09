@@ -307,7 +307,7 @@ test('EFRA brand identity, logo SHA-256, GPL-3.0 LICENSE, upstream Obsidian Pris
   assert.equal(pkg.license, 'GPL-3.0-only');
 
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
-  assert.equal(plugin.name, 'obsidian-prism');
+  assert.equal(plugin.name, 'efra-custom-ui');
   assert.equal(plugin.displayName, 'EFRA CUSTOM UI');
   assert.equal(plugin.logo, 'assets/logo.svg');
 

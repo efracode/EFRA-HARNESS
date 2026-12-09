@@ -882,7 +882,7 @@ enum CdpHelper {
         }
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         return (((home as NSString).appendingPathComponent(".gemini/config/plugins")) as NSString)
-            .appendingPathComponent("obsidian-prism")
+            .appendingPathComponent("efra-custom-ui")
     }
 
     static func readNativeDaemonPid(pluginDir: String) -> Int32? {
@@ -972,7 +972,7 @@ enum CdpHelper {
         if comm.contains("antigravity") || comm.contains("electron") || comm.hasSuffix("/agy") || comm == "agy" {
             let args = runPsQuery(pid: pid, format: "args=").replacingOccurrences(of: "\\", with: "/").lowercased()
             if args.isEmpty || args.contains("--type=") { return false }
-            var hasPrismOwner = args.contains("obsidian-prism") || args.contains("antigravity-prism") || args.contains("agy-claude-style")
+            var hasPrismOwner = args.contains("efra-custom-ui") || args.contains("obsidian-prism") || args.contains("antigravity-prism") || args.contains("agy-claude-style")
             if !hasPrismOwner && !pluginDir.isEmpty {
                 let normPlugin = pluginDir.replacingOccurrences(of: "\\", with: "/").lowercased()
                 if !normPlugin.isEmpty && args.contains(normPlugin) {
@@ -1226,9 +1226,9 @@ enum CdpHelper {
                     }
                 }
                 var pluginsObj = rootObj["plugins"]?.objectValue ?? [:]
-                var entryObj = pluginsObj["obsidian-prism"]?.objectValue ?? [:]
+                var entryObj = pluginsObj["efra-custom-ui"]?.objectValue ?? [:]
                 entryObj["enabled"] = .bool(true)
-                pluginsObj["obsidian-prism"] = .object(entryObj)
+                pluginsObj["efra-custom-ui"] = .object(entryObj)
                 pluginsObj.removeValue(forKey: "antigravity-prism")
                 rootObj["plugins"] = .object(pluginsObj)
                 try atomicWriteJsonObject(rootObj, toFile: cfgPath)
@@ -1242,12 +1242,12 @@ enum CdpHelper {
                 if !raw.isEmpty, var rootObj = try? MiniJson.parseObject(raw) {
                     var changed = false
                     if var pluginsObj = rootObj["plugins"]?.objectValue {
-                        if pluginsObj.removeValue(forKey: "obsidian-prism") != nil { changed = true }
+                        if pluginsObj.removeValue(forKey: "efra-custom-ui") != nil { changed = true }
                         if pluginsObj.removeValue(forKey: "antigravity-prism") != nil { changed = true }
                         rootObj["plugins"] = .object(pluginsObj)
                     }
                     if var sidecarsObj = rootObj["sidecars"]?.objectValue {
-                        if sidecarsObj.removeValue(forKey: "obsidian-prism/daemon") != nil { changed = true }
+                        if sidecarsObj.removeValue(forKey: "efra-custom-ui/daemon") != nil { changed = true }
                         rootObj["sidecars"] = .object(sidecarsObj)
                     }
                     if changed {
@@ -1255,7 +1255,7 @@ enum CdpHelper {
                     }
                 }
             }
-            // Remove ephemeral translation cache while strictly preserving user secret file obsidian-prism-thought.json
+            // Remove ephemeral translation cache while preserving user config
             let cacheFile = (cfgDir as NSString).appendingPathComponent("obsidian-prism-thought-cache.json")
             if !isSymbolicLinkOrUnsafePath(cacheFile) && fm.fileExists(atPath: cacheFile) {
                 try? fm.removeItem(atPath: cacheFile)

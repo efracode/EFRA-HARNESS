@@ -973,8 +973,8 @@ test('remove.js and tools/install-plugin.cjs preserve addons/ on default uninsta
   try {
     const geminiDir = path.join(rootTmp, '.gemini');
     const hostConfigDir = path.join(geminiDir, 'config');
-    const targetDir = path.join(hostConfigDir, 'plugins', 'obsidian-prism');
-    const addonsDir = path.join(geminiDir, 'antigravity', 'sidecar_data', 'obsidian-prism', 'addons');
+    const targetDir = path.join(hostConfigDir, 'plugins', 'efra-custom-ui');
+    const addonsDir = path.join(geminiDir, 'antigravity', 'sidecar_data', 'efra-custom-ui', 'addons');
     const demoAddonDir = path.join(addonsDir, 'demo-ext');
     const outsideVictim = path.join(rootTmp, 'outside-victim');
     const evilWorkspace = path.join(rootTmp, 'evil-workspace');

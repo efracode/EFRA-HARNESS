@@ -203,8 +203,9 @@ export function isPluginEnabledInHostConfig(customConfigPath = null) {
     }
     const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8').replace(/^\uFEFF/, ''));
     let enabled = true;
-    if (raw?.plugins?.['obsidian-prism']?.enabled === false) enabled = false;
-    else if (raw?.plugins?.['antigravity-prism']?.enabled === false && !raw?.plugins?.['obsidian-prism']) enabled = false;
+    if (raw?.plugins?.['efra-custom-ui']?.enabled === false) enabled = false;
+    else if (raw?.plugins?.['obsidian-prism']?.enabled === false && !raw?.plugins?.['efra-custom-ui']) enabled = false;
+    else if (raw?.plugins?.['antigravity-prism']?.enabled === false && !raw?.plugins?.['efra-custom-ui'] && !raw?.plugins?.['obsidian-prism']) enabled = false;
     _setBoundedFileCache(_hostCfgEnabledCache, key, { sig, enabled });
     return enabled;
   } catch {

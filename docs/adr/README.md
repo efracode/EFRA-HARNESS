@@ -11,6 +11,7 @@
 | [ADR-004](./ADR-004-ch1-budget-and-single-channel-registry.md) | Ch1 `< 390 KB` 预算与唯一 `CHANNEL_REGISTRY` | 铁律 ③ ④ · [`bundle-budget.test.mjs`](../../test/gates/bundle-budget.test.mjs) |
 | [ADR-005](./ADR-005-explicit-fsm-and-composition.md) | 显式组合子系统、FSM 熔断与 SHA-256 内容指纹 | 铁律 ⑤ · [`architecture-fitness.test.mjs`](../../test/gates/architecture-fitness.test.mjs) |
 | [ADR-006](./ADR-006-zero-innerhtml-and-cssom-hygiene.md) | 运行期 0 `innerHTML`、CSSOM 卫生与桥接观测隔离 | 铁律 ⑥ · [`architecture-fitness.test.mjs`](../../test/gates/architecture-fitness.test.mjs) |
+| [ADR-007](./ADR-007-standalone-efra-custom-ui-plugin.md) | 独立 `efra-custom-ui` 插件目录与注册表（不覆盖上游 `obsidian-prism`） | 品牌与安装边界 · [`repo-hygiene.test.mjs`](../../test/gates/repo-hygiene.test.mjs) |
 
 ## 新增 ADR 流程
 

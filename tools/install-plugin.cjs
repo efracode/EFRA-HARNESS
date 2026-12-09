@@ -57,7 +57,7 @@ function pathsEqual(a, b, platform = process.platform) {
 }
 
 function getDefaultPluginTargetDir() {
-  return path.join(os.homedir(), ".gemini", "config", "plugins", "obsidian-prism");
+  return path.join(os.homedir(), ".gemini", "config", "plugins", "efra-custom-ui");
 }
 
 function getLegacyTempPluginDir(targetDir = getDefaultPluginTargetDir(), platform = process.platform) {
@@ -118,7 +118,7 @@ function isAllowedTelemetryOverrideDir(candidatePath, hostConfigDir = null) {
     .split(/[\\/]+/)
     .filter(Boolean)
     .map((s) => s.toLowerCase());
-  return segments.includes("telemetry") || segments.includes("obsidian-prism");
+  return segments.includes("telemetry") || segments.includes("efra-custom-ui") || segments.includes("obsidian-prism");
 }
 
 function resolveTelemetryDir(hostConfigDir, explicitTelemetryDir = null) {
@@ -136,7 +136,7 @@ function resolveTelemetryDir(hostConfigDir, explicitTelemetryDir = null) {
   }
   if (!hostConfigDir) return null;
   const geminiRoot = path.dirname(path.resolve(hostConfigDir));
-  return path.join(geminiRoot, "antigravity", "sidecar_data", "obsidian-prism", "telemetry");
+  return path.join(geminiRoot, "antigravity", "sidecar_data", "efra-custom-ui", "telemetry");
 }
 
 function isAllowedAddonsOverrideDir(candidatePath, hostConfigDir = null) {
@@ -161,7 +161,7 @@ function isAllowedAddonsOverrideDir(candidatePath, hostConfigDir = null) {
     .split(/[\\/]+/)
     .filter(Boolean)
     .map((s) => s.toLowerCase());
-  return segments.includes("addons") || segments.includes("obsidian-prism");
+  return segments.includes("addons") || segments.includes("efra-custom-ui") || segments.includes("obsidian-prism");
 }
 
 function resolveAddonsDir(hostConfigDir, explicitAddonsDir = null) {
@@ -181,7 +181,7 @@ function resolveAddonsDir(hostConfigDir, explicitAddonsDir = null) {
   }
   if (!hostConfigDir) return null;
   const geminiRoot = path.dirname(path.resolve(hostConfigDir));
-  return path.join(geminiRoot, "antigravity", "sidecar_data", "obsidian-prism", "addons");
+  return path.join(geminiRoot, "antigravity", "sidecar_data", "efra-custom-ui", "addons");
 }
 
 function isValidConfigJsonContent(raw) {
@@ -415,8 +415,8 @@ function syncHostPluginRegistry(configDir, enable) {
         }
       }
       hostObj.plugins = hostObj.plugins && typeof hostObj.plugins === "object" && !Array.isArray(hostObj.plugins) ? hostObj.plugins : {};
-      const prevEntry = hostObj.plugins["obsidian-prism"];
-      hostObj.plugins["obsidian-prism"] =
+      const prevEntry = hostObj.plugins["efra-custom-ui"];
+      hostObj.plugins["efra-custom-ui"] =
         prevEntry && typeof prevEntry === "object" && !Array.isArray(prevEntry)
           ? { ...prevEntry, enabled: true }
           : { enabled: true };
@@ -437,11 +437,11 @@ function syncHostPluginRegistry(configDir, enable) {
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
           let changed = false;
           if (parsed.plugins && typeof parsed.plugins === "object") {
-            if ("obsidian-prism" in parsed.plugins) { delete parsed.plugins["obsidian-prism"]; changed = true; }
+            if ("efra-custom-ui" in parsed.plugins) { delete parsed.plugins["efra-custom-ui"]; changed = true; }
             if ("antigravity-prism" in parsed.plugins) { delete parsed.plugins["antigravity-prism"]; changed = true; }
           }
-          if (parsed.sidecars && typeof parsed.sidecars === "object" && "obsidian-prism/daemon" in parsed.sidecars) {
-            delete parsed.sidecars["obsidian-prism/daemon"];
+          if (parsed.sidecars && typeof parsed.sidecars === "object" && "efra-custom-ui/daemon" in parsed.sidecars) {
+            delete parsed.sidecars["efra-custom-ui/daemon"];
             changed = true;
           }
           if (changed) {
