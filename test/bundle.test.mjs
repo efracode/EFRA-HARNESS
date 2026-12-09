@@ -351,7 +351,7 @@ test('inject expression mounts cleanly without model-button or telemetry conflic
   sandbox.globalThis = sandbox;
 
   try {
-    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
+    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: true }), sandbox);
     assert.equal(res.status, 'ok');
     // Load Channel 10 Mascot, Channel 12 Home Studio, Channel 9 Settings & Phase 3B offloaded Channels 13~16 on demand
     vm.runInNewContext(cdp.buildMascotChannelExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
@@ -422,6 +422,10 @@ test('inject expression mounts cleanly without model-button or telemetry conflic
     assert.equal(modelBtn.firstChild, glyph);
     assert.equal(glyph.getAttribute('data-brand'), 'gemini');
     assert.equal(glyph.getAttribute('data-tier'), 'low');
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: false });
+    assert.equal(modelBtn.querySelector('.ag-cs-model-glyph'), null, 'modelIcons:false must remove brand glyph to prevent double logos');
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: true });
+    assert.ok(modelBtn.querySelector('.ag-cs-model-glyph'), 'modelIcons:true must restore brand glyph');
     assert.equal(queuedWrap.getAttribute('data-ag-cs-queued'), '1');
     assert.equal(queuedWrap.style.getPropertyValue('margin-bottom'), '46px');
 
@@ -1096,7 +1100,7 @@ test('Q&A takeover card, side-question panel, and running tasks clear Clawd masc
   sandbox.globalThis = sandbox;
 
   try {
-    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
+    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: true }), sandbox);
     assert.equal(res.status, 'ok');
     // Load Channel 10 Mascot, Channel 12 Home Studio, Channel 9 Settings & Phase 3B offloaded Channels 13~16 on demand
     vm.runInNewContext(cdp.buildMascotChannelExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
@@ -1499,7 +1503,7 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
   docRef.defaultView = sandbox;
 
   try {
-    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
+    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: true }), sandbox);
     assert.equal(res.status, 'ok');
     // Load Channel 10 Mascot, Channel 12 Home Studio, Channel 9 Settings & Phase 3B offloaded Channels 13~16 on demand
     vm.runInNewContext(cdp.buildMascotChannelExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
@@ -1561,7 +1565,7 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
     claudeMenuItem.className = 'agy-overlay-item text-foreground';
     modelBtn.setAttribute('aria-label', 'Select model, current: Claude Sonnet 4.6');
     modelSpan.textContent = 'Claude Sonnet 4.6';
-    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: true });
     assert.equal(claudeRowGlyph.getAttribute('data-selected'), 'true');
     assert.equal(claudeRowGlyph.style.getPropertyValue('opacity'), '1');
     assert.ok(claudeRowGlyph.style.getPropertyValue('filter').includes('drop-shadow'));
@@ -1575,7 +1579,7 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
     hoverHydrogenOpt.setAttribute('data-selected', 'true');
     modelBtn.setAttribute('aria-label', 'Select model, current: Gemini 4 Hydrogen Extra');
     modelSpan.textContent = 'Gemini 4 Hydrogen Extra';
-    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: true });
     assert.equal(glyph.getAttribute('data-brand'), 'gemini');
     assert.equal(glyph.getAttribute('data-tier'), 'xhigh');
     assert.equal(hydrogenRowGlyph.getAttribute('data-selected'), 'true');
@@ -1584,10 +1588,12 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
     assert.equal(orchBar.getAttribute('data-row-hidden'), 'true');
     assert.equal(cesRow.getAttribute('data-row-hidden'), 'false');
 
-    // Disabling composerRestyle cleanly removes panel row glyphs, and re-enabling restores them idempotently
-    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, composerRestyle: false });
+    // Disabling composerRestyle or modelIcons cleanly removes panel row glyphs, and re-enabling restores them idempotently
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, composerRestyle: false, modelIcons: true });
     assert.equal(modelPanel.querySelectorAll('.ag-cs-panel-row-glyph').length, 0);
-    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' });
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: false });
+    assert.equal(modelPanel.querySelectorAll('.ag-cs-panel-row-glyph').length, 0);
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: true });
     assert.equal(modelPanel.querySelectorAll('.ag-cs-panel-row-glyph').length, 3);
 
     // 4. Thinking spark mounts on thinking-collapsible-trigger
@@ -4225,7 +4231,7 @@ test('Issue #175 / PR #114: home toolbarPlacement="top" stays compact (no 46px g
   const flushRaf = () => { while (rafQueue.length) rafQueue.shift()(Date.now()); };
 
   try {
-    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
+    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab', modelIcons: true }), sandbox);
     assert.equal(res.status, 'ok');
     vm.runInNewContext(cdp.buildMascotChannelExpression({ ...cdp.DEFAULT_CONFIG, mascot: 'crab' }), sandbox);
     assert.equal(topToolbarWrap.getAttribute('data-ag-cs-top-toolbar'), '1', 'home top toolbar wrapper must get data-ag-cs-top-toolbar');
