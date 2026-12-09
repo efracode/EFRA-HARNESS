@@ -36,6 +36,7 @@ const { createI18nChannelBuilders } = require('./src/channels/builders-i18n.cjs'
 const { createStudioChannelBuilders } = require('./src/channels/builders-studio.cjs');
 const { createAddonChannelBuilders } = require('./src/channels/builders-addons.cjs');
 const { createPrismDockChannelBuilders } = require('./src/channels/builders-prism-dock.cjs');
+const { createMascotBondBuilder } = require('./src/channels/builders-mascot-bond.cjs');
 const { createContextGuardChannelBuilders } = require('./src/channels/builders-context-guard.cjs');
 const { createTelemetryChannelBuilders } = require('./src/channels/builders-telemetry.cjs');
 const { createRuntimeChannelBuilders } = require('./src/channels/builders-runtime.cjs');
@@ -107,6 +108,7 @@ const addonBuilders = createAddonChannelBuilders({
 const runtimeBuilders = createRuntimeChannelBuilders({ rootDir: ROOT_DIR, readConfig: configStore.readConfig, bundleCache });
 const telemetryBuilders = createTelemetryChannelBuilders({ rootDir: ROOT_DIR, readConfig: configStore.readConfig, bundleCache });
 const dockBuilders = createPrismDockChannelBuilders({ rootDir: ROOT_DIR, readConfig: configStore.readConfig, bundleCache });
+const mascotBondBuilders = createMascotBondBuilder({ rootDir: ROOT_DIR, readConfig: configStore.readConfig, bundleCache });
 const contextGuardBuilders = createContextGuardChannelBuilders({ rootDir: ROOT_DIR, readConfig: configStore.readConfig, bundleCache });
 const channelRegistry = createChannelRegistry({
   builders: { ...coreBuilders, ...i18nBuilders, ...studioBuilders, ...addonBuilders, ...runtimeBuilders, ...telemetryBuilders, ...dockBuilders, ...contextGuardBuilders },
@@ -261,6 +263,7 @@ module.exports = {
   ...runtimeBuilders,
   ...telemetryBuilders,
   ...dockBuilders,
+  ...mascotBondBuilders,
   ...contextGuardBuilders,
   ...publicChannelRegistry,
 };

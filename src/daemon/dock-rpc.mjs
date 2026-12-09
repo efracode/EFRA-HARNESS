@@ -142,7 +142,24 @@ export async function handleDockBinding(
       }
       result = { ok: true, openedSettings: true };
     } else if (action === 'mascot-stage-open') {
-      result = { ok: true, openedSettings: true };
+      const expr = typeof cdp?.buildMascotStageBundleExpression === 'function' ? cdp.buildMascotStageBundleExpression() : '';
+      if (expr && checkCtx()) {
+        await sendFireAndForgetEval(entry.session, expr, executionContextId);
+        result = { ok: true, mounted: true };
+      } else {
+        result = { ok: false, error: 'mascot_stage_bundle_unavailable' };
+      }
+    } else if (action === 'mascot-codex-open') {
+      const curCfg = readCfg();
+      const expr = typeof cdp?.buildMascotBondChannelExpression === 'function'
+        ? cdp.buildMascotBondChannelExpression(curCfg)
+        : '';
+      if (expr && checkCtx()) {
+        await sendFireAndForgetEval(entry.session, expr, executionContextId);
+        result = { ok: true, mounted: true };
+      } else {
+        result = { ok: false, error: 'mascot_codex_bundle_unavailable' };
+      }
     } else if (action === 'host-bridge-probe') {
       result = { ok: true, fallbackToNative: true, probe: { entries: [] } };
     } else if (action === 'llm-state' || action === 'llm-save-bindings') {
