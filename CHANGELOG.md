@@ -11,11 +11,14 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **Standalone Plugin Identity (`ADR-007`)**: Migrated default plugin directory & registry entry to `efra-custom-ui` (`~/.gemini/config/plugins/efra-custom-ui`) so upstream `obsidian-prism` installations are never overwritten.
 - **Security & Native Hardening (`#1`–`#13`)**: Enforced `isTrustedHostContext` across all legacy CDP bindings (`setting`, `repo`, `metrics`, `thought`, `usage`, `omni`) and `inject.js`, required `confirm: true` on `bootstrap-watcher` and `addons-install`, and hardened Windows C# & macOS Swift Watchers/CDP clients with fail-closed binding auth and `IsTrustedCdpWsUrl` loopback validation.
 - **UI & Theme Polish**: Deepened `calm-water` (Deep Sea) dark background to `#060A10` / `#04070B` / `#0B121B`, synced `Context: Bar / Vial` between Dock and Context Window popover, fixed `Orchestrator` quota tab truncation, wired `Open Settings` to Antigravity's native Settings button, and updated About UI `Apply Update` state feedback.
+- **Model Pill Toggles (`modelIcons` & `shortModelName`)**: Added **Model Brand Icons** toggle (`modelIcons`, default `false`) to eliminate duplicate brand icons next to Antigravity's native icons, and **Simplified Model Name** toggle (`shortModelName`, default `false`) using non-destructive CSS `::before` overlay (e.g., `Gemini 4 Hydrogen Medium` → `Hydrogen Med`).
+- **Local CI & Runtime Contract Alignment**: Resolved all 81 local CI unit test failures (`1266 pass / 0 fail`), 29/29 architecture/security/budget gates passing, and verified live hot-sync on Antigravity.
 - **Version Control & Release Rules**: Added [`docs/VERSION_CONTROL_AND_RULES.md`](./docs/VERSION_CONTROL_AND_RULES.md) documenting SSOT version bumping, `DevToolsActivePort` auto-detect policy, and GitHub Release publishing so standalone clients detect updates cleanly.
 
 ### 中文更新摘要
 - **独立插件目录（`ADR-007`）**：默认安装目录与注册表迁移至 `efra-custom-ui`，不再覆盖上游 `obsidian-prism`。
-- **纵深安全加固与界面修复**：全量 CDP 旧绑定补齐 `isTrustedHostContext`、原生 C#/Swift Watcher fail-closed 校验、加深 Deep Sea (`calm-water`) 暗色背景、同步 Dock 与弹窗 `Bar / Vial` 状态、修复 `Orchestrator` 标签截断与 `Open Settings` 直达原生设置。
+- **模型栏新开关（`modelIcons` 与 `shortModelName`）**：新增模型品牌图标开关（默认关闭，避免与宿主自带图标重复）及精简模型名称开关（无损 CSS 叠加显示，如 `Gemini 4 Hydrogen Medium` → `Hydrogen Med`）。
+- **纵深安全加固、CI 清零与界面修复**：全量 CDP 旧绑定补齐 `isTrustedHostContext`、原生 C#/Swift Watcher fail-closed 校验、修复全部 81 项本地 CI 单测（29/29 门禁全绿）、加深 Deep Sea (`calm-water`) 暗色背景、同步 Dock 与弹窗 `Bar / Vial` 状态、修复 `Orchestrator` 标签截断与 `Open Settings` 直达原生设置。
 
 ## [1.0.9] - 2026-12-08
 
