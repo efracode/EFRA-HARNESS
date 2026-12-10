@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="96" height="96" alt="EFRA HARNESS Logo" />
+<img src="assets/logo.svg" width="96" height="96" alt="Koda UI Logo" />
 
-# EFRA HARNESS
+# Koda UI
 
-**EFRA CUSTOM UI & Runtime Harness for Google Antigravity — by EFRA**
+**Koda UI & Runtime Harness for Google Antigravity — by EFRA**
 
 **English (Current)** | [简体中文](./docs/README.zh-CN.md)
 
@@ -30,24 +30,24 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/hero-dark.webp" />
   <source media="(prefers-color-scheme: light)" srcset="assets/screenshots/hero-light.webp" />
-  <img src="assets/screenshots/hero-dark.webp" width="100%" alt="EFRA CUSTOM UI v1.0.11 showcase" />
+  <img src="assets/screenshots/hero-dark.webp" width="100%" alt="Koda UI v1.0.11 showcase" />
 </picture>
 
 <sub>Rendered frame-by-frame against this repository's front-end source. All workspaces and conversations shown are fictional.</sub>
 
 </div>
 
-> **Non-Affiliation & Trademark Notice**: **EFRA CUSTOM UI & EFRA HARNESS is an independent open-source project by EFRA and is not affiliated with or endorsed by Google LLC.** References to "Antigravity" and "Google" describe host compatibility only.
+> **Non-Affiliation & Trademark Notice**: **Koda UI is an independent open-source project by EFRA and is not affiliated with or endorsed by Google LLC.** References to "Antigravity" and "Google" describe host compatibility only.
 
 ---
 
 ## Architecture & Engineering Invariants
 
-**EFRA CUSTOM UI (`v1.0.11`)** & **EFRA HARNESS** attach cleanly to Antigravity `v2.33.0+` over local CDP (`--remote-debugging-port=0`) with a lean `Ch1` microkernel and 17 lazy, zero-overhead-when-off channels (`Ch2–Ch17`).
+**Koda UI (`v1.0.11`)** attaches cleanly to Antigravity `v2.33.0+` over local CDP (`--remote-debugging-port=0`) with a lean `Ch1` microkernel and 17 lazy, zero-overhead-when-off channels (`Ch2–Ch17`).
 
 ```mermaid
 flowchart LR
-  Host["Antigravity Host<br/>(CDP 127.0.0.1)"] <--> Daemon["EFRA HARNESS Daemon<br/>(Node >= 22 / Zero npm deps)"]
+  Host["Antigravity Host<br/>(CDP 127.0.0.1)"] <--> Daemon["Koda UI Daemon<br/>(Node >= 22 / Zero npm deps)"]
   Daemon --> Ch1["Ch1 Core Microkernel<br/>(< 390 KB LZSS)"]
   Daemon --> Channels["Ch2-Ch17 On-Demand<br/>(0 B when disabled)"]
   Daemon --> Services["127.0.0.1 Loopback Services<br/>(Omni / Thought / Wallpaper / Telemetry)"]
@@ -113,7 +113,7 @@ flowchart LR
 <details>
 <summary><strong>Deep Technical Details: 300Hz Pipeline, Security Isolation & LZSS Microkernel (click to expand)</strong></summary>
 
-**EFRA CUSTOM UI (`v1.0.9-beta.2`)** & **EFRA HARNESS** deliver optical themes, terminal overlay styling, workbench enhancements, a side-pane streaming file viewer, live quota telemetry, chain-of-thought translation, and static/video wallpapers (Beta) without altering host business logic or conflicting with external plugins:
+**Koda UI (`v1.0.11`)** delivers optical themes, terminal overlay styling, workbench enhancements, a side-pane streaming file viewer, live quota telemetry, chain-of-thought translation, and static/video wallpapers (Beta) without altering host business logic or conflicting with external plugins:
 
 - **Wave P3 300Hz Zero-Degradation Pipeline**: Eliminates interactive layout thrashing via scoped `WeakMap` visibility caching and `ResizeObserver` (`92.7 -> 300.0 fps` mouse sweep), expands top-level `:is()` selectors at load time (`230 -> 0` `universal-via-:is`), renders streaming text with `CSS.highlights` 5-step ink fade-in (zero wrapper nodes), uses linear-light `lmix()` + 3-channel TPDF shader dithering, and drops to `0fps` idle sleep `1.2s` after activity ends.
 - **Defense-in-Depth Isolation**: Enforces top-level main-frame verification on privileged `__agPrism*` CDP bindings; enforces fail-closed `Host`, `Origin`/`Sec-Fetch-Site`, UNC/NT device-path blocking, `realpath` credential guards, and pre-write SHA-256 verification on updates; enforces Git repo boundaries on Inline Diff RPC; and isolates local HTML previews with per-directory `HMAC-SHA256` tokens and restricted `sandbox` attributes.

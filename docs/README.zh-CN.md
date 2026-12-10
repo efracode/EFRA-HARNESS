@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../assets/logo.svg" width="96" height="96" alt="EFRA CUSTOM UI Logo" />
+<img src="../assets/logo.svg" width="96" height="96" alt="Koda UI Logo" />
 
-# EFRA CUSTOM UI & EFRA HARNESS
+# Koda UI
 
 **由 EFRA 打造的 Antigravity 极客绿终端叠加与光学界面套件**
 
@@ -19,12 +19,12 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-10b981?style=flat-square" alt="License: GPL-3.0" /></a>
   <a href="../NOTICE"><img src="https://img.shields.io/badge/Author-EFRA-00e65b?style=flat-square" alt="Author: EFRA" /></a>
 </p>
-<p><sub>🟢 <strong>EFRA CUSTOM UI &amp; EFRA HARNESS (`v1.0.9-beta.2`)</strong> — 极客绿终端叠加、光学界面与 A 类零降质运行底座 · <a href="./ROADMAP.md">路线图与通道预约</a> · <a href="./host-compat/matrix.md">宿主版本兼容矩阵</a></sub></p>
+<p><sub>🟢 <strong>Koda UI (`v1.0.11`)</strong> — 极客绿终端叠加、光学界面与 A 类零降质运行底座 · <a href="./ROADMAP.md">路线图与通道预约</a> · <a href="./host-compat/matrix.md">宿主版本兼容矩阵</a></sub></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/hero-dark.webp" />
   <source media="(prefers-color-scheme: light)" srcset="../assets/screenshots/hero-light.webp" />
-  <img src="../assets/screenshots/hero-dark.webp" width="100%" alt="EFRA CUSTOM UI v1.0.11 界面演示" />
+  <img src="../assets/screenshots/hero-dark.webp" width="100%" alt="Koda UI v1.0.11 界面演示" />
 </picture>
 
 <sub>以上画面由离线渲染舞台直接运行本仓库前端源码逐帧录制，示例工作区与对话内容均为虚构。</sub>
@@ -33,7 +33,7 @@
 
 > **非官方社区项目与商标免责声明 (Non-Affiliation Disclaimer)**
 >
-> **EFRA CUSTOM UI & EFRA HARNESS is an independent open-source project by EFRA and is not affiliated with or endorsed by Google LLC.**
+> **Koda UI is an independent open-source project by EFRA and is not affiliated with or endorsed by Google LLC.**
 > 本项目为 EFRA 维护的独立开源工程，与 Google LLC 无任何隶属、赞助或官方背书关系；文中提及的 “Antigravity” 与 “Google” 仅作兼容性说明用途。
 
 ---
@@ -105,7 +105,7 @@
 <details>
 <summary><strong>技术细节：性能、安全边界、遥测与配置（点击展开）</strong></summary>
 
-**EFRA CUSTOM UI (`v1.0.11`)** 与 **EFRA HARNESS** 在不改动宿主业务逻辑、不触碰外部插件锁文件的前提下，通过模块化按需加载插件架构为 Antigravity 桌面端提供极客绿终端叠加、光学视觉界面、工作台交互与行内 Diff 增强、侧边栏内置浏览器与多格式流式检视台、模型配额遥测、思考过程转译及实验性动静态壁纸（Beta）：
+**Koda UI (`v1.0.11`)** 在不改动宿主业务逻辑、不触碰外部插件锁文件的前提下，通过模块化按需加载插件架构为 Antigravity 桌面端提供极客绿终端叠加、光学视觉界面、工作台交互与行内 Diff 增强、侧边栏内置浏览器与多格式流式检视台、模型配额遥测、思考过程转译及实验性动静态壁纸（Beta）：
 
 - **四套深浅配色与细节微调**：内置深色（`obsidian` 深空黑曜、`warm` 暖炭玄岩）与浅色（`crystal` 白昼冷晶、`alabaster` 暖白画册）共四套主题，支持跟随系统/宿主亮暗切换；统一 Smoked Obsidian 烟熏黑曜切面；提供 5 档工业强调色（跟随模型 / 钴蓝 `cobalt` / 鸢尾紫 `iris` / 琥珀金 `amber` / 纯银钛单色 `mono`）、3 档全局圆角、4 档代码等宽字体与连字开关、环境光浓度调节。
 - **Wave P3 300Hz 零降质性能优化、五级水墨流式淡入与 `0fps` 语义余晖**：坚持零砍画质——保留核心浮层毛玻璃质感与丝滑 GPU 合成动画，通过作用域 `WeakMap` 可见性缓存与 `ResizeObserver` 消除交互回流（鼠标连续扫过 `92.7 → 300.0 fps`），加载期展开顶层 `:is()`（Blink `universal-via-:is` `230 → 0`、总通用规则 `-85.93%`），将 `overview-panel` 毛玻璃解耦至独立静态 `::before` 层，采用线性光 `lmix()` + 3 通道 TPDF 抖动消除暗部色带；流式吐字基于 `CSS.highlights` 五级水墨淡入（零 DOM 包裹、零回流），推理稳态背景极光限频 `~30fps` 并在空闲 `1.2s` 后进入 `0fps` 休眠。

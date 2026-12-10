@@ -1,6 +1,6 @@
-# EFRA CUSTOM UI & EFRA HARNESS — English Documentation Moved
+# Koda UI — English Documentation Moved
 
-> **English documentation for EFRA CUSTOM UI & EFRA HARNESS (by EFRA) is the primary [`README.md`](./README.md)!**
+> **English documentation for Koda UI (by EFRA) is the primary [`README.md`](./README.md)!**
 
 This pointer file is preserved so existing links and external bookmarks never break (`404`).
 

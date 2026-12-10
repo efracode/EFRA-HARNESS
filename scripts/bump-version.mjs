@@ -291,14 +291,14 @@ function buildAnchorSpecs(parsed) {
     {
       rel: 'README.md',
       label: 'README.md showcase alt',
-      pattern: /(alt="EFRA CUSTOM UI v)([^"\s]+)( showcase")/,
+      pattern: /(alt="Koda UI v)([^"\s]+)( showcase")/,
       expected: version,
       replace: (_, pre, _cur, post) => `${pre}${version}${post}`,
     },
     {
       rel: 'README.md',
       label: 'README.md technical details heading',
-      pattern: /(\*\*EFRA CUSTOM UI \(`v)([^`]+)(`\)\*\*)/,
+      pattern: /(\*\*Koda UI \(`v)([^`]+)(`\)\*\*)/,
       expected: version,
       replace: (_, pre, _cur, post) => `${pre}${version}${post}`,
     },
@@ -333,14 +333,14 @@ function buildAnchorSpecs(parsed) {
     {
       rel: 'docs/README.zh-CN.md',
       label: 'docs/README.zh-CN.md showcase alt',
-      pattern: /(alt="EFRA CUSTOM UI v)([^"\s]+)( 界面演示")/,
+      pattern: /(alt="Koda UI v)([^"\s]+)( 界面演示")/,
       expected: version,
       replace: (_, pre, _cur, post) => `${pre}${version}${post}`,
     },
     {
       rel: 'docs/README.zh-CN.md',
       label: 'docs/README.zh-CN.md technical details heading',
-      pattern: /(\*\*EFRA CUSTOM UI \(`v)([^`]+)(`\)\*\*)/,
+      pattern: /(\*\*Koda UI \(`v)([^`]+)(`\)\*\*)/,
       expected: version,
       replace: (_, pre, _cur, post) => `${pre}${version}${post}`,
     },
