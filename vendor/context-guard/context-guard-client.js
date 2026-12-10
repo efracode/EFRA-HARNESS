@@ -143,11 +143,19 @@
       if (rollback && tx.editor && tx.editor.isConnected !== false) {
         const tag = String(tx.editor.tagName || '').toUpperCase();
         const cur = String((tag === 'TEXTAREA' || tag === 'INPUT' ? tx.editor.value : tx.editor.textContent) || '').replace(/\u200B/g, '').trim();
-        if (cur === COMPACT_CMD) {
+        if (cur === COMPACT_CMD || (tx.picked && cur === 'compact')) {
           safe(() => {
-            if (tag === 'TEXTAREA' || tag === 'INPUT') tx.editor.value = '';
-            else tx.editor.textContent = '';
-            tx.editor.dispatchEvent?.(new (win.Event || Event)('input', { bubbles: true }));
+            if (tag === 'TEXTAREA' || tag === 'INPUT') {
+              tx.editor.value = '';
+              tx.editor.dispatchEvent?.(new (win.Event || Event)('input', { bubbles: true }));
+            } else if (tx.editor.__lexicalEditor?.update) {
+              tx.editor.__lexicalEditor.update(() => {
+                tx.editor.__lexicalEditor.getEditorState?.()._nodeMap?.get?.('root')?.clear?.();
+              });
+            } else {
+              tx.editor.textContent = '';
+              tx.editor.dispatchEvent?.(new (win.Event || Event)('input', { bubbles: true }));
+            }
           });
         }
       }
@@ -177,7 +185,7 @@
       };
       const shield = engageScrollShield(), wr = writeComposer(COMPACT_CMD, { allowEmptyOnly: true }, txCv, true);
       if (!wr.ok) { shield.release(); return wr; }
-      const tx = { id: ++compactTxSeq, cid: startCid, editor: wr.editor, shield, cancelled: false, done: false };
+      const tx = { id: ++compactTxSeq, cid: startCid, editor: wr.editor, shield, cancelled: false, done: false, picked: false };
       activeCompactTx = tx;
       const commitSent = () => {
         tx.done = true;
@@ -188,12 +196,12 @@
       };
       const abortTx = (reason) => {
         const curDraft = readDraft(txCv, true);
-        const shouldRollback = curDraft === COMPACT_CMD;
+        const shouldRollback = curDraft === COMPACT_CMD || (tx.picked && curDraft === 'compact');
         cancelActiveCompactTx(shouldRollback);
         restoreFocus(wr.editor);
         return { ok: false, reason };
       };
-      const isTxValid = () => {
+      const isTxValid = (allowChip = false) => {
         if (tx.cancelled || tx.done || destroyed || !cfg.enabled) return false;
         if (syncNavEpoch() || navEpoch !== txEpoch) return false;
         if (wr.editor?.isConnected === false) return false;
@@ -203,7 +211,7 @@
         if (hasPendingApproval(null, curCv || txCv) || isStreaming(curCv || txCv)) return false;
         const tag = String(wr.editor.tagName || '').toUpperCase();
         const cur = String((tag === 'TEXTAREA' || tag === 'INPUT' ? wr.editor.value : wr.editor.textContent) || '').replace(/\u200B/g, '').trim();
-        return cur === COMPACT_CMD;
+        return cur === COMPACT_CMD || (allowChip && cur === 'compact');
       };
       if (typeof options.onSubmitCompact === 'function') {
         if (!isTxValid()) return abortTx('aborted');
@@ -224,9 +232,10 @@
       const pollMs = numOpt(options.slashPollMs, 5, 45), delayMs = numOpt(options.slashSubmitDelayMs, 0, 50);
       const pick = (t) => {
         if (!isTxValid()) { abortTx('aborted'); return false; }
+        tx.picked = true;
         safe(() => t.clickTarget.click());
         const fin = () => {
-          if (!isTxValid()) { abortTx('aborted'); return false; }
+          if (!isTxValid(true)) { abortTx('aborted'); return false; }
           const sent = clickSendBtn(wr.editor);
           if (!sent) { abortTx('no-send-btn'); return false; }
           commitSent();
