@@ -5,6 +5,15 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 本项目遵循语义化版本（SemVer）规范，自 **EFRA** 主导维护周期起记录各版本的新增功能、架构变更、安全加固与缺陷修复。
 
+## [1.0.13] - 2026-12-11
+
+### Fixed
+- **Auto-Update Repository Allowlist**: Updated `GITHUB_REPO` in `sidecars/daemon/update-service.mjs` to `efracode/KodaUI` while retaining `/efracode/efra-harness/releases/` in the trusted asset allowlist so release installer downloads and `SHA256SUMS.txt` verification resolve cleanly after the repository rename.
+- **Auto-Compact Countdown Stability**: Passed `maxAgeMs: 4000` to `bridge.getMetrics()` in `vendor/context-guard/context-guard-client.js`, raised the default bridge timeout to `4000ms`, and preserved active countdowns on transient timeouts or `{ unchanged: true }` replies via verified pulse-bar/snapshot fallback (preventing the 8s countdown from resetting at 6s on long conversations).
+
+### Verification
+- `test/auto-update.test.mjs` (`11/11` PASS), `test/context-guard-slash-pill.test.mjs` (`2/2` PASS), `npm run test:gates` (`29/29` PASS), `npm run version:check` (`37/37` aligned).
+
 ## [1.0.12] - 2026-12-10
 
 > **Build Timestamp**: `2026-12-10 17:55 WIB` (`+07:00`) · **Patch Type**: Auto-Compact 8s-Loop & Post-Compaction Telemetry Fix
