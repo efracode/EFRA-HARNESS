@@ -5,6 +5,17 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 本项目遵循语义化版本（SemVer）规范，自 **EFRA** 主导维护周期起记录各版本的新增功能、架构变更、安全加固与缺陷修复。
 
+## [1.0.12] - 2026-12-10
+
+> **Build Timestamp**: `2026-12-10 17:20 WIB` (`+07:00`) · **Patch Type**: Auto-Compact & Post-Compaction Telemetry Fix
+
+### English Summary
+- **Auto-Compact / Post-Compaction Null-Lock Fix (Upstream `#352` parity)**: Synced `vendor/pulse-dashboard/sidecars/panel/context-resolver.mjs` & `metrics.mjs` (`compactionBaselineChat`, `lastActiveAt` fallback, failed-step `fallbackCw` guard) and updated `vendor/pulse-dashboard/telemetry-speed-card.js` & `pulse-vial-bridge.js` so `sampledAt: null/NaN` after `/compact` or Auto-Compact never coerces to `0` (1970) and locks UI / Context Guard percentages.
+- **Verification**: `23/23` compact & telemetry unit tests PASS, `29/29` architecture/security/budget gates PASS.
+
+### 中文更新摘要
+- **自动压缩与压缩后状态锁定修复（同步上游 `#352`）**：同步上游 `context-resolver.mjs` 与 `metrics.mjs`（新增 `compactionBaselineChat`、`lastActiveAt` 兜底及失败步骤旧值防护），并修复 `telemetry-speed-card.js` 与 `pulse-vial-bridge.js` 中 `sampledAt` 为 `null/NaN` 时被强转为 `0` 导致压缩后上下文百分比卡死的问题。
+
 ## [1.0.11] - 2026-12-10
 
 ### English Summary
