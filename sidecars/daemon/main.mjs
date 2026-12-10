@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EFRA HARNESS 守护进程兼容入口壳（薄 Facade：保持 plugin.json 启动路径、CLI 行为与全部 named exports 100% 兼容）
+// Obsidian Prism 守护进程兼容入口壳（薄 Facade：保持 plugin.json 启动路径、CLI 行为与全部 named exports 100% 兼容）
 import module from 'node:module';
 import os from 'node:os';
 import path from 'node:path';

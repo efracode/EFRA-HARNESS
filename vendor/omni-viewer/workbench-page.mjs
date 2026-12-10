@@ -1,4 +1,4 @@
-// EFRA CUSTOM UI — Omni Streaming Workbench Frontend (workbench-page.mjs)
+// Obsidian Prism — Omni Streaming Workbench Frontend (workbench-page.mjs)
 import { WORKBENCH_I18N_TR } from './workbench-i18n-tr.mjs';
 
 const EXT_KIND_MAP = Object.freeze({
@@ -2069,9 +2069,17 @@ function bootPrismWorkbench(INIT_STATE, I18N_TABLE) {
 
   function injectSrcdocCspMeta(rawHtml) {
     const html = String(rawHtml ?? '');
-    const metaTag = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' blob:; style-src \'unsafe-inline\' data: blob:; img-src data: blob:; media-src data: blob:; font-src data: blob:; frame-src \'none\'; connect-src \'none\'; form-action \'none\'">';
-    const m = /^\s*(?:<!doctype\b[^>]*>|<html\b[^>]*>)/i.exec(html);
-    if (m) { const i = m.index + m[0].length; return `${html.slice(0, i)}${metaTag}${html.slice(i)}`; }
+    const metaTag = '<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">';
+    const doctypeMatch = /^\s*<!doctype\b[^>]*>/i.exec(html);
+    if (doctypeMatch) {
+      const idx = doctypeMatch.index + doctypeMatch[0].length;
+      return `${html.slice(0, idx)}${metaTag}${html.slice(idx)}`;
+    }
+    const htmlOpenMatch = /^\s*<html\b[^>]*>/i.exec(html);
+    if (htmlOpenMatch) {
+      const idx = htmlOpenMatch.index + htmlOpenMatch[0].length;
+      return `${html.slice(0, idx)}${metaTag}${html.slice(idx)}`;
+    }
     return `${metaTag}${html}`;
   }
 
@@ -2552,7 +2560,7 @@ function bootPrismWorkbench(INIT_STATE, I18N_TABLE) {
     const displayTitle = state.name || (state.path ? state.path.split(/[\\/]/).pop() : '') || (state.kind === 'mermaid' ? 'Mermaid Diagram' : 'Workbench');
     titleEl.textContent = displayTitle;
     titleEl.title = state.path || displayTitle;
-    if (typeof document !== 'undefined') document.title = `${displayTitle} · EFRA CUSTOM UI`;
+    if (typeof document !== 'undefined') document.title = `${displayTitle} · Prism Omni`;
 
     // Fetch /meta when path is given and not pure in-memory payload
     if (state.path && !state.rawContent) {
@@ -2569,7 +2577,7 @@ function bootPrismWorkbench(INIT_STATE, I18N_TABLE) {
         if (meta.name && !state.name) {
           state.name = meta.name;
           titleEl.textContent = meta.name;
-          if (typeof document !== 'undefined') document.title = `${meta.name} · EFRA CUSTOM UI`;
+          if (typeof document !== 'undefined') document.title = `${meta.name} · Prism Omni`;
         }
         if (state.kind === 'auto' || !state.kind) {
           state.kind = detectWorkbenchKind(state.path, meta.mime || '');
@@ -2824,7 +2832,7 @@ export function renderWorkbenchHtml(ctx = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(fileName)} · EFRA CUSTOM UI</title>
+<title>${escapeHtml(fileName)} · Prism Omni</title>
 <style id="ag-prism-workbench-css">${WORKBENCH_CSS}</style>
 </head>
 <body>

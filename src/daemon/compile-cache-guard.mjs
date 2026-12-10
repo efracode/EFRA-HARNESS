@@ -1,4 +1,4 @@
-// EFRA HARNESS Node compile-cache 启用门禁与延迟异步有界治理（严守四防红线：严格路径边界、防 symlink 逃逸、分批让出事件循环）
+// Obsidian Prism Node compile-cache 启用门禁与延迟异步有界治理（严守四防红线：严格路径边界、防 symlink 逃逸、分批让出事件循环）
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -148,8 +148,7 @@ export async function validateCompileCacheDir(dirPath, { allowedBaseDir = '' } =
 function yieldTick(ms) {
   if (!(ms > 0)) return Promise.resolve();
   return new Promise((resolve) => {
-    const t = setTimeout(resolve, ms);
-    t.unref?.();
+    setTimeout(resolve, ms);
   });
 }
 

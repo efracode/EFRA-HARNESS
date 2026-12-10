@@ -1,4 +1,4 @@
-// EFRA HARNESS — Effort Slider Settings 9-Locale Dictionary (UMD, 0 CJK in non-CJK locales)
+// Obsidian Prism — Effort Slider Settings 9-Locale Dictionary (UMD, 0 CJK in non-CJK locales)
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module && typeof module.exports === 'object') module.exports = api;

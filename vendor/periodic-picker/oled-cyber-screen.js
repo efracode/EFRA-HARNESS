@@ -1,5 +1,5 @@
 /**
- * EFRA HARNESS — V14 Full-Bleed Dark & Light Key Art Display (1600x480, 0fps idle)
+ * Obsidian Prism — V14 Full-Bleed Dark & Light Key Art Display (1600x480, 0fps idle)
  * Contract: globalThis.__agPrismOledScreen / module.exports = { createOledScreenPainter }
  */
 (function (root, factory) {

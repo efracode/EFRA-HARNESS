@@ -1,6 +1,6 @@
-# Koda UI — English Documentation Moved
+# Obsidian Prism — English Documentation Moved
 
-> **English documentation for Koda UI (by EFRA) is the primary [`README.md`](./README.md)!**
+> **English documentation is now the primary [`README.md`](./README.md)!**
 
 This pointer file is preserved so existing links and external bookmarks never break (`404`).
 

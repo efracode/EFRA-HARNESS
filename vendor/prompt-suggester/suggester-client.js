@@ -1,4 +1,4 @@
-// EFRA HARNESS — Ch11 Ghost Suggester Client (按 cascadeId 隔离，关闭态 0 MO/0 监听/0 样式)
+// Obsidian Prism — Ch11 Ghost Suggester Client (按 cascadeId 隔离，关闭态 0 MO/0 监听/0 样式)
 
 (function (root) {
   'use strict';

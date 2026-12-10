@@ -41,7 +41,11 @@ function renderModules(ct,ctx){
     if(!p)return ctx?.toast?.(s('dlcZipEmpty'),'warn');
     callB(zBt,'dlc-import-zip',{zipPath:p},()=>{zIn.value='';ctx?.toast?.(s('dlcImported'),'ok');void load();},(e)=>showE(zEr,e||{code:'dlc_download_failed'}));
   });
-  ct.appendChild(tree);
+  for(const n of[
+    sc('dlc',0,[dlcRow],{'data-prism-control':'showDownloadableContent','data-testid':'prism-sys-show-dlc-card'}),
+    tree,
+    sc('dlc-offline',t('dlcOfflineTitle'),[dv('dock-inline-group',[zIn,zBt]),zEr],{id:'dlc-offline-import','data-field-id':'dlc-offline-import'}),
+  ])ct.appendChild(n);
 
   const mkDlc=(p,pid)=>{
     const id=p.id,ins=!!p.installed,crp=ins&&(p.corrupted===true||p.verified===false),okI=ins&&!crp,slp=okI&&!!p.sleeping;

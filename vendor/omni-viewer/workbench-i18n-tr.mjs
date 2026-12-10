@@ -1,4 +1,4 @@
-// EFRA HARNESS — Turkish (tr) locale column for Omni Workbench (vendor/omni-viewer/workbench-page.mjs)
+// Obsidian Prism — Turkish (tr) locale column for Omni Workbench (vendor/omni-viewer/workbench-page.mjs)
 // Extracted standalone ESM module to keep legacy monolith workbench-page.mjs within Constitution Law 2 size ratchet.
 export const WORKBENCH_I18N_TR = Object.freeze({
   viewCanvas: 'Tuval',

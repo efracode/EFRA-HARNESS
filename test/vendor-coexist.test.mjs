@@ -242,17 +242,16 @@ function createLightweightDom() {
   return { win, doc, makeEl, observers, composerToolbar };
 }
 
-test('EFRA CUSTOM UI & EFRA HARNESS brand compliance, GPL-3.0 LICENSE, NOTICE, CITATION.cff, THIRD_PARTY_NOTICES.md, plugin.json, and sidecar.json contract', () => {
+test('Obsidian Prism brand compliance, GPL-3.0 LICENSE, NOTICE, CITATION.cff, THIRD_PARTY_NOTICES.md, plugin.json, and sidecar.json contract', () => {
   const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
-  assert.equal(pkgJson.name, 'efra-custom-ui');
-  assert.equal(pkgJson.author, 'EFRA');
+  assert.equal(pkgJson.name, 'obsidian-prism');
   assert.equal(pkgJson.version, cdp.PLUGIN_VERSION);
   assert.equal(pkgJson.license, 'GPL-3.0-only');
 
   const pluginJson = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'plugin.json'), 'utf8'));
   assert.deepEqual(Object.keys(pluginJson).sort(), ['description', 'displayName', 'logo', 'name', 'version']);
-  assert.equal(pluginJson.name, 'efra-custom-ui');
-  assert.equal(pluginJson.displayName, 'EFRA CUSTOM UI');
+  assert.equal(pluginJson.name, 'obsidian-prism');
+  assert.equal(pluginJson.displayName, 'Obsidian Prism');
   assert.equal(pluginJson.version, pkgJson.version);
   assert.equal(pluginJson.logo, 'assets/logo.svg');
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'assets', 'logo.svg')));
@@ -261,8 +260,9 @@ test('EFRA CUSTOM UI & EFRA HARNESS brand compliance, GPL-3.0 LICENSE, NOTICE, C
   assert.equal(sidecarJson.command, 'node');
   assert.deepEqual(sidecarJson.args, ['main.mjs']);
   assert.equal(sidecarJson.restart_policy, 'always');
-  assert.equal(sidecarJson.display_name, 'EFRA HARNESS Daemon');
-  assert.equal(sidecarJson.has_web_ui, false);
+  assert.equal(sidecarJson.display_name, 'Obsidian Prism Daemon');
+  assert.equal(sidecarJson.has_web_ui, undefined);
+  assert.equal(sidecarJson.ui_config, undefined);
 
   // Verify GPL-3.0 LICENSE, NOTICE, CITATION.cff & upstream MIT credits + non-affiliation disclaimer
   const licenseTxt = fs.readFileSync(path.join(ROOT_DIR, 'LICENSE'), 'utf8');
@@ -278,13 +278,12 @@ test('EFRA CUSTOM UI & EFRA HARNESS brand compliance, GPL-3.0 LICENSE, NOTICE, C
   };
 
   const noticeFileTxt = fs.readFileSync(path.join(ROOT_DIR, 'NOTICE'), 'utf8');
-  assert.ok(noticeFileTxt.includes('EFRA'));
-  assert.ok(extractGithubRepoSlugs(noticeFileTxt).has('efracode/EFRA-HARNESS'));
+  assert.ok(noticeFileTxt.includes('RMvdesi'));
   assert.ok(extractGithubRepoSlugs(noticeFileTxt).has('RMvdesi/obsidian-prism'));
   assert.ok(noticeFileTxt.includes('GPL-3.0'));
 
   const citationTxt = fs.readFileSync(path.join(ROOT_DIR, 'CITATION.cff'), 'utf8');
-  assert.ok(citationTxt.includes('title: "EFRA CUSTOM UI & EFRA HARNESS"'));
+  assert.ok(citationTxt.includes('title: "Obsidian Prism"'));
   assert.ok(citationTxt.includes('license: GPL-3.0-only'));
 
   const noticesTxt = fs.readFileSync(path.join(ROOT_DIR, 'THIRD_PARTY_NOTICES.md'), 'utf8');
@@ -292,7 +291,7 @@ test('EFRA CUSTOM UI & EFRA HARNESS brand compliance, GPL-3.0 LICENSE, NOTICE, C
   assert.ok(noticesTxt.includes('AG Pulse contributors'));
   assert.ok(noticesTxt.includes('LLYSH-HANNARI'));
   const readmeTxt = fs.readFileSync(path.join(ROOT_DIR, 'README.md'), 'utf8');
-  const disclaimer = 'EFRA CUSTOM UI & EFRA HARNESS is an independent open-source project by EFRA and is not affiliated with or endorsed by Google LLC.';
+  const disclaimer = 'Obsidian Prism is an independent open-source project and is not affiliated with or endorsed by Google LLC.';
   assert.ok(noticesTxt.includes(disclaimer));
   assert.ok(readmeTxt.includes(disclaimer));
 
@@ -306,8 +305,7 @@ test('EFRA CUSTOM UI & EFRA HARNESS brand compliance, GPL-3.0 LICENSE, NOTICE, C
   const readmeSlugs = extractGithubRepoSlugs(readmeTxt);
   const readmeZhSlugs = extractGithubRepoSlugs(readmeZhTxt);
   const settingsSlugs = new Set((settingsPanelMod.UPSTREAM_CREDITS || []).map((c) => c.repo));
-  const tenUpstreamSlugs = [
-    'RMvdesi/obsidian-prism',
+  const nineUpstreamSlugs = [
     '0DNANCY/agy-claude-style',
     'ATtacK030130/antigrative-dashboard',
     'LLYSH-HANNARI/antigravity-Codex-Claude-effort-slider',
@@ -318,22 +316,22 @@ test('EFRA CUSTOM UI & EFRA HARNESS brand compliance, GPL-3.0 LICENSE, NOTICE, C
     'claudenoshujin/claude-web',
     'wp3171216237/dsh-TUI',
   ];
-  for (const slug of tenUpstreamSlugs) {
+  for (const slug of nineUpstreamSlugs) {
     assert.ok(noticeSlugs.has(slug), `THIRD_PARTY_NOTICES.md must credit ${slug}`);
     assert.ok(noticeFileTxt.includes(slug), `NOTICE must credit ${slug}`);
     assert.ok(readmeSlugs.has(slug), `README.md must credit ${slug}`);
     assert.ok(readmeZhSlugs.has(slug), `docs/README.zh-CN.md must credit ${slug}`);
     assert.ok(settingsSlugs.has(slug), `settings-panel.js must credit ${slug}`);
   }
-  for (const holder of ['RMvdesi', '0DNANCY', 'AG Pulse contributors', 'LLYSH-HANNARI', 'Antigravity Chinese Localization Contributors', 'wp3171216237']) {
-    assert.ok(noticesTxt.includes(holder), `THIRD_PARTY_NOTICES.md must retain upstream holder ${holder}`);
-    assert.ok(noticeFileTxt.includes(holder), `NOTICE must retain upstream holder ${holder}`);
-    assert.ok(settingsPanelTxt.includes(holder), `settings-panel.js must retain upstream holder ${holder}`);
+  for (const holder of ['0DNANCY', 'AG Pulse contributors', 'LLYSH-HANNARI', 'Antigravity Chinese Localization Contributors', 'wp3171216237']) {
+    assert.ok(noticesTxt.includes(holder), `THIRD_PARTY_NOTICES.md must retain MIT holder ${holder}`);
+    assert.ok(noticeFileTxt.includes(holder), `NOTICE must retain MIT holder ${holder}`);
+    assert.ok(settingsPanelTxt.includes(holder), `settings-panel.js must retain MIT holder ${holder}`);
   }
   assert.ok(noticesTxt.includes('swarm-i18n-runtime.js') && noticesTxt.includes('swarm-zh-CN.json'), 'THIRD_PARTY_NOTICES.md §1.4 must document swarm-i18n-runtime.js & swarm-zh-CN.json');
-  assert.ok(contributorsTxt.includes('EFRA') && contributorsTxt.includes('@efracode'), 'CONTRIBUTORS.md must credit EFRA (@efracode)');
-  assert.ok(contributorsTxt.includes('RMvdesi/obsidian-prism'), 'CONTRIBUTORS.md must credit upstream RMvdesi/obsidian-prism');
-  assert.equal(contributorsTxt.includes('@OyatsuSuki'), false, 'CONTRIBUTORS.md must not retain pre-fork contributor history');
+  for (const contributor of ['@OyatsuSuki', '@yzd05', '@wanghaoyi216', '@Gruu6y']) {
+    assert.ok(contributorsTxt.includes(contributor), `CONTRIBUTORS.md must credit v1.0.8 contributor ${contributor}`);
+  }
 
   // Verify active absorbed upstream sources exist in vendor/, and pruned orphan dead files stay absent
   const requiredVendorFiles = [
@@ -362,7 +360,7 @@ test('EFRA CUSTOM UI & EFRA HARNESS brand compliance, GPL-3.0 LICENSE, NOTICE, C
   }
 });
 
-test('i18n-locales.js covers all 8 languages (zh-CN, zh-TW, en, ja, ko, es, fr, de) + legacy yue fallback with EFRA CUSTOM UI brand, fold hints, coexistence & About keys', () => {
+test('i18n-locales.js covers all 8 languages (zh-CN, zh-TW, en, ja, ko, es, fr, de) + legacy yue fallback with Obsidian Prism brand, fold hints, coexistence & About keys', () => {
   const langs = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de'];
   const requiredKeys = [
     'sectionTitle',
@@ -405,7 +403,7 @@ test('i18n-locales.js covers all 8 languages (zh-CN, zh-TW, en, ja, ko, es, fr, 
     assert.ok(/B[eê]ta/i.test(ui.setSidebarStudioTitle), `Chat module title must mark Beta for ${lang}`);
   }
   const zh = locales.getUiStrings('zh-CN');
-  assert.equal(zh.sectionTitle, 'EFRA CUSTOM UI');
+  assert.equal(zh.sectionTitle, 'Obsidian Prism · 黑曜棱镜');
   assert.equal(zh.optWarm, 'Alabaster 暖岩');
   assert.equal(zh.optClaude, 'Alabaster 暖岩');
   assert.equal(zh.setLightPresetTitle, '浅色表面质感');
@@ -432,11 +430,19 @@ test('vendor/pulse-dashboard/inline-fallback.js politely yields to external Puls
   assert.equal(envExt.doc.querySelectorAll('#ag-pulse-status-bar').length, 1);
   assert.equal(extBar.getAttribute('data-ag-prism-fallback'), null);
 
-  ctlExt.sync({ telemetryModule: 'off' });
-  assert.equal(extBar.getAttribute('data-ag-prism-hidden'), null, 'off mode must not hide external Pulse bar');
+  ctlExt.sync({ telemetryModule: 'on' });
+  assert.equal(extBar.getAttribute('data-ag-prism-hidden'), '1');
   assert.equal(extBar.style.display, '', 'Must NOT set display:none to prevent external getClientRects()===0 forced-reflow loop');
+  assert.equal(extBar.style.getPropertyValue('opacity'), '0');
+  assert.equal(extBar.style.getPropertyValue('position'), 'fixed');
+  ctlExt.sync({ telemetryModule: 'off' });
+  assert.equal(extBar.getAttribute('data-ag-prism-hidden'), null, 'Issue #291: telemetryModule="off" must NOT hide external #ag-pulse-status-bar');
+  assert.equal(extBar.style.getPropertyValue('opacity'), '');
+  assert.equal(extBar.style.getPropertyValue('position'), '');
   ctlExt.sync({ telemetryModule: 'auto' });
   assert.equal(extBar.getAttribute('data-ag-prism-hidden'), null);
+  assert.equal(extBar.style.getPropertyValue('opacity'), '');
+  assert.equal(extBar.style.getPropertyValue('position'), '');
   ctlExt.destroy();
 
   const envSolo = createLightweightDom();
@@ -978,11 +984,6 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
                   },
                 },
               });
-            } else if (msg.method === 'Page.getFrameTree') {
-              sendWs(socket, { id: msg.id, result: { frameTree: { frame: { id: 'TOP_MAIN_FRAME_1', url: 'https://127.0.0.1:42000/' }, childFrames: [] } } });
-            } else if (msg.method === 'Runtime.enable') {
-              sendWs(socket, { id: msg.id, result: {} });
-              sendWs(socket, { method: 'Runtime.executionContextCreated', params: { context: { id: 1, auxData: { frameId: 'TOP_MAIN_FRAME_1', isDefault: true, type: 'default' } } } });
             } else {
               sendWs(socket, { id: msg.id, result: {} });
             }
@@ -997,7 +998,7 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
 
   let daemon = null;
   try {
-    assert.ok(installPluginTool.getDefaultPluginTargetDir().endsWith('efra-custom-ui'));
+    assert.ok(installPluginTool.getDefaultPluginTargetDir().endsWith('obsidian-prism'));
 
     const installRes = await installPluginTool.installPlugin({
       sourceDir: ROOT_DIR,
@@ -1084,7 +1085,6 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
       params: {
         name: REPO_BINDING,
         payload: JSON.stringify({ id: 42, action: 'pull' }),
-        executionContextId: 1,
       },
     });
 
@@ -1106,7 +1106,6 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
           action: 'patch-batch',
           entries: { palette: 'warm', motionLevel: 'subtle', targetFps: '120', homeRipple: false, language: 'ja' },
         }),
-        executionContextId: 1,
       },
     });
     const cfgPath = path.join(targetPluginDir, 'config.json');
@@ -1135,7 +1134,6 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
       params: {
         name: METRICS_BINDING,
         payload: JSON.stringify({ id: 7, input: { conversationId: '11111111-2222-3333-4444-555555555555' } }),
-        executionContextId: 1,
       },
     });
     await waitUntil(() => lazyCollectorInvoked >= 1 && Boolean(metricsResolveExpr), 8000, 25);
@@ -1154,7 +1152,6 @@ test('PrismDaemon & install-plugin.cjs: obsidian-prism target, legacy antigravit
           rawPath: '@README.md#L1-L2',
           workspaceHint: targetPluginDir,
         }),
-        executionContextId: 1,
       },
     });
     await waitUntil(() => Boolean(lastOmniResolveExpr), 6000, 25);
@@ -1568,14 +1565,6 @@ test('PrismDaemon HS-1 & SEC-2: 68 rapid-fire setting updates, multi-window cros
       } catch {}
     }
     assert.ok(stA.vmWin.__agPrism, 'Expected NewDocument scripts to mount Prism cleanly after simulated reload');
-    for (let w = 0; w < 60; w++) {
-      const eA = [...daemon.sessions.values()].find((e) => e.pageId === 'page-a');
-      if (eA?.mainFrameId === 'TOP_MAIN_FRAME_page-a_v2' && eA?.contextFrames?.has(10)) {
-        if (!eA.sidebarHostVerified) await daemon.verifyAndHealEntry(eA, true);
-        break;
-      }
-      await new Promise((r) => setTimeout(r, 25));
-    }
 
     for (let k = 1; k <= 10; k++) {
       const patch =
@@ -1602,8 +1591,8 @@ test('PrismDaemon HS-1 & SEC-2: 68 rapid-fire setting updates, multi-window cros
     assert.equal(stB.vmWin.__agPrism.getState().cfg.palette, 'obsidian', 'Window B must sync with reloaded Window A');
     assert.equal(stB.vmWin.__agPrism.getState().cfg.accentTone, 'iris');
     assert.ok(
-      activeScripts.size <= 26,
-      `HS-1: Active NewDocument script handles across 2 windows × 13 dynamic channels (main + Omni + Sidebar Studio + Inline Diff + Wallpaper + Periodic Picker + Mascot + Suggester + Home Studio + Telemetry + Effort Slider + Workbench Enhancer + Context Menu) must never leak (got ${activeScripts.size})`
+      activeScripts.size <= 28,
+      `HS-1: Active NewDocument script handles across 2 windows × 14 dynamic channels (main + Omni + Sidebar Studio + Inline Diff + Wallpaper + Periodic Picker + Mascot + Suggester + Home Studio + Telemetry + Effort Slider + Workbench Enhancer + Context Menu + Prism Dock) must never leak (got ${activeScripts.size})`
     );
 
     await daemon.stop(false);
@@ -2220,11 +2209,12 @@ test('PrismDaemon security hardening: fail-closed iframe/context revocation, dis
 });
 
 test('inline-fallback & slider-coexist v2.34 perf: win-blur poll suspension + immediate focus resume, single findExtBars per batch, TIER_CSS subagent badge width & streaming ignore selectors', async () => {
-  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
-  assert.ok(fbSrc.includes('.bar>[data-card="cache"]{max-width:240px}'), 'TIER_CSS must give cache chip 240px max-width so multi-subagent badge never clips');
-  assert.ok(fbSrc.includes('max-width:132px'), 'TIER_CSS must widen default chip max-width to 132px');
-  assert.ok(fbSrc.includes('max-width:108px;flex-shrink:0'), 'TIER_CSS must prevent inner flex items from shrinking/clipping when expanded');
-  assert.ok(fbSrc.includes('max-width:0!important;flex-shrink:1!important'), 'Collapsed tiers must restore flex-shrink:1!important');
+  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
+  const tierCss = require(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'capsule-skin.js')).TIER_CSS;
+  assert.ok(tierCss.includes('.bar>[data-card="cache"]{max-width:240px}'), 'TIER_CSS must give cache chip 240px max-width so multi-subagent badge never clips');
+  assert.ok(tierCss.includes('max-width:132px'), 'TIER_CSS must widen default chip max-width to 132px');
+  assert.ok(tierCss.includes('max-width:108px;flex-shrink:0'), 'TIER_CSS must prevent inner flex items from shrinking/clipping when expanded');
+  assert.ok(tierCss.includes('max-width:0!important;flex-shrink:1!important'), 'Collapsed tiers must restore flex-shrink:1!important');
 
   const env = createLightweightDom();
   const winListeners = new Map();
@@ -2735,6 +2725,71 @@ test('Battle 5: pulse-dashboard metrics.mjs BigInt/cadence drift guards & store.
       },
     }, { dataDir: tmpDir, transcripts: null });
     await assert.rejects(() => errStore.refreshQuota(true), /rpc_down/);
+
+    // #335: MetricsStore.snapshot() marks fallback as connection='degraded', stale=true and recovers to live within 60s
+    const realNow = Date.now;
+    let fakeClock = 1_765_000_000_000;
+    Date.now = () => fakeClock;
+    try {
+      let mode = 'empty';
+      let quotaRpcCalls = 0;
+      const degStore = new MetricsStore({
+        server: { port: 0, csrf: '', pid: 7, mode: 'renderer-proxy' },
+        discover: async () => ({ port: 0, csrf: '', pid: 7, mode: 'renderer-proxy' }),
+        call: async (method, body) => {
+          if (method === 'GetUserStatus') return userStatusPayload;
+          if (method === 'RetrieveUserQuotaSummary') {
+            quotaRpcCalls += 1;
+            if (mode === 'empty') return { groups: [], buckets: [] };
+            if (mode === 'throw') throw new Error('quota_rpc_timeout');
+            return {
+              fetchedAt: fakeClock,
+              response: {
+                groups: [{
+                  displayName: 'Gemini',
+                  buckets: [{ bucketId: 'gemini-5h', window: '5h', remainingFraction: 0.91, resetTime: isoFuture }],
+                }],
+              },
+            };
+          }
+          return {};
+        },
+      }, { dataDir: tmpDir, transcripts: null, background: null });
+
+      const deg1 = await degStore.snapshot({ selectLatest: false });
+      assert.equal(deg1.connection, 'degraded', 'Fallback snapshot must report connection="degraded", never "live"');
+      assert.equal(deg1.stale, true);
+      assert.equal(deg1.error, null);
+      assert.equal(deg1.quotaError, 'quota_fallback');
+      assert.equal(deg1.groups.length, 2);
+
+      // Routine poll inside 5s degraded backoff does not hammer upstream, while explicit quotaRefresh=true bypasses immediately
+      fakeClock += 50;
+      const degWithinBackoff = await degStore.snapshot({ selectLatest: false });
+      assert.equal(degWithinBackoff.connection, 'degraded');
+      assert.equal(quotaRpcCalls, 1);
+
+      mode = 'throw';
+      const degForced = await degStore.snapshot({ selectLatest: false, quotaRefresh: true });
+      assert.equal(degForced.connection, 'degraded');
+      assert.equal(degForced.stale, true);
+      assert.equal(degForced.quotaError, 'quota_rpc_timeout');
+      assert.equal(quotaRpcCalls, 2);
+
+      // After degraded backoff (still well inside 60s TTL), routine snapshot is NOT blocked by 60s cache and recovers to live
+      mode = 'live';
+      fakeClock += 11_000;
+      const liveRecovered = await degStore.snapshot({ selectLatest: false });
+      assert.equal(quotaRpcCalls, 3);
+      assert.equal(liveRecovered.connection, 'live');
+      assert.equal(liveRecovered.stale, false);
+      assert.equal(liveRecovered.error, null);
+      assert.equal(liveRecovered.quotaError, undefined);
+      assert.equal(liveRecovered.groups[0].windows['5h'].remaining, 0.91);
+      degStore.dispose();
+    } finally {
+      Date.now = realNow;
+    }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -2796,7 +2851,7 @@ test('Smoked Obsidian Wave 1: style.css hygiene (0 :has, ASCII, LF, no BOM, home
   const homeLine = css.split('\n').find((l) => l.startsWith('.ag-cs-home-panel{')) || '';
   assert.ok(homeLine.includes('backdrop-filter:none') && !homeLine.includes('blur('));
   assert.ok(css.includes('.ag-cs-home-chart-svg{') && css.includes('.ag-cs-home-chart-peak{'));
-  assert.ok(css.includes('--ag-cs-menu-bg:#060D09F5;'));
+  assert.ok(css.includes('--ag-cs-menu-bg:rgba(13,14,18,.94);') && /--ag-cs-menu-bg-l:rgba\(252,253,25[45],\.9(?:6|75)\);/.test(css));
 
   for (const lang of ['auto', 'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de']) {
     const expr = cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, language: lang }, { bundleCachePath: '' });
@@ -2808,14 +2863,15 @@ test('Smoked Obsidian Wave 1: style.css hygiene (0 :has, ASCII, LF, no BOM, home
 test('Issue #81: inline-fallback TIER_CSS uses --pt-c instead of --c so external Dashboard card background is never overridden', async () => {
   const fbPath = path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js');
   const bridgePath = path.join(ROOT_DIR, 'pulse-vial-bridge.js');
-  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8') + '\n' + fs.readFileSync(fbPath, 'utf8');
+  const fbSrc = fs.readFileSync(fbPath, 'utf8');
+  const tierCss = require(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'capsule-skin.js')).TIER_CSS;
   const bridgeBytes = fs.statSync(bridgePath).size;
 
-  assert.ok(bridgeBytes < 31000, `pulse-vial-bridge.js must stay < 31,000 B (got ${bridgeBytes})`);
-  assert.equal(/--c\s*:/.test(fbSrc), false, 'inline-fallback.js must not declare --c: CSS custom property');
-  assert.equal(/var\(\s*--c\s*[,)]/.test(fbSrc), false, 'inline-fallback.js must not reference var(--c)');
-  assert.ok(fbSrc.includes('--pt-c:var(--pv-tint,var(--pulse-ring,#3186ff))'), 'TIER_CSS must declare isolated --pt-c');
-  assert.ok(fbSrc.includes('color-mix(in srgb,var(--pt-c) '), 'TIER_CSS tier-5 highlight must reference var(--pt-c)');
+  assert.ok(bridgeBytes < 36864, `pulse-vial-bridge.js must stay < 36,864 B (got ${bridgeBytes})`);
+  assert.equal(/--c\s*:/.test(fbSrc) || /--c\s*:/.test(tierCss), false, 'inline-fallback.js and TIER_CSS must not declare --c: CSS custom property');
+  assert.equal(/var\(\s*--c\s*[,)]/.test(fbSrc) || /var\(\s*--c\s*[,)]/.test(tierCss), false, 'inline-fallback.js and TIER_CSS must not reference var(--c)');
+  assert.ok(tierCss.includes('--pt-c:var(--pv-tint,var(--pulse-ring,#3186ff))'), 'TIER_CSS must declare isolated --pt-c');
+  assert.ok(tierCss.includes('color-mix(in srgb,var(--pt-c) '), 'TIER_CSS tier-5 highlight must reference var(--pt-c)');
 
   // Runtime check: external #ag-pulse-status-bar receives style[data-pt="1"] without --c collision
   const telemetryMod = require(fbPath);
@@ -3005,9 +3061,11 @@ test('Usage & Speed Monitor coexistence: container & body-mounted #ag-usage-moni
   assert.ok(omniSrc.includes("id === 'ag-usage-monitor-capsule' || id === 'ag-usage-monitor-portal'"), 'omni-client mutation fast-path must exempt usage-monitor capsule/portal');
 
   const uiRtSrc = fs.readFileSync(path.join(ROOT_DIR, 'ui-runtime.js'), 'utf8');
-  assert.ok(uiRtSrc.includes('#antigravity-translation-audit, #ag-usage-monitor-capsule, #ag-usage-monitor-portal'), 'ui-runtime EXT_ZH_UI_SEL must exempt usage-monitor capsule/portal');
+  const aiSrc = fs.readFileSync(path.join(ROOT_DIR, 'animated-icons.js'), 'utf8');
+  assert.ok(aiSrc.includes('#antigravity-translation-audit, #ag-usage-monitor-capsule, #ag-usage-monitor-portal'), 'animated-icons EXT_ZH_UI_SEL must exempt usage-monitor capsule/portal');
+  assert.ok(uiRtSrc.includes('animatedIcons?.EXT_ZH_UI_SEL'), 'ui-runtime OWN_PLUGIN_SELECTOR must include EXT_ZH_UI_SEL from animated-icons');
 
-  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'capsule-skin.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
+  const fbSrc = fs.readFileSync(path.join(ROOT_DIR, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
   assert.ok(fbSrc.includes(',#ag-usage-monitor-capsule,#ag-usage-monitor-portal'), 'inline-fallback IGN_S must exempt usage-monitor capsule/portal');
 });
 
@@ -3097,4 +3155,255 @@ test('PR #166 zero-reflow: telemetryModule=auto preserves external #ag-pulse-sta
     true,
     'style.css must only hide external pulse bar on .agy-home when telemetry="on"'
   );
+});
+
+test('P1-3, P1-4, P1-5: MetricsStore preserves valid quota on empty response, propagates account identity, and separates primary backoff', async () => {
+  const { MetricsStore } = await import('../vendor/pulse-dashboard/sidecars/panel/store.mjs');
+  const { TelemetrySubsystem } = await import('../src/daemon/telemetry-subsystem.mjs');
+  const { AntigravityClient } = await import('../vendor/pulse-dashboard/sidecars/panel/client.mjs');
+  const { quotaAccountHash } = await import('../src/daemon/quota-guard.mjs');
+
+  const realNow = Date.now;
+  let fakeClock = 1_765_000_000_000;
+  Date.now = () => fakeClock;
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-p1-store-'));
+  try {
+    // 1) P1-3: Preserve prior valid quota & quotaUpdatedAt when RetrieveUserQuotaSummary returns empty without fallback
+    let p13Phase = 'live';
+    const p13Store = new MetricsStore({
+      server: { port: 0, csrf: '', pid: 101, mode: 'renderer-proxy' },
+      discover: async () => ({ port: 0, csrf: '', pid: 101, mode: 'renderer-proxy' }),
+      call: async (method) => {
+        if (method === 'GetUserStatus') return { userStatus: { email: 'keep@example.test' } };
+        if (method === 'RetrieveUserQuotaSummary') {
+          if (p13Phase === 'live') {
+            return {
+              fetchedAt: fakeClock,
+              response: {
+                groups: [{
+                  displayName: 'Gemini',
+                  buckets: [{ bucketId: 'gemini-5h', window: '5h', remainingFraction: 0.72 }],
+                }],
+              },
+            };
+          }
+          return { response: {} };
+        }
+        return {};
+      },
+    }, { dataDir: tmpDir, transcripts: null, background: null });
+
+    const snap1 = await p13Store.snapshot({ selectLatest: false });
+    assert.equal(snap1.connection, 'live');
+    assert.equal(snap1.stale, false);
+    assert.equal(snap1.groups[0].windows['5h'].remaining, 0.72);
+    const savedUpdatedAt = snap1.quotaUpdatedAt;
+    assert.equal(savedUpdatedAt, new Date(fakeClock).toISOString());
+
+    fakeClock += 61_000;
+    p13Phase = 'empty';
+    const snap2 = await p13Store.snapshot({ selectLatest: false });
+    assert.equal(snap2.connection, 'degraded');
+    assert.equal(snap2.stale, true);
+    assert.equal(snap2.quotaError, 'empty_quota_groups');
+    assert.equal(snap2.groups.length, 1);
+    assert.equal(snap2.groups[0].windows['5h'].remaining, 0.72);
+    assert.equal(snap2.quotaUpdatedAt, savedUpdatedAt);
+    p13Store.dispose();
+
+    // 2) P1-4: MetricsStore.refreshQuota forwards verified GetUserStatus identity to invokeRendererLsRpc
+    const quotaEvalLog = [];
+    let aliceQuotaOk = true;
+    let candidates = [];
+    const mkEntry = (pageId, email, rem) => ({
+      pageId,
+      sidebarDocument: 1,
+      _usageScopeVerified: true,
+      detectedScopeKey: '',
+      session: {
+        closed: false,
+        evaluate: async (expr) => {
+          if (expr.includes('"method":"GetUserStatus"')) {
+            if (pageId === 'win-a') candidates = [winB, winA];
+            return { ok: true, data: { userStatus: { email } } };
+          }
+          quotaEvalLog.push(pageId);
+          if (pageId === 'win-a' && !aliceQuotaOk) {
+            return { ok: false, error: 'alice_ls_down' };
+          }
+          return {
+            ok: true,
+            data: {
+              response: {
+                groups: [{ displayName: 'Gemini', buckets: [{ bucketId: 'gemini-5h', remainingFraction: rem }] }],
+              },
+            },
+          };
+        },
+      },
+    });
+    const winA = mkEntry('win-a', 'alice@example.test', 0.22);
+    const winB = mkEntry('win-b', 'bob@example.test', 0.88);
+    winB.quotaAccountHash = quotaAccountHash('bob@example.test');
+
+    candidates = [winA, winB];
+    const tel = new TelemetrySubsystem({
+      quotaCooldownNow: () => fakeClock,
+      getRendererCandidatesHook: () => () => candidates,
+    });
+    const client = new AntigravityClient({
+      now: () => fakeClock,
+      quotaGuard: tel._quotaForceRefreshGuard,
+      rendererRpc: (m, b) => tel.invokeRendererLsRpc(m, b, { scopeKey: 'local' }),
+    });
+    client.discover = async () => ({ port: 0, csrf: '', pid: 0, mode: 'renderer-proxy', scopeKey: 'local' });
+    const p14Store = new MetricsStore(client, { dataDir: tmpDir, quotaScopeKey: 'local', transcripts: null, background: null });
+
+    // GetUserStatus hits winA (alice), then candidates flips to [winB, winA]; RetrieveUserQuotaSummary must skip winB and route strictly to winA (0.22)
+    const firstAuthSnap = await p14Store.snapshot({ selectLatest: false });
+    assert.equal(firstAuthSnap.groups[0].windows['5h'].remaining, 0.22);
+    assert.deepEqual(quotaEvalLog, ['win-a']);
+
+    // When winA fails after 61s, must NOT cross over to winB even when winB leads candidates
+    fakeClock += 61_000;
+    aliceQuotaOk = false;
+    candidates = [winA, winB];
+    quotaEvalLog.length = 0;
+    const failAuthSnap = await p14Store.snapshot({ selectLatest: false });
+    assert.equal(failAuthSnap.stale, true);
+    assert.equal(failAuthSnap.groups[0].windows['5h'].remaining, 0.22);
+    assert.ok(quotaEvalLog.length >= 1);
+    assert.equal(quotaEvalLog.every((id) => id === 'win-a'), true);
+    p14Store.dispose();
+
+    // 3) P1-5: GetUserStatus success never resets primary RetrieveUserQuotaSummary 5s->15s->30s->60s backoff, coalesces, and force=true penetrates
+    let statusCount = 0;
+    let quotaCount = 0;
+    let shouldRecover = false;
+    const p15Store = new MetricsStore({
+      server: { port: 0, csrf: '', pid: 303, mode: 'renderer-proxy' },
+      discover: async () => ({ port: 0, csrf: '', pid: 303, mode: 'renderer-proxy' }),
+      call: async (method) => {
+        if (method === 'GetUserStatus') {
+          statusCount += 1;
+          return { userStatus: { email: 'p15@example.test' } };
+        }
+        if (method === 'RetrieveUserQuotaSummary') {
+          quotaCount += 1;
+          if (!shouldRecover) throw new Error('primary_quota_down');
+          return {
+            fetchedAt: fakeClock,
+            response: {
+              groups: [{ displayName: 'Gemini', buckets: [{ bucketId: 'gemini-5h', remainingFraction: 0.9 }] }],
+            },
+          };
+        }
+        return {};
+      },
+    }, { dataDir: tmpDir, transcripts: null, background: null });
+
+    await assert.rejects(() => p15Store.refreshQuota(false), /primary_quota_down/);
+    assert.equal(statusCount, 1);
+    assert.equal(quotaCount, 1);
+
+    // Inside 5s backoff: 0 GetUserStatus & 0 RetrieveUserQuotaSummary calls
+    fakeClock += 4999;
+    await assert.rejects(() => p15Store.refreshQuota(false), /primary_quota_down/);
+    assert.equal(statusCount, 1);
+    assert.equal(quotaCount, 1);
+
+    // After 5s -> attempt 2 fails -> next backoff is 15s (NOT reset by GetUserStatus success!)
+    fakeClock += 1;
+    await assert.rejects(() => p15Store.refreshQuota(false), /primary_quota_down/);
+    assert.equal(statusCount, 2);
+    assert.equal(quotaCount, 2);
+
+    fakeClock += 14_999;
+    await assert.rejects(() => p15Store.refreshQuota(false), /primary_quota_down/);
+    assert.equal(statusCount, 2);
+    assert.equal(quotaCount, 2);
+
+    // After 15s -> attempt 3 fails -> next backoff is 30s
+    fakeClock += 1;
+    await assert.rejects(() => p15Store.refreshQuota(false), /primary_quota_down/);
+    assert.equal(statusCount, 3);
+    assert.equal(quotaCount, 3);
+
+    fakeClock += 29_999;
+    await assert.rejects(() => p15Store.refreshQuota(false), /primary_quota_down/);
+    assert.equal(statusCount, 3);
+    assert.equal(quotaCount, 3);
+
+    // After 30s -> attempt 4 fails -> next backoff is 60s
+    fakeClock += 1;
+    await assert.rejects(() => p15Store.refreshQuota(false), /primary_quota_down/);
+    assert.equal(statusCount, 4);
+    assert.equal(quotaCount, 4);
+
+    fakeClock += 59_999;
+    await assert.rejects(() => p15Store.refreshQuota(false), /primary_quota_down/);
+    assert.equal(statusCount, 4);
+    assert.equal(quotaCount, 4);
+
+    // After 60s -> concurrent !force calls coalesce to 1 RPC
+    fakeClock += 1;
+    const concurrentRes = await Promise.allSettled([p15Store.refreshQuota(false), p15Store.refreshQuota(false)]);
+    assert.equal(concurrentRes[0].status, 'rejected');
+    assert.equal(concurrentRes[1].status, 'rejected');
+    assert.equal(statusCount, 5);
+    assert.equal(quotaCount, 5);
+
+    // Inside 60s backoff, force=true penetrates immediately & recovery resets primary failure counters
+    fakeClock += 100;
+    shouldRecover = true;
+    await p15Store.refreshQuota(true);
+    assert.equal(statusCount, 6);
+    assert.equal(quotaCount, 6);
+    assert.equal(p15Store.quotaPrimaryFailureCount, 0);
+    assert.equal(p15Store.quotaPrimaryRetryAfter, 0);
+    assert.equal(p15Store.quota[0].windows['5h'].remaining, 0.9);
+    p15Store.dispose();
+
+    // Empty-group RetrieveUserQuotaSummary without fallback also follows 5s->15s backoff cleanly
+    let emptyStatusCount = 0;
+    let emptyQuotaCount = 0;
+    const p15EmptyStore = new MetricsStore({
+      server: { port: 0, csrf: '', pid: 304, mode: 'renderer-proxy' },
+      discover: async () => ({ port: 0, csrf: '', pid: 304, mode: 'renderer-proxy' }),
+      call: async (method) => {
+        if (method === 'GetUserStatus') {
+          emptyStatusCount += 1;
+          return { userStatus: { email: 'p15-empty@example.test' } };
+        }
+        if (method === 'RetrieveUserQuotaSummary') {
+          emptyQuotaCount += 1;
+          return { response: {} };
+        }
+        return {};
+      },
+    }, { dataDir: tmpDir, transcripts: null, background: null });
+    await p15EmptyStore.refreshQuota(false);
+    assert.equal(emptyStatusCount, 1);
+    assert.equal(emptyQuotaCount, 1);
+    fakeClock += 4999;
+    await p15EmptyStore.refreshQuota(false);
+    assert.equal(emptyStatusCount, 1);
+    assert.equal(emptyQuotaCount, 1);
+    fakeClock += 1;
+    await p15EmptyStore.refreshQuota(false);
+    assert.equal(emptyStatusCount, 2);
+    assert.equal(emptyQuotaCount, 2);
+    fakeClock += 14_999;
+    await p15EmptyStore.refreshQuota(false);
+    assert.equal(emptyStatusCount, 2);
+    assert.equal(emptyQuotaCount, 2);
+    fakeClock += 1;
+    await p15EmptyStore.refreshQuota(false);
+    assert.equal(emptyStatusCount, 3);
+    assert.equal(emptyQuotaCount, 3);
+    p15EmptyStore.dispose();
+  } finally {
+    Date.now = realNow;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

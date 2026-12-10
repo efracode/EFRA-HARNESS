@@ -412,10 +412,10 @@ test('v1.0.1 i18n keys cover all 8 languages for scene presets, 6 new config key
 });
 
 test('settings-panel schema, scene presets, strict apiKey-stripping JSON export, and allowlist-validated JSON import', () => {
-  // Verify all 51 global config keys match exact contract
+  // Verify all 47 global config keys match exact contract
   const { PRISM_SETTINGS_SCHEMA, SCENE_PRESETS, buildSanitizedConfigExport, validateImportedConfigJson, getDefaultSettingsPatch } =
     settingsPanel;
-  assert.equal(Object.keys(PRISM_SETTINGS_SCHEMA).length, 59);
+  assert.equal(Object.keys(PRISM_SETTINGS_SCHEMA).length, 47);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.homeRipple.allowed, [true, false]);
   assert.equal(PRISM_SETTINGS_SCHEMA.homeRipple.default, true);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.homeGlow.allowed, [true, false]);
@@ -423,7 +423,7 @@ test('settings-panel schema, scene presets, strict apiKey-stripping JSON export,
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.convRipple.allowed, ['off', 'subtle', 'medium', 'full']);
   assert.equal(PRISM_SETTINGS_SCHEMA.convRipple.default, 'off');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.darkAura.allowed, ['subtle', 'balanced', 'vivid']);
-  assert.equal(PRISM_SETTINGS_SCHEMA.darkAura.default, 'balanced');
+  assert.equal(PRISM_SETTINGS_SCHEMA.darkAura.default, 'subtle');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.darkAuraStyle.allowed, ['prism', 'neon']);
   assert.equal(PRISM_SETTINGS_SCHEMA.darkAuraStyle.default, 'prism');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.autoArchiveOnExit.allowed, [true, false]);
@@ -539,11 +539,11 @@ test('settings-panel schema, scene presets, strict apiKey-stripping JSON export,
   assert.equal(validateImportedConfigJson('not-json').ok, false);
   assert.equal(validateImportedConfigJson('{"unknownOnly": 1}').ok, false);
   const defaultPatch = getDefaultSettingsPatch();
-  assert.equal(Object.keys(defaultPatch).length, 59);
+  assert.equal(Object.keys(defaultPatch).length, 47);
   assert.equal(defaultPatch.homeRipple, true);
   assert.equal(defaultPatch.homeGlow, true);
   assert.equal(defaultPatch.convRipple, 'off');
-  assert.equal(defaultPatch.darkAura, 'balanced');
+  assert.equal(defaultPatch.darkAura, 'subtle');
   assert.equal(defaultPatch.darkAuraStyle, 'prism');
   assert.equal(defaultPatch.autoArchiveOnExit, false);
   assert.equal(defaultPatch.effortMemory, 'on');
@@ -655,8 +655,9 @@ test('PR #50 & PR #41/#49: DEFAULT_CONFIG & config.example.json default to auto,
   }
   const ch1Expr = cdp.buildInjectExpression(cdp.DEFAULT_CONFIG);
   assert.ok(Buffer.byteLength(ch1Expr, 'utf8') < 685000, 'Channel 1 bundle must stay < 685,000 B');
+  const ch12Expr = cdp.buildHomeStudioChannelExpression(cdp.DEFAULT_CONFIG);
   for (const k of homeKeys) {
-    assert.ok(ch1Expr.includes(`"${k}"`), `Channel 1 bootCfg __uiSlice must include ${k}`);
+    assert.ok(ch12Expr.includes(`"${k}"`), `Channel 12 homeStudio i18n slice must include ${k}`);
   }
 
   // Run Channel 1 + Channel 9 settings in VM to verify auto language resolution across 8 languages
@@ -860,7 +861,7 @@ test('PR #50 & PR #41/#49: DEFAULT_CONFIG & config.example.json default to auto,
   assert.equal(enRes.hasCjkAttr, false);
   assert.equal(enRes.langTitle, 'UI Language');
   assert.equal(enRes.overviewTab, 'Overview');
-  assert.equal(enRes.greetingText, 'efra@harness:~$ ready');
+  assert.equal(enRes.greetingText, "What's up next?");
 
   // Unsupported locale (pt-BR) -> falls back to English, NOT zh-CN
   const ptRes = runRuntimeWithNav(null, { language: 'pt-BR' });
