@@ -1708,7 +1708,7 @@ namespace AgyClaudeStyle
                     home = hd + hp;
                 }
             }
-            return Path.Combine(home ?? "", ".gemini", "config", "plugins", "efra-custom-ui");
+            return Path.Combine(home ?? "", ".gemini", "config", "plugins", "koda-ui");
         }
 
         public static int? ReadNativeDaemonPid(string pluginDir)
@@ -2053,7 +2053,7 @@ namespace AgyClaudeStyle
                         return false;
                     }
                     if (cmd.Contains("--type=")) return false;
-                    bool hasPrismOwner = cmd.Contains("efra-custom-ui") || cmd.Contains("obsidian-prism") || cmd.Contains("antigravity-prism") || cmd.Contains("agy-claude-style");
+                    bool hasPrismOwner = cmd.Contains("koda-ui") || cmd.Contains("efra-custom-ui") || cmd.Contains("obsidian-prism") || cmd.Contains("antigravity-prism") || cmd.Contains("agy-claude-style");
                     if (!hasPrismOwner && !string.IsNullOrEmpty(pluginDir))
                     {
                         string normPlugin = pluginDir.Replace('\\', '/').TrimEnd('/').ToLowerInvariant();
@@ -2193,7 +2193,7 @@ namespace AgyClaudeStyle
                     }
                     Dictionary<string, object> entryObj = null;
                     object existingEntry;
-                    if (pluginsObj.TryGetValue("efra-custom-ui", out existingEntry) && existingEntry is Dictionary<string, object>)
+                    if (pluginsObj.TryGetValue("koda-ui", out existingEntry) && existingEntry is Dictionary<string, object>)
                     {
                         entryObj = (Dictionary<string, object>)existingEntry;
                     }
@@ -2202,7 +2202,7 @@ namespace AgyClaudeStyle
                         entryObj = new Dictionary<string, object>(StringComparer.Ordinal);
                     }
                     entryObj["enabled"] = true;
-                    pluginsObj["efra-custom-ui"] = entryObj;
+                    pluginsObj["koda-ui"] = entryObj;
                     if (pluginsObj.ContainsKey("antigravity-prism"))
                     {
                         pluginsObj.Remove("antigravity-prism");
@@ -2224,14 +2224,14 @@ namespace AgyClaudeStyle
                             if (parsed.TryGetValue("plugins", out pVal) && pVal is Dictionary<string, object>)
                             {
                                 Dictionary<string, object> pDict = (Dictionary<string, object>)pVal;
-                                if (pDict.Remove("efra-custom-ui")) changed = true;
+                                if (pDict.Remove("koda-ui")) changed = true;
                                 if (pDict.Remove("antigravity-prism")) changed = true;
                             }
                             object sVal;
                             if (parsed.TryGetValue("sidecars", out sVal) && sVal is Dictionary<string, object>)
                             {
                                 Dictionary<string, object> sDict = (Dictionary<string, object>)sVal;
-                                if (sDict.Remove("efra-custom-ui/daemon")) changed = true;
+                                if (sDict.Remove("koda-ui/daemon")) changed = true;
                             }
                             if (changed)
                             {

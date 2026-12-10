@@ -286,13 +286,13 @@ test('EFRA brand identity, logo SHA-256, GPL-3.0 LICENSE, upstream Obsidian Pris
   // 1) Cryptographic SHA-256 lock on vector logos & GPL-3.0 LICENSE
   assert.equal(
     sha256File('assets/logo.svg'),
-    '12f4f8155ffd306a2e220a769a73898aa38dce7a3591c7b431922cc81a95da9f',
-    'assets/logo.svg SHA-256 mismatch: core EFRA brand logo must not be altered'
+    'f7705e62a33566952c924e13e963f7a817a84a10d8fba77b9936892c0d3159a6',
+    'assets/logo.svg SHA-256 mismatch: core Koda UI brand logo must not be altered'
   );
   assert.equal(
     sha256File('assets/brand-mark-svg.js'),
-    'd3c9c0e107364f1665fc6334b84ad184022448f82f84eb8ed42ed4efd85bd4a0',
-    'assets/brand-mark-svg.js SHA-256 mismatch: inline EFRA brand mark must not be altered'
+    'b0610fccd372c7c1f45289a6b08cb00d75e3bbedc17bb2b5ed6c94f6f1f8d866',
+    'assets/brand-mark-svg.js SHA-256 mismatch: inline Koda UI brand mark must not be altered'
   );
   assert.equal(
     sha256File('LICENSE'),
@@ -302,12 +302,12 @@ test('EFRA brand identity, logo SHA-256, GPL-3.0 LICENSE, upstream Obsidian Pris
 
   // 2) Core identity manifests
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.name, 'efra-custom-ui');
+  assert.equal(pkg.name, 'koda-ui');
   assert.equal(pkg.author, 'EFRA');
   assert.equal(pkg.license, 'GPL-3.0-only');
 
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
-  assert.equal(plugin.name, 'efra-custom-ui');
+  assert.equal(plugin.name, 'koda-ui');
   assert.equal(plugin.displayName, 'Koda UI');
   assert.equal(plugin.logo, 'assets/logo.svg');
 

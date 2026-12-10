@@ -86,7 +86,7 @@ export async function handleDockBinding(
     if (action === 'get-state') {
       result = { ok: true, config: readCfg() };
     } else if (action === 'config-export') {
-      result = { ok: true, version: 1, exportedAt: new Date().toISOString(), writeFile: false, fileName: 'efra-custom-ui-config.json', config: readCfg() };
+      result = { ok: true, version: 1, exportedAt: new Date().toISOString(), writeFile: false, fileName: 'koda-ui-config.json', config: readCfg() };
     } else if (action === 'config-patch' || action === 'config-import') {
       let entries = data.entries && typeof data.entries === 'object' ? data.entries : data.config && typeof data.config === 'object' ? data.config : data;
       if (action === 'config-import' && typeof data.json === 'string') {

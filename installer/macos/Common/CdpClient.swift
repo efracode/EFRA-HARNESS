@@ -869,7 +869,7 @@ enum CdpHelper {
         }
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         return (((home as NSString).appendingPathComponent(".gemini/config/plugins")) as NSString)
-            .appendingPathComponent("efra-custom-ui")
+            .appendingPathComponent("koda-ui")
     }
 
     static func readNativeDaemonPid(pluginDir: String) -> Int32? {
@@ -959,7 +959,7 @@ enum CdpHelper {
         if comm.contains("antigravity") || comm.contains("electron") || comm.hasSuffix("/agy") || comm == "agy" {
             let args = runPsQuery(pid: pid, format: "args=").replacingOccurrences(of: "\\", with: "/").lowercased()
             if args.isEmpty || args.contains("--type=") { return false }
-            var hasPrismOwner = args.contains("efra-custom-ui") || args.contains("obsidian-prism") || args.contains("antigravity-prism") || args.contains("agy-claude-style")
+            var hasPrismOwner = args.contains("koda-ui") || args.contains("efra-custom-ui") || args.contains("obsidian-prism") || args.contains("antigravity-prism") || args.contains("agy-claude-style")
             if !hasPrismOwner && !pluginDir.isEmpty {
                 let normPlugin = pluginDir.replacingOccurrences(of: "\\", with: "/").lowercased()
                 if !normPlugin.isEmpty && args.contains(normPlugin) {
@@ -1213,9 +1213,9 @@ enum CdpHelper {
                     }
                 }
                 var pluginsObj = rootObj["plugins"]?.objectValue ?? [:]
-                var entryObj = pluginsObj["efra-custom-ui"]?.objectValue ?? [:]
+                var entryObj = pluginsObj["koda-ui"]?.objectValue ?? [:]
                 entryObj["enabled"] = .bool(true)
-                pluginsObj["efra-custom-ui"] = .object(entryObj)
+                pluginsObj["koda-ui"] = .object(entryObj)
                 pluginsObj.removeValue(forKey: "antigravity-prism")
                 rootObj["plugins"] = .object(pluginsObj)
                 try atomicWriteJsonObject(rootObj, toFile: cfgPath)
@@ -1229,12 +1229,12 @@ enum CdpHelper {
                 if !raw.isEmpty, var rootObj = try? MiniJson.parseObject(raw) {
                     var changed = false
                     if var pluginsObj = rootObj["plugins"]?.objectValue {
-                        if pluginsObj.removeValue(forKey: "efra-custom-ui") != nil { changed = true }
+                        if pluginsObj.removeValue(forKey: "koda-ui") != nil { changed = true }
                         if pluginsObj.removeValue(forKey: "antigravity-prism") != nil { changed = true }
                         rootObj["plugins"] = .object(pluginsObj)
                     }
                     if var sidecarsObj = rootObj["sidecars"]?.objectValue {
-                        if sidecarsObj.removeValue(forKey: "efra-custom-ui/daemon") != nil { changed = true }
+                        if sidecarsObj.removeValue(forKey: "koda-ui/daemon") != nil { changed = true }
                         rootObj["sidecars"] = .object(sidecarsObj)
                     }
                     if changed {

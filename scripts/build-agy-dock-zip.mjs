@@ -30,7 +30,7 @@ const {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export const AGY_DOCK_PLUGIN_ID = 'efra.efra-custom-ui';
+export const AGY_DOCK_PLUGIN_ID = 'efra.koda-ui';
 export const AGY_DOCK_PLUGIN_NAME = 'EFRA CUSTOM UI';
 export const AGY_DOCK_AUTHOR = 'EFRA';
 export const AGY_DOCK_HOMEPAGE = 'https://github.com/efracode/EFRA-HARNESS';

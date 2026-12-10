@@ -1,6 +1,6 @@
-/* True-vector inline brand mark for EFRA CUSTOM UI & EFRA HARNESS */
+/* True-vector inline brand mark for Koda UI (by EFRA) */
 (function () {
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="ag-cs-brand-logo-svg" aria-hidden="true" focusable="false" viewBox="0 0 1024 1024"><rect x="96" y="96" width="832" height="832" rx="196" fill="#050A07" stroke="#00E65B" stroke-width="32"/><polygon points="512,208 812,742 212,742" fill="#0B2416" stroke="#39FF88" stroke-width="20" stroke-linejoin="round"/><polygon points="512,208 512,516 212,742" fill="#059669" fill-opacity=".85"/><polygon points="512,208 812,742 512,516" fill="#00E65B" fill-opacity=".78"/><path d="M512 374L542 486L654 516L542 546L512 658L482 546L370 516L482 486Z" fill="#D8FFE6"/></svg>';
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="ag-cs-brand-logo-svg" aria-hidden="true" focusable="false" viewBox="0 0 1024 1024"><rect x="96" y="96" width="832" height="832" rx="204" fill="#070B12" stroke="#38BDF8" stroke-width="30"/><rect x="296" y="252" width="112" height="520" rx="28" fill="#E0F2FE"/><polygon points="444,506 672,252 764,252 764,316 534,552" fill="#38BDF8"/><polygon points="512,482 764,708 764,772 668,772 444,548" fill="#6366F1"/><path d="M476 476L492 508L524 524L492 540L476 572L460 540L428 524L460 508Z" fill="#FFFFFF"/></svg>';
   globalThis.__agPrismBrandLogoSvg = svg;
   if (typeof window !== 'undefined') {
     window.__agPrismBrandLogoSvg = svg;

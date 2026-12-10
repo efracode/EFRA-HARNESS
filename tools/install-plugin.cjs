@@ -57,7 +57,7 @@ function pathsEqual(a, b, platform = process.platform) {
 }
 
 function getDefaultPluginTargetDir() {
-  return path.join(os.homedir(), ".gemini", "config", "plugins", "efra-custom-ui");
+  return path.join(os.homedir(), ".gemini", "config", "plugins", "koda-ui");
 }
 
 function getLegacyTempPluginDir(targetDir = getDefaultPluginTargetDir(), platform = process.platform) {
@@ -118,7 +118,7 @@ function isAllowedTelemetryOverrideDir(candidatePath, hostConfigDir = null) {
     .split(/[\\/]+/)
     .filter(Boolean)
     .map((s) => s.toLowerCase());
-  return segments.includes("telemetry") || segments.includes("efra-custom-ui") || segments.includes("obsidian-prism");
+  return segments.includes("telemetry") || segments.includes("koda-ui") || segments.includes("efra-custom-ui") || segments.includes("obsidian-prism");
 }
 
 function resolveTelemetryDir(hostConfigDir, explicitTelemetryDir = null) {
@@ -136,7 +136,7 @@ function resolveTelemetryDir(hostConfigDir, explicitTelemetryDir = null) {
   }
   if (!hostConfigDir) return null;
   const geminiRoot = path.dirname(path.resolve(hostConfigDir));
-  return path.join(geminiRoot, "antigravity", "sidecar_data", "efra-custom-ui", "telemetry");
+  return path.join(geminiRoot, "antigravity", "sidecar_data", "koda-ui", "telemetry");
 }
 
 function isAllowedAddonsOverrideDir(candidatePath, hostConfigDir = null) {
@@ -161,7 +161,7 @@ function isAllowedAddonsOverrideDir(candidatePath, hostConfigDir = null) {
     .split(/[\\/]+/)
     .filter(Boolean)
     .map((s) => s.toLowerCase());
-  return segments.includes("addons") || segments.includes("efra-custom-ui") || segments.includes("obsidian-prism");
+  return segments.includes("addons") || segments.includes("koda-ui") || segments.includes("efra-custom-ui") || segments.includes("obsidian-prism");
 }
 
 function resolveAddonsDir(hostConfigDir, explicitAddonsDir = null) {
@@ -181,7 +181,7 @@ function resolveAddonsDir(hostConfigDir, explicitAddonsDir = null) {
   }
   if (!hostConfigDir) return null;
   const geminiRoot = path.dirname(path.resolve(hostConfigDir));
-  return path.join(geminiRoot, "antigravity", "sidecar_data", "efra-custom-ui", "addons");
+  return path.join(geminiRoot, "antigravity", "sidecar_data", "koda-ui", "addons");
 }
 
 function isValidConfigJsonContent(raw) {
@@ -415,11 +415,12 @@ function syncHostPluginRegistry(configDir, enable) {
         }
       }
       hostObj.plugins = hostObj.plugins && typeof hostObj.plugins === "object" && !Array.isArray(hostObj.plugins) ? hostObj.plugins : {};
-      const prevEntry = hostObj.plugins["efra-custom-ui"];
-      hostObj.plugins["efra-custom-ui"] =
+      const prevEntry = hostObj.plugins["koda-ui"] || hostObj.plugins["efra-custom-ui"];
+      hostObj.plugins["koda-ui"] =
         prevEntry && typeof prevEntry === "object" && !Array.isArray(prevEntry)
           ? { ...prevEntry, enabled: true }
           : { enabled: true };
+      if (hostObj.plugins["efra-custom-ui"]) delete hostObj.plugins["efra-custom-ui"];
       if (hostObj.plugins["antigravity-prism"]) {
         delete hostObj.plugins["antigravity-prism"];
       }
@@ -437,12 +438,13 @@ function syncHostPluginRegistry(configDir, enable) {
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
           let changed = false;
           if (parsed.plugins && typeof parsed.plugins === "object") {
+            if ("koda-ui" in parsed.plugins) { delete parsed.plugins["koda-ui"]; changed = true; }
             if ("efra-custom-ui" in parsed.plugins) { delete parsed.plugins["efra-custom-ui"]; changed = true; }
             if ("antigravity-prism" in parsed.plugins) { delete parsed.plugins["antigravity-prism"]; changed = true; }
           }
-          if (parsed.sidecars && typeof parsed.sidecars === "object" && "efra-custom-ui/daemon" in parsed.sidecars) {
-            delete parsed.sidecars["efra-custom-ui/daemon"];
-            changed = true;
+          if (parsed.sidecars && typeof parsed.sidecars === "object") {
+            if ("koda-ui/daemon" in parsed.sidecars) { delete parsed.sidecars["koda-ui/daemon"]; changed = true; }
+            if ("efra-custom-ui/daemon" in parsed.sidecars) { delete parsed.sidecars["efra-custom-ui/daemon"]; changed = true; }
           }
           if (changed) {
             atomicWriteFileSync(hostConfigPath, JSON.stringify(parsed, null, 2) + "\n", {
@@ -467,7 +469,7 @@ function syncHostPluginRegistry(configDir, enable) {
 const ROOT_FILES_TO_SYNC = SYNC_ROOT_FILES;
 
 const MACOS_LAUNCHER_APP_NAME = "Antigravity EFRA.app";
-const MACOS_LAUNCHER_BUNDLE_ID = "io.github.efra.efra-custom-ui.launcher";
+const MACOS_LAUNCHER_BUNDLE_ID = "io.github.efra.koda-ui.launcher";
 const MACOS_LAUNCHER_MARKER_REL = path.join("Contents", "Resources", ".obsidian-prism-launcher");
 
 function escapeXmlText(str) {
@@ -851,7 +853,7 @@ function isManagedMacosLauncherBundle(appPath) {
       if (!plistStat.isSymbolicLink() && plistStat.isFile()) {
         const rawPlist = fs.readFileSync(plistPath, "utf8");
         if (
-          /<key>\s*CFBundleIdentifier\s*<\/key>\s*<string>\s*io\.github\.(?:efra\.efra-custom-ui|rmvdesi\.obsidian-prism)\.launcher\s*<\/string>/.test(
+          /<key>\s*CFBundleIdentifier\s*<\/key>\s*<string>\s*io\.github\.(?:efra\.(?:koda-ui|efra-custom-ui)|rmvdesi\.obsidian-prism)\.launcher\s*<\/string>/.test(
             rawPlist
           )
         ) {

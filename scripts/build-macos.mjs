@@ -47,7 +47,7 @@ function generateInfoPlist(version = cdp.PLUGIN_VERSION) {
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
-  <string>io.github.efra.efra-custom-ui</string>
+  <string>io.github.efra.koda-ui</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
