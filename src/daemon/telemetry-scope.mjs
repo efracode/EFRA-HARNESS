@@ -376,6 +376,7 @@ export async function invokeRendererLsRpc(tel, method, body = {}, opts = null) {
       effectiveBody = decision.body;
       dispatchedQuota = true;
     }
+    if (method === 'RetrieveUserQuotaSummary' && scopeKey !== 'local') effectiveBody = { ...effectiveBody, remote: true };
     try {
       const res = await evalRendererRpcOnEntry(entry, method, effectiveBody, timeoutMs, { useSend: false });
       if (entry.sidebarDocument !== generation || entry.session.closed) throw new Error('renderer_document_replaced');
