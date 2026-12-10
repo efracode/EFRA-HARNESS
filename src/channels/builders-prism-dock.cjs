@@ -114,7 +114,7 @@ function buildMascotStageBundleExpression(opts = null) {
     cache: MASCOT_STAGE_BUNDLE_CACHE,
     globalKey: '__agStarTavernStage',
     hashKey: '__agStarTavernStageHash',
-    postAlias: '__agStarTavernStageWebGL',
+    postAlias: '__agOctopathStageWebGL',
     readyMethod: 'createStage',
     readyProp: 'hasStageEngine',
     errReason: 'stage_bundle_error',
