@@ -135,3 +135,74 @@ test('Context Guard submits /compact when Lexical slash-pill converts textConten
   assert.equal(sendClicks, 1, 'should click send-button even after Lexical pill strips leading slash');
   ctl.destroy();
 });
+
+test('Context Guard preserves active countdown when getMetrics times out or returns { unchanged: true }', async () => {
+  const cid = '83a8de6c-96cf-4995-93e9-8970d1d0f034';
+  let call = 0;
+  let nowMs = 100000;
+
+  const editor = makeMiniEl('div', { 'data-lexical-editor': 'true', contenteditable: 'true' });
+  const inputBox = makeMiniEl('div', { 'data-testid': 'agent-input-box' }, [editor]);
+  const convView = makeMiniEl('div', { 'data-testid': 'conversation-view', 'data-cascade-id': cid }, [inputBox]);
+  const root = makeMiniEl('div', {}, [convView]);
+  const doc = {
+    documentElement: makeMiniEl('html'),
+    body: root,
+    head: makeMiniEl('head'),
+    hidden: false,
+    activeElement: null,
+    createElement: (tag) => {
+      const el = makeMiniEl(tag);
+      el.append = (...nodes) => { for (const n of nodes) { n.parentElement = el; n.parentNode = el; el.children.push(n); } };
+      el.appendChild = (n) => { n.parentElement = el; n.parentNode = el; el.children.push(n); return n; };
+      el.remove = () => { el.isConnected = false; el.parentNode = null; };
+      return el;
+    },
+    querySelector: (s) => root.querySelector(s),
+    querySelectorAll: (s) => root.querySelectorAll(s),
+    getElementById: () => null,
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  root.appendChild = (n) => { n.parentElement = root; n.parentNode = root; root.children.push(n); return n; };
+  doc.head.appendChild = (n) => { n.parentElement = doc.head; n.parentNode = doc.head; doc.head.children.push(n); return n; };
+
+  const win = {
+    document: doc,
+    location: { pathname: `/c/${cid}`, search: '', hash: '' },
+    navigator: { language: 'en' },
+    __agPrismMetricsBridge: {
+      getMetrics(arg) {
+        call++;
+        assert.equal(arg.maxAgeMs, 4000);
+        if (call === 1) return Promise.resolve({ connection: 'live', speed: { conversationId: cid, context: { usedFraction: 0.83 } } });
+        if (call === 2) return new Promise(() => {}); // simulate timeout during active countdown
+        return Promise.resolve({ unchanged: true });
+      },
+    },
+    addEventListener() {},
+    removeEventListener() {},
+  };
+
+  const ctl = cgFactory.createContextGuardController({
+    doc, win, enabled: true, compactThreshold: '80',
+    autoObserve: false, autoPoll: false,
+    countdownMs: 8000, bridgeTimeoutMs: 20, now: () => nowMs,
+  });
+
+  await ctl.evaluateNow();
+  assert.equal(ctl.getDebugState().countdownActive, true);
+  assert.equal(ctl.getDebugState().countdownRemainingSec, 8);
+
+  nowMs += 2000;
+  await ctl.evaluateNow(); // call 2: timeout -> must NOT reset to 8s
+  assert.equal(ctl.getDebugState().countdownActive, true);
+  assert.equal(ctl.getDebugState().countdownRemainingSec, 6);
+
+  nowMs += 2000;
+  await ctl.evaluateNow(); // call 3: { unchanged: true } -> must keep counting down to 4s
+  assert.equal(ctl.getDebugState().countdownActive, true);
+  assert.equal(ctl.getDebugState().countdownRemainingSec, 4);
+
+  ctl.destroy();
+});

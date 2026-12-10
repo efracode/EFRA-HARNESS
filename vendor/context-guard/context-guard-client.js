@@ -507,16 +507,29 @@
         try {
           let tId = null;
           const payload = await Promise.race([
-            Promise.resolve(bridge.getMetrics({ conversationId: cid, force: false })),
-            new Promise((r) => { tId = setTimeout(() => r(null), numOpt(options.bridgeTimeoutMs, 10, 1500)); }),
+            Promise.resolve(bridge.getMetrics({ conversationId: cid, force: false, maxAgeMs: 4000 })),
+            new Promise((r) => { tId = setTimeout(() => r(null), numOpt(options.bridgeTimeoutMs, 10, 4000)); }),
           ]);
           if (tId) clearTimeout(tId);
+          if (payload?.unchanged === true && lastSnapshot?.verifiedCid === true && lastSnapshot.cascadeId === cid) {
+            return { ...lastSnapshot, streaming, draft, pendingApproval, navEpoch: snapEpoch, convView };
+          }
           const pCid = String(payload?.conversationId || payload?.cascadeId || payload?.speed?.conversationId || '').trim().toLowerCase();
           const frac = payload?.speed?.context?.usedFraction ?? payload?.context?.usedFraction;
           const isEst = payload?.connection === 'local-estimate' || payload?.source === 'local-estimate';
           if (payload && !isEst && GUID_RE.test(pCid) && pCid === cid && Number.isFinite(frac)) {
             const comp = payload?.compactedAtStepIndices || payload?.speed?.compactedAtStepIndices;
             return { cascadeId: cid, verifiedCid: true, usedFraction: frac, usedPct: Math.round(Math.max(0, frac) * 100), compactedCount: Array.isArray(comp) ? comp.length : 0, streaming, draft, pendingApproval, navEpoch: snapEpoch, convView };
+          }
+          // Transient timeout / empty payload on heavy 80%+ chats: fall back to verified live pulse bar or same-cid snapshot instead of resetting the 8s countdown
+          if (!payload) {
+            const barPct = readPanePulseBarPct(cid, convView);
+            if (barPct !== null) {
+              return { cascadeId: cid, verifiedCid: true, usedFraction: barPct / 100, usedPct: barPct, compactedCount: lastSnapshot?.cascadeId === cid ? lastSnapshot.compactedCount : 0, streaming, draft, pendingApproval, navEpoch: snapEpoch, convView };
+            }
+            if (cdState && cdState.cascadeId === cid && lastSnapshot?.verifiedCid === true && lastSnapshot.cascadeId === cid) {
+              return { ...lastSnapshot, streaming, draft, pendingApproval, navEpoch: snapEpoch, convView };
+            }
           }
         } catch {}
         return unverified();
