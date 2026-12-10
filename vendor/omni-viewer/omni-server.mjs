@@ -1,4 +1,5 @@
-// EFRA HARNESS Omni Local Gateway (127.0.0.1)
+// Obsidian Prism — Omni Local Streaming Gateway & Sandbox RPC (127.0.0.1 loopback)
+
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -6,8 +7,12 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-function readPackageVersion(fallback = '1.0.13') {
-  try { const v = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf8'))?.version?.trim(); if (v) return v; } catch {}
+function readPackageVersion(fallback = '1.0.9') {
+  try {
+    const pkgPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'package.json');
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) return pkg.version.trim();
+  } catch {}
   return fallback;
 }
 
@@ -32,7 +37,7 @@ const VIEWER_CSP = [
   "base-uri 'none'",
 ].join('; ');
 
-export const SANDBOX_HTML_CSP = "sandbox allow-scripts; default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; frame-src 'none'; connect-src 'none'; form-action 'none'; navigate-to 'none'";
+export const SANDBOX_HTML_CSP = "sandbox allow-scripts; connect-src 'none'; form-action 'none'; navigate-to 'none'";
 const SUPPORTED_VIEWER_LANGS = Object.freeze(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr']);
 function normalizeViewerLang(raw) {
   const s = String(raw || '').trim();
@@ -228,18 +233,22 @@ export function isBlockedUncPath(rawInput) {
   return false;
 }
 
+// 敏感凭据文件统一黑名单校验
 export function isSensitiveFilePath(filePath) {
   if (!filePath || typeof filePath !== 'string') return false;
   const normalized = filePath.replace(/\\/g, '/').replace(/\/+$/, '');
-  const cleanSeg = (s) => String(s || '').replace(/:[^/]*$/, '').replace(/[. ]+$/, '').toLowerCase();
-  const base = cleanSeg(path.posix.basename(normalized));
+  const base = path.posix.basename(normalized).toLowerCase();
   if (!base) return false;
-  if (base === '.env' || base.startsWith('.env.') || /^obsidian-prism-thought.*\.json(?:\.tmp)?$/i.test(base) || SENSITIVE_BASENAMES.has(base)) return true;
+  if (base === '.env' || base.startsWith('.env.')) return true;
+  if (/^obsidian-prism-thought.*\.json(?:\.tmp)?$/i.test(base)) return true;
+  if (SENSITIVE_BASENAMES.has(base)) return true;
   const ext = path.posix.extname(base);
-  if ((ext && SENSITIVE_EXTS.has(ext)) || /^id_(?:rsa|ed25519|ecdsa|dsa)(?:\.pem|\.key)?$/.test(base)) return true;
-  const segs = normalized.split('/').map(cleanSeg);
+  if (ext && SENSITIVE_EXTS.has(ext)) return true;
+  if (/^id_(?:rsa|ed25519|ecdsa|dsa)(?:\.pem|\.key)?$/.test(base)) return true;
+  const segs = normalized.toLowerCase().split('/');
   for (let i = 0; i < segs.length; i++) {
-    if (SENSITIVE_DIR_SEGMENTS.has(segs[i]) || (segs[i] === 'thought-translator' && base.endsWith('.json'))) return true;
+    if (SENSITIVE_DIR_SEGMENTS.has(segs[i])) return true;
+    if (segs[i] === 'thought-translator' && base.endsWith('.json')) return true;
   }
   return false;
 }
@@ -410,11 +419,15 @@ async function resolveSafeFileRealPath(absPath, { allowDir = false } = {}) {
     err.statusCode = 403;
     throw err;
   }
-  if ((process.platform === 'win32' && absPath.replace(/^[a-zA-Z]:/, '').includes(':')) || isSensitiveFilePath(absPath)) {
-    const err = new Error('Access to sensitive file blocked'); err.statusCode = 403; throw err;
+  if (isSensitiveFilePath(absPath)) {
+    const err = new Error('Access to sensitive file blocked');
+    err.statusCode = 403;
+    throw err;
   }
   let realTarget;
-  try { realTarget = await (fs.promises.realpath?.native || fs.promises.realpath)(absPath); } catch (e) {
+  try {
+    realTarget = await fs.promises.realpath(absPath);
+  } catch (e) {
     const err = new Error('Target file not found');
     err.code = e?.code || 'ENOENT';
     err.statusCode = 404;
@@ -899,7 +912,7 @@ export class OmniServer {
         if (!constantTimeTokenMatch(expectedSandboxTok, pathTok)) {
           return this._sendJson(res, 401, { ok: false, error: 'Unauthorized sandbox token' });
         }
-        if (decodedRelSegs.some((seg) => seg === '..' || seg.includes('\0') || seg.includes('\\') || seg.includes(':'))) {
+        if (decodedRelSegs.some((seg) => seg === '..' || seg.includes('\0') || seg.includes('\\'))) {
           return this._sendJson(res, 403, { ok: false, error: 'Sandbox path traversal blocked' });
         }
         const realRoot = this._resolveSandboxRoot(mountId);
@@ -919,7 +932,9 @@ export class OmniServer {
           return this._sendJson(res, 403, { ok: false, error: 'Access to sensitive file blocked' });
         }
         let realTarget;
-        try { realTarget = await (fs.promises.realpath?.native || fs.promises.realpath)(candidate); } catch {
+        try {
+          realTarget = await fs.promises.realpath(candidate);
+        } catch {
           return this._sendJson(res, 404, { ok: false, error: 'Sandbox asset not found' });
         }
         if (isSensitiveFilePath(realTarget)) {
@@ -1284,11 +1299,9 @@ export class OmniServer {
       }
 
       // 分支 A: 网页或邮件协议白名单 (http / https / mailto)
-      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawTarget) && !/^[A-Za-z]:[\\/]/.test(rawTarget) && !/^file:\/\//i.test(rawTarget)) {
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawTarget) && !/^[A-Za-z]:[\\/]/.test(rawTarget)) {
         let parsedUrl;
-        try {
-          parsedUrl = new URL(rawTarget);
-        } catch {
+        try { parsedUrl = new URL(rawTarget); } catch {
           return { ok: false, blocked: true, error: 'Malformed URL' };
         }
         const proto = parsedUrl.protocol.toLowerCase();
@@ -1296,27 +1309,22 @@ export class OmniServer {
           return { ok: false, blocked: true, error: `Blocked unsafe protocol: ${proto}` };
         }
         const safeHref = parsedUrl.href;
-        if (this.execHooks && typeof this.execHooks.openExternal === 'function') {
-          await this.execHooks.openExternal(safeHref, { kind: 'url' });
+        if (/[\x00-\x1f\x7f]/.test(safeHref)) return { ok: false, blocked: true, error: 'Invalid or unsafe target' };
+        const hooks = this.execHooks;
+        if (typeof hooks?.openExternal === 'function') {
+          await hooks.openExternal(safeHref, { kind: 'url' });
           return { ok: true, target: safeHref, kind: 'url' };
         }
-        if (process.platform === 'win32') {
-          const child = spawn('rundll32.exe', ['url.dll,FileProtocolHandler', safeHref], {
-            detached: true,
-            stdio: 'ignore',
-            windowsHide: true,
-          });
-          child.on('error', () => {});
-          child.unref();
-        } else if (process.platform === 'darwin') {
-          const child = spawn('open', [safeHref], { detached: true, stdio: 'ignore' });
-          child.on('error', () => {});
-          child.unref();
-        } else {
-          const child = spawn('xdg-open', [safeHref], { detached: true, stdio: 'ignore' });
-          child.on('error', () => {});
-          child.unref();
-        }
+        const spawnExternal = typeof hooks?.spawnExternal === 'function' ? hooks.spawnExternal : spawn;
+        const targetPlatform = typeof hooks?.platform === 'string' ? hooks.platform : process.platform;
+        const opts = { detached: true, stdio: 'ignore' };
+        const child = targetPlatform === 'win32'
+          ? spawnExternal('explorer.exe', [safeHref.replace(/"/g, '%22').replace(/,/g, '%2C')], { ...opts, windowsHide: true })
+          : targetPlatform === 'darwin'
+            ? spawnExternal('open', ['--', safeHref], opts)
+            : spawnExternal('xdg-open', [safeHref], opts);
+        child?.on?.('error', () => {});
+        child?.unref?.();
         return { ok: true, target: safeHref, kind: 'url' };
       }
 

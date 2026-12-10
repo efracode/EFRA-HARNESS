@@ -2,12 +2,122 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { buildRendererRpcExpression, normalizeRendererQuotaSummary } from '../vendor/pulse-dashboard/sidecars/panel/renderer-rpc-adapter.mjs';
+import { quotaMetrics } from '../vendor/pulse-dashboard/sidecars/panel/metrics.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
 const usageCore = require(path.join(ROOT, 'usage-core.js'));
 const inlineMod = require(path.join(ROOT, 'vendor', 'pulse-dashboard', 'inline-fallback.js'));
+
+test('PR #386: renderer quota uses paired core.cloudCodeService with WeakMap cache, strict boolean arg, remote/foreign rejection, and nonTransport fallback', async () => {
+  const now = Date.parse('2026-12-09T03:00:00Z');
+  const resetTime = { seconds: BigInt(now / 1000 + 6 * 86400), nanos: 0 };
+  const calls = [];
+  const service = {
+    async retrieveUserQuotaSummary(forceRefresh) {
+      assert.equal(this, service);
+      assert.equal(typeof forceRefresh, 'boolean', 'core.cloudCodeService expects strict boolean forceRefresh');
+      calls.push(forceRefresh);
+      return {
+        response: {
+          groups: [
+            {
+              displayName: 'Gemini Models',
+              buckets: [
+                { bucketId: 'gemini-5h', window: '5h', remaining: { case: 'remainingFraction', value: 0.74 } },
+                { bucketId: 'gemini-weekly', window: 'weekly', remaining: { case: 'remainingFraction', value: 0.38 }, resetTime },
+              ],
+            },
+          ],
+        },
+      };
+    },
+  };
+  let unrelatedReads = 0;
+  const unrelatedProvider = {
+    memoizedProps: {
+      value: {
+        core: {
+          get cloudCodeService() {
+            unrelatedReads += 1;
+            return {
+              retrieveUserQuotaSummary() {
+                assert.fail('An unrelated quota provider must never be called');
+              },
+            };
+          },
+        },
+      },
+    },
+  };
+  const legacy = { getUserStatus() {}, getCascadeTrajectory() {} };
+  let pairedReads = 0;
+  const pairedProps = {
+    value: {
+      core: {
+        get cloudCodeService() {
+          pairedReads += 1;
+          return service;
+        },
+      },
+    },
+  };
+  const lsProvider = { memoizedProps: { value: legacy } };
+  const pairedFiber = { return: lsProvider, memoizedProps: pairedProps };
+  lsProvider.child = pairedFiber;
+  unrelatedProvider.sibling = lsProvider;
+  const root = { '__reactContainer$test': { child: unrelatedProvider } };
+  const context = vm.createContext({
+    document: { getElementById: () => root },
+    WeakMap,
+    WeakRef: globalThis.WeakRef,
+    Set,
+    Map,
+    Date,
+    Object,
+    Array,
+    Number,
+    String,
+    Boolean,
+    JSON,
+    Promise,
+  });
+  context.window = context;
+  context.globalThis = context;
+  const retrieve = (body = {}) => vm.runInContext(buildRendererRpcExpression('RetrieveUserQuotaSummary', body), context);
+
+  // 1) Initial call locates paired core.cloudCodeService via Fiber, passes false, and returns 5h + weekly buckets
+  const result = await retrieve();
+  assert.equal(result.ok, true, result.error);
+  const [group] = quotaMetrics(normalizeRendererQuotaSummary(result.data), now);
+  assert.equal(group.windows['5h'].remaining, 0.74);
+  assert.equal(group.windows.weekly.remaining, 0.38);
+  assert.equal(group.windows.weekly.resetAt, '2026-12-15T03:00:00.000Z');
+  const unrelatedAfterScan = unrelatedReads;
+
+  // 2) Second call uses WeakMap cache (0 re-scans of unrelatedProvider) and passes strict boolean true
+  assert.equal((await retrieve({ forceRefresh: true })).ok, true);
+  assert.equal(unrelatedReads, unrelatedAfterScan, 'WeakMap cache must avoid scanning unrelated Fiber nodes on repeat polls');
+  assert.ok(pairedReads >= 2);
+  assert.deepEqual(calls, [false, true]);
+
+  // 3) Remote SSH context must not borrow local core.cloudCodeService and keeps nonTransport unavailable error
+  const remote = await retrieve({ remote: true, forceRefresh: true });
+  assert.equal(remote.ok, false);
+  assert.equal(remote.error, 'renderer_quota_summary_unavailable');
+  assert.equal(remote.nonTransport, true);
+
+  // 4) Detaching paired child invalidates WeakMap cache and cleanly falls back to renderer_quota_summary_unavailable
+  lsProvider.child = null;
+  const unavailable = await retrieve();
+  assert.equal(unavailable.ok, false);
+  assert.equal(unavailable.error, 'renderer_quota_summary_unavailable');
+  assert.equal(unavailable.nonTransport, true);
+  assert.deepEqual(calls, [false, true]);
+});
 
 const UNIFIED_GEMINI_POOL = {
   id: 'gemini',
@@ -160,4 +270,181 @@ test('inline-fallback preserves Wave P3-D delta cache markers alongside quota cl
   assert.ok(src.includes('unchanged'), 'Wave P3-D unchanged short-circuit must remain intact');
   assert.equal(/\.\s*innerHTML\s*=/.test(src), false, 'inline-fallback.js must keep 0 innerHTML writes');
   assert.equal(/:has\(/.test(src), false, 'inline-fallback.js must keep 0 :has() selectors');
+});
+
+test('usageCore.quotaRemaining & chooseQuotaGroup handle expired resetAt and Neon/Orchestrator models', () => {
+  const now = Date.parse('2026-12-06T02:00:00.000Z');
+  assert.equal(
+    usageCore.quotaRemaining({ available: true, remaining: 0.42, expired: false, resetAt: '2026-12-06T01:55:00.000Z' }, now),
+    1,
+    'Expired ISO resetAt must resolve remaining quota to 1 even when stale snapshot had expired:false'
+  );
+  assert.equal(
+    usageCore.quotaRemaining({ available: true, remaining: 0.42, expired: false, resetAt: now - 5000 }, now),
+    1,
+    'Expired epoch resetAt must resolve remaining quota to 1'
+  );
+  assert.equal(
+    usageCore.quotaRemaining({ available: true, remaining: 0.64, expired: false, resetAt: '2026-12-06T05:00:00.000Z' }, now),
+    0.64
+  );
+
+  const unifiedGroups = [CLAUDE_POOL, UNIFIED_GEMINI_POOL];
+  assert.equal(usageCore.chooseQuotaGroup(unifiedGroups, 'Gemini 4 Neon (High)')?.id, 'gemini');
+  assert.equal(usageCore.chooseQuotaGroup(unifiedGroups, 'Orchestrator (Neon)')?.id, 'gemini');
+  assert.equal(usageCore.chooseQuotaGroup(unifiedGroups, 'Orchestrator (Carbon)')?.id, 'gemini');
+  assert.equal(inlineMod.chooseQuotaGroupFallback(unifiedGroups, 'Orchestrator (Neon)')?.id, 'gemini');
+
+  const splitGroups = [CLAUDE_POOL, DEDICATED_ARGON_POOL, UNIFIED_GEMINI_POOL];
+  assert.equal(usageCore.chooseQuotaGroup(splitGroups, 'Orchestrator (Argon)')?.id, 'gemini-argon-wtu');
+  assert.equal(usageCore.chooseQuotaGroup(splitGroups, 'Orchestrator (Neon)')?.id, 'gemini');
+});
+
+test('MetricsStore.refreshQuota passes forceRefresh:true on live/expired fetches, reflects live expiration inside TTL, and enforces 60s resetDue anti-hammering cooldown', async (t) => {
+  const { MetricsStore } = await import('../vendor/pulse-dashboard/sidecars/panel/store.mjs');
+  const calls = [];
+  const realNow = Date.now;
+  let clock = Date.parse('2026-12-06T01:00:00.000Z');
+  Date.now = () => clock;
+  t.after(() => { Date.now = realNow; });
+
+  let phase = 'beforeReset';
+  const store = new MetricsStore({
+    async discover() { return { pid: 1 }; },
+    async call(method, body) {
+      if (method === 'GetUserStatus') return { userStatus: { email: 'quota-sync@example.test' } };
+      if (method === 'RetrieveUserQuotaSummary') {
+        calls.push(body || {});
+        if (phase === 'beforeReset') {
+          return {
+            response: {
+              groups: [{
+                displayName: 'Gemini Models',
+                buckets: [{
+                  bucketId: 'gemini-weekly',
+                  window: 'weekly',
+                  remainingFraction: 0.48,
+                  resetTime: '2026-12-06T01:00:30.000Z',
+                }],
+              }],
+            },
+          };
+        }
+        if (phase === 'staleAfterReset') {
+          return {
+            fetchedAt: Date.parse('2026-12-06T01:00:10.000Z'),
+            response: {
+              groups: [{
+                displayName: 'Gemini Models',
+                buckets: [{
+                  bucketId: 'gemini-weekly',
+                  window: 'weekly',
+                  remainingFraction: 0.48,
+                  resetTime: '2026-12-06T01:00:30.000Z',
+                }],
+              }],
+            },
+          };
+        }
+        return {
+          response: {
+            groups: [{
+              displayName: 'Gemini Models',
+              buckets: [{
+                bucketId: 'gemini-weekly',
+                window: 'weekly',
+                remainingFraction: 1,
+                resetTime: '2026-12-13T01:00:30.000Z',
+              }],
+            }],
+          },
+        };
+      }
+      return {};
+    },
+  }, { background: null, transcripts: null });
+  t.after(() => store.dispose());
+
+  // 1) Initial fetch sends { forceRefresh: true }
+  await store.refreshQuota(false);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].forceRefresh, true);
+  assert.equal(store.quota[0].windows.weekly.remaining, 0.48);
+  assert.equal(store.quota[0].windows.weekly.expired, false);
+
+  // 2) Inside 60s TTL & before resetAt -> 0 extra RPCs
+  clock += 10_000;
+  await store.refreshQuota(false);
+  assert.equal(calls.length, 1);
+
+  // 3) Advance past resetAt (within 60s TTL!) -> bypasses TTL once because quotaAt < resetAt
+  phase = 'staleAfterReset';
+  clock += 25_000; // 01:00:35Z > 01:00:30Z
+  await store.refreshQuota(false);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].forceRefresh, true);
+
+  // 4) Even if upstream returned stale fetchedAt < resetAt, subsequent polls inside 60s cooldown must NOT hammer RPCs and must mark expired locally
+  clock += 5_000;
+  await store.refreshQuota(false);
+  assert.equal(calls.length, 2, 'resetDue cooldown must prevent repeated RetrieveUserQuotaSummary hammering inside 60s');
+  assert.equal(store.quota[0].windows.weekly.expired, true, 'Live TTL check must mark elapsed resetAt as expired');
+
+  // 5) Once 60s cooldown passes, fresh resetDue succeeds cleanly
+  phase = 'afterReset';
+  clock += 60_000;
+  await store.refreshQuota(false);
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].forceRefresh, true);
+  assert.equal(store.quota[0].windows.weekly.remaining, 1);
+  assert.equal(store.quota[0].windows.weekly.expired, false);
+
+  // 6) Inside 60s TTL when quotaAt >= resetAt -> live expiry flips expired:true without hammering
+  store.quota[0].windows.weekly.resetAt = new Date(clock + 5000).toISOString();
+  store.quota[0].windows.weekly.remaining = 0.52;
+  store.quotaAt = clock + 6000;
+  clock += 6000;
+  await store.refreshQuota(false);
+  assert.equal(calls.length, 3, 'Already-post-reset TTL still prevents hammering');
+  assert.equal(store.quota[0].windows.weekly.expired, true, 'Live TTL check must mark elapsed resetAt as expired');
+});
+
+test('MetricsStore.refreshQuota backs off on GetUserStatus failures without hammering, while allowing force=true recovery', async (t) => {
+  const { MetricsStore } = await import('../vendor/pulse-dashboard/sidecars/panel/store.mjs');
+  const realNow = Date.now;
+  let clock = Date.parse('2026-12-06T02:00:00.000Z');
+  Date.now = () => clock;
+  t.after(() => { Date.now = realNow; });
+
+  let statusCalls = 0;
+  let shouldFail = true;
+  const store = new MetricsStore({
+    async discover() { return { pid: 1 }; },
+    async call(method) {
+      if (method === 'GetUserStatus') {
+        statusCalls += 1;
+        if (shouldFail) throw new Error('upstream_unavailable');
+        return { userStatus: { email: 'backoff@example.test' } };
+      }
+      if (method === 'RetrieveUserQuotaSummary') {
+        return { response: { groups: [] } };
+      }
+      return {};
+    },
+  }, { background: null, transcripts: null });
+  t.after(() => store.dispose());
+
+  await assert.rejects(() => store.refreshQuota(false), /upstream_unavailable/);
+  assert.equal(statusCalls, 1);
+
+  // Inside 5s initial backoff: non-forced calls must not hit GetUserStatus
+  clock += 2_000;
+  await assert.rejects(() => store.refreshQuota(false), /upstream_unavailable/);
+  assert.equal(statusCalls, 1, 'Non-forced refresh inside failure cooldown must not hammer GetUserStatus');
+
+  // After 5s backoff expires: non-forced call retries and recovers cleanly
+  shouldFail = false;
+  clock += 3_500;
+  await store.refreshQuota(false);
+  assert.equal(statusCalls, 2, 'After cooldown elapses, GetUserStatus must retry and recover');
 });

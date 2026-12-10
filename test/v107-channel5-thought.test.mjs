@@ -504,6 +504,11 @@ test('Channel 5 (5/5): PrismDaemon Channel 5 lifecycle (off skip, off->ai hot-in
     skipHostConfig: true,
     startDaemon: false,
   });
+  const installedCfgPath = path.join(targetPluginDir, 'config.json');
+  const installedCfg = JSON.parse(fs.readFileSync(installedCfgPath, 'utf8'));
+  installedCfg.hiddenDockTabs = '';
+  installedCfg.features = { ...(installedCfg.features || {}), ai: true };
+  fs.writeFileSync(installedCfgPath, JSON.stringify(installedCfg, null, 2) + '\n', 'utf8');
 
   const sockets = new Set();
   const pageConns = new Map();
@@ -711,9 +716,6 @@ test('Channel 5 (5/5): PrismDaemon Channel 5 lifecycle (off skip, off->ai hot-in
     assert.equal(pageEnv.sandbox.window.__agPrismThoughtSettingsUi, undefined);
 
     // Expand settings panel while off to test live hot-plug via daemon broadcast
-    if (!pageEnv.doc.getElementById('ag-cs-settings-sec') && typeof daemon._deliverSettingsChannelToEntry === 'function') {
-      await daemon._deliverSettingsChannelToEntry(entry, 1);
-    }
     const settingsSec = pageEnv.doc.getElementById('ag-cs-settings-sec');
     assert.ok(settingsSec);
     settingsSec.querySelector('.ag-cs-settings-fold-head').dispatch('click');
@@ -722,6 +724,11 @@ test('Channel 5 (5/5): PrismDaemon Channel 5 lifecycle (off skip, off->ai hot-in
     // 2. off -> ai hot-injection registers thoughtScriptId and mounts Channel 5
     pageEnv.sandbox.window.__agPrism.saveSettingsBatch({ thoughtTranslate: 'ai' });
     await waitBroadcastDrain(daemon);
+    // Thought injection runs async after the settings broadcast; the drain window only covers the
+    // broadcast itself, so poll for the mounted state instead of racing it on busy CI runners.
+    for (let w = 0; w < 120 && !(entry.thoughtScriptId && entry.thoughtMounted && pageEnv.sandbox.window.__agPrismThoughtSettingsUi); w++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
     assert.ok(daemon.thoughtExpr.length > 0, 'ai mode must compile thoughtExpr');
     assert.ok(entry.thoughtScriptId, 'off -> ai must register thoughtScriptId');
     const thoughtScriptId1 = entry.thoughtScriptId;
@@ -754,6 +761,9 @@ test('Channel 5 (5/5): PrismDaemon Channel 5 lifecycle (off skip, off->ai hot-in
     // 4. ai -> off cleans DOM/globals and removes thoughtScriptId via Page.removeScriptToEvaluateOnNewDocument
     pageEnv.sandbox.window.__agPrism.saveSettingsBatch({ thoughtTranslate: 'off' });
     await waitBroadcastDrain(daemon);
+    for (let w = 0; w < 120 && !(entry.thoughtScriptId === null && entry.thoughtMounted === false && removeScriptCalls.includes(healedThoughtScriptId)); w++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
     assert.equal(daemon.thoughtExpr, '');
     assert.equal(entry.thoughtScriptId, null);
     assert.equal(entry.thoughtMounted, false);
@@ -765,6 +775,9 @@ test('Channel 5 (5/5): PrismDaemon Channel 5 lifecycle (off skip, off->ai hot-in
     // 5. Re-enable ai then detachAll() removes thoughtScriptId & leaves zero orphans
     pageEnv.sandbox.window.__agPrism.saveSettingsBatch({ thoughtTranslate: 'ai' });
     await waitBroadcastDrain(daemon);
+    for (let w = 0; w < 120 && !entry.thoughtScriptId; w++) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
     assert.ok(entry.thoughtScriptId);
     const finalThoughtScriptId = entry.thoughtScriptId;
     await daemon.detachAll(true);

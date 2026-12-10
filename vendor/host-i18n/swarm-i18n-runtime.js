@@ -1,5 +1,5 @@
 /**
- * EFRA HARNESS — Issue #18 Layer B: On-Demand Swarm Board Sidecar Localization Runtime
+ * Obsidian Prism — Issue #18 Layer B: On-Demand Swarm Board Sidecar Localization Runtime
  * Zero-dependency UMD runtime (CommonJS + Browser IIFE) dedicated strictly to
  * `plugin://swarm--swarm_board-<port>/` OOPIF Webviews.
  *

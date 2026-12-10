@@ -1,12 +1,14 @@
-// EFRA HARNESS Auto-Update Service
+// Obsidian Prism Auto-Update Service (sidecars/daemon/update-service.mjs)
+// Pure Node >= 22 built-ins; all network traffic stays in the sidecar daemon.
+
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { createProxyFetch, redactProxySecrets } from './proxy-fetch.mjs';
 
-export const GITHUB_REPO = 'efracode/KodaUI';
-const REPO_PATHS = ['/efracode/kodaui/releases/', '/efracode/efra-harness/releases/'];
+export const GITHUB_REPO = 'RMvdesi/obsidian-prism';
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 export const RELEASES_LIST_API = `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=15`;
 export const RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO}/releases`;
@@ -108,7 +110,9 @@ export function isTrustedSelectedAssetUrl(rawUrl) {
   if (!isTrustedReleaseAssetUrl(rawUrl)) return false;
   try {
     const u = new URL(rawUrl.trim());
-    if (u.hostname.toLowerCase() === 'github.com') return REPO_PATHS.some((r) => u.pathname.toLowerCase().startsWith(r));
+    if (u.hostname.toLowerCase() === 'github.com') {
+      return u.pathname.toLowerCase().startsWith(`/${GITHUB_REPO.toLowerCase()}/releases/`);
+    }
     return true;
   } catch {
     return false;
@@ -197,7 +201,7 @@ async function readResponseBufferWithLimit(res, maxBytes) {
   throw new Error('unsupported_response_body');
 }
 
-function readPackageVersion(fallback = '1.0.13') {
+function readPackageVersion(fallback = '1.0.9') {
   try {
     const pkg = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
     if (pkg && typeof pkg.version === 'string' && pkg.version.trim()) return pkg.version.trim();
@@ -213,7 +217,7 @@ function normalizeVersionStr(v) {
 
 export class UpdateService {
   constructor({
-    fetchFn = globalThis.fetch,
+    fetchFn = null,
     spawnFn = spawn,
     platform = process.platform,
     currentVersion = DEFAULT_CURRENT_VERSION,
@@ -224,8 +228,14 @@ export class UpdateService {
     maxAssetBytes = MAX_ASSET_BYTES,
     lstatSyncFn = fs.lstatSync,
     nowFn = Date.now,
+    config = null,
+    getConfig = null,
+    proxyOptions = null,
   } = {}) {
-    this.fetchFn = fetchFn;
+    this.fetchFn =
+      typeof fetchFn === 'function'
+        ? fetchFn
+        : createProxyFetch({ ...(proxyOptions || {}), config, getConfig });
     this.spawnFn = spawnFn;
     this.platform = platform;
     this.currentVersion = normalizeVersionStr(currentVersion) || DEFAULT_CURRENT_VERSION;
@@ -300,16 +310,16 @@ export class UpdateService {
 
   _selectReleaseAssets(rel) {
     const assets = Array.isArray(rel?.assets) ? rel.assets : [];
-    const find = (re) => assets.find((a) => re.test(String(a?.name || ''))) || null;
-    const winAsset = find(/^efra-harness-installer\.exe$/i) || find(/^obsidian-prism-installer\.exe$/i);
+    const winAsset =
+      assets.find((a) => String(a?.name || '').toLowerCase() === 'obsidian-prism-installer.exe') || null;
     const macAsset =
-      find(/^EFRA-HARNESS-macOS-universal\.dmg$/) ||
-      find(/^Obsidian-Prism-macOS-universal\.dmg$/) ||
-      find(/\.dmg$/i);
+      assets.find((a) => String(a?.name || '') === 'Obsidian-Prism-macOS-universal.dmg') ||
+      assets.find((a) => /\.dmg$/i.test(String(a?.name || ''))) ||
+      null;
     const linuxAsset =
-      find(/^efra-harness-linux-portable\.tar\.gz$/i) ||
-      find(/^obsidian-prism-linux-portable\.tar\.gz$/i) ||
-      find(/linux.*\.tar\.gz$/i);
+      assets.find((a) => String(a?.name || '').toLowerCase() === 'obsidian-prism-linux-portable.tar.gz') ||
+      assets.find((a) => /linux.*\.tar\.gz$/i.test(String(a?.name || ''))) ||
+      null;
     const rawShaAsset = assets.find((a) => String(a?.name || '') === 'SHA256SUMS.txt') || null;
     const shaAsset =
       rawShaAsset && isTrustedSelectedAssetUrl(rawShaAsset.browser_download_url)
@@ -429,6 +439,35 @@ export class UpdateService {
     };
   }
 
+  _recordNoUpdate(targetChannel, checkedAt, manual, extra = null) {
+    const res = {
+      ok: true,
+      channel: targetChannel,
+      isPrerelease: false,
+      currentVersion: this.currentVersion,
+      latestVersion: this.currentVersion,
+      latestTag: null,
+      hasUpdate: false,
+      ...(extra || {}),
+      mode: this.platform === 'win32' ? 'installer' : 'manual',
+      hotReloadCapable: this.platform === 'win32',
+      manualRequired: this.platform !== 'win32',
+      releaseUrl: RELEASES_PAGE_URL,
+      downloadUrl: null,
+      checkedAt,
+      applying: this.applying,
+      lastError: null,
+    };
+    if (this.channel === targetChannel) {
+      this._lastError = null;
+      this._lastRelease = null;
+      this._lastCheckAt = checkedAt;
+      if (manual) this._lastManualCheckAt = checkedAt;
+      this._lastCheckResult = res;
+    }
+    return res;
+  }
+
   async checkForUpdates({ force = false, manual = false, channel = null } = {}) {
     if (channel !== null && channel !== undefined) {
       this.setChannel(channel);
@@ -481,11 +520,12 @@ export class UpdateService {
         const res = await this._trustedFetch(apiUrl, {
           headers: {
             Accept: 'application/vnd.github+json',
-            'User-Agent': 'EFRA-HARNESS-Updater',
+            'User-Agent': 'Obsidian-Prism-Updater',
           },
           timeoutMs: 15_000,
         });
-        if (!res.ok && !(res.status === 404 && targetChannel !== 'beta')) {
+        if (!res.ok) {
+          try { await res.body?.cancel?.(); } catch {}
           const errCode = `http_${res.status}`;
           if (this.channel === targetChannel) this._lastError = errCode;
           return {
@@ -497,68 +537,17 @@ export class UpdateService {
             checkedAt: this.nowFn(),
           };
         }
-        const payload = res.ok ? await res.json() : { draft: true };
+        const payload = await res.json();
         const checkedAt = this.nowFn();
 
         let rel = null;
         if (targetChannel === 'beta') {
           rel = this._pickBestBetaOrStableRelease(payload);
-          if (!rel) {
-            const emptyBetaRes = {
-              ok: true,
-              channel: targetChannel,
-              isPrerelease: false,
-              currentVersion: this.currentVersion,
-              latestVersion: this.currentVersion,
-              latestTag: null,
-              hasUpdate: false,
-              mode: this.platform === 'win32' ? 'installer' : 'manual',
-              hotReloadCapable: this.platform === 'win32',
-              manualRequired: this.platform !== 'win32',
-              releaseUrl: RELEASES_PAGE_URL,
-              downloadUrl: null,
-              checkedAt,
-              applying: this.applying,
-              lastError: null,
-            };
-            if (this.channel === targetChannel) {
-              this._lastError = null;
-              this._lastRelease = null;
-              this._lastCheckAt = checkedAt;
-              if (manual) this._lastManualCheckAt = checkedAt;
-              this._lastCheckResult = emptyBetaRes;
-            }
-            return emptyBetaRes;
-          }
+          if (!rel) return this._recordNoUpdate(targetChannel, checkedAt, manual);
         } else {
           rel = payload;
           if (rel?.draft === true || rel?.prerelease === true) {
-            const skippedRes = {
-              ok: true,
-              channel: targetChannel,
-              isPrerelease: false,
-              currentVersion: this.currentVersion,
-              latestVersion: this.currentVersion,
-              latestTag: null,
-              hasUpdate: false,
-              skippedPrerelease: true,
-              mode: this.platform === 'win32' ? 'installer' : 'manual',
-              hotReloadCapable: this.platform === 'win32',
-              manualRequired: this.platform !== 'win32',
-              releaseUrl: RELEASES_PAGE_URL,
-              downloadUrl: null,
-              checkedAt,
-              applying: this.applying,
-              lastError: null,
-            };
-            if (this.channel === targetChannel) {
-              this._lastError = null;
-              this._lastRelease = null;
-              this._lastCheckAt = checkedAt;
-              if (manual) this._lastManualCheckAt = checkedAt;
-              this._lastCheckResult = skippedRes;
-            }
-            return skippedRes;
+            return this._recordNoUpdate(targetChannel, checkedAt, manual, { skippedPrerelease: true });
           }
         }
 
@@ -598,7 +587,7 @@ export class UpdateService {
         }
         return out;
       } catch (err) {
-        const msg = String(err?.message || err || 'check_failed');
+        const msg = redactProxySecrets(String(err?.message || err || 'check_failed'));
         if (this.channel === targetChannel) this._lastError = msg;
         return {
           ...this.getStatus(),
@@ -793,7 +782,7 @@ export class UpdateService {
         if (tmpDir) {
           try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
         }
-        const msg = String(err?.message || err || 'apply_failed');
+        const msg = redactProxySecrets(String(err?.message || err || 'apply_failed'));
         this._lastError = msg;
         if (auto && latestTag) {
           this._failedAutoTags.add(latestTag);

@@ -1,4 +1,4 @@
-// EFRA HARNESS - Standard 2D Periodic Table View, Astrolabe FX & 9-Locale I18N (v4)
+// Obsidian Prism - Standard 2D Periodic Table View, Astrolabe FX & 9-Locale I18N (v4)
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module && typeof module.exports === 'object') module.exports = api;
@@ -494,7 +494,7 @@
   }
 
   function placeMiniBadge(btn, badge) {
-    var g = typeof btn.querySelector === 'function' ? btn.querySelector('.ag-cs-model-glyph') : null;
+    var g = typeof btn.querySelector === 'function' ? btn.querySelector('[data-testid="model-selector-icon"]') : null;
     if (g && g.parentNode === btn && typeof btn.insertBefore === 'function') {
       if (badge.parentNode !== btn || g.nextSibling !== badge) { if (g.nextSibling) btn.insertBefore(badge, g.nextSibling); else btn.appendChild(badge); }
       return;
