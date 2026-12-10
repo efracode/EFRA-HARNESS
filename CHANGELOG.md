@@ -5,6 +5,18 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 本项目遵循语义化版本（SemVer）规范，自 **EFRA** 主导维护周期起记录各版本的新增功能、架构变更、安全加固与缺陷修复。
 
+## [1.0.11] - 2026-12-10
+
+### English Summary
+- **Brand Identity — Koda UI (`ADR-008`)**: Rebranded user-facing product name, manifests (`plugin.json`, `sidecar.json`, `CITATION.cff`), 9-locale UI copy, About/Update banners, and Hacker theme ASCII banners (`KODA UI`) while keeping the technical `efra-custom-ui` slug for seamless `v1.0.10` auto-updates and preserving author **EFRA (`@efracode`)** & upstream **RMvdesi / Obsidian Prism (`GPL-3.0-only`)** attribution.
+- **Weekly Quota Fix (`PR #386` parity)**: Ported paired `core.cloudCodeService` React Fiber resolution (`renderer-rpc-adapter.mjs` & `telemetry-scope.mjs`) so Antigravity 2.39+ weekly quota windows report live again.
+- **Pixel Tavern HD-2D WebGL2 & Bond Codex**: Fixed `__agStarTavernStage` → `__agOctopathStageWebGL` alias for the full HD-2D WebGL2 fireplace Pixel Tavern stage, wired lazy on-demand `mascot-codex-open` (18-entry Bond & Interaction Codex), injected `CODEX_CSS` into Prism Dock ShadowRoot, and added wide modal support (`740px` `is-wide`).
+- **Open Settings Fix**: Wired AI tab and `host-bridge-open-settings` / `host-bridge-open-appearance` RPC fallback directly to Antigravity's live `[data-testid="settings-button"]`.
+
+### 中文更新摘要
+- **品牌焕新 — Koda UI（`ADR-008`）**：全量更新面向用户的品牌名、9 语种文案、About/更新提示与黑客主题 `KODA UI` ASCII 横幅，同时保留 `efra-custom-ui` 技术标识以无缝兼容旧版自动更新，并保留 EFRA 与上游 `RMvdesi/obsidian-prism` GPL-3.0 版权署名。
+- **每周额度修复与桌宠酒馆/图鉴升级**：同步上游 `PR #386` 修复 Antigravity 2.39+ 每周额度读取；修复高清 WebGL2 像素酒馆别名并上线 18 项羁绊图鉴宽屏弹窗（`740px`）；修复 AI 页与 RPC 的 `Open Settings` 直达原生设置。
+
 ## [1.0.10] - 2026-12-09
 
 ### English Summary

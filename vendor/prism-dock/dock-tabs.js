@@ -617,7 +617,7 @@
     cAbt.appendChild(abtTxt);
     syncers.push((s) => {
       const ver = G.__agPrism?.version || '1.0.9';
-      abtTxt.textContent = `EFRA CUSTOM UI v${ver} - ${s.aboutDesc}`;
+      abtTxt.textContent = `Koda UI v${ver} - ${s.aboutDesc}`;
     });
     const wbSys = panelsExt?.buildSystemWorkbench ? panelsExt.buildSystemWorkbench(doc, { get lang() { return getCfg()?.language || 'en'; }, getCfg, saveBatch, resetAll: resetAllDefaults }) : null;
     const ramCard = ddr4Ext?.buildRamCard ? ddr4Ext.buildRamCard(doc, winRef) : null;

@@ -2,8 +2,8 @@
 
 > **Non-Affiliation & Trademark Disclaimer**
 >
-> **EFRA CUSTOM UI & EFRA HARNESS is an independent open-source project by EFRA and is not affiliated with or endorsed by Google LLC.**
-> "Antigravity" and "Google" are trademarks or product names of Google LLC, referenced solely for descriptive compatibility purposes ("EFRA CUSTOM UI & EFRA HARNESS for Antigravity").
+> **Koda UI (formerly EFRA CUSTOM UI & EFRA HARNESS) is an independent open-source project by EFRA and is not affiliated with or endorsed by Google LLC.**
+> "Antigravity" and "Google" are trademarks or product names of Google LLC, referenced solely for descriptive compatibility purposes ("Koda UI for Antigravity").
 
 ---
 

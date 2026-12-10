@@ -448,12 +448,12 @@ test('inject expression mounts cleanly without model-button or telemetry conflic
     assert.equal(injectedCss.includes('.ag-cs-ctx-popover'), false);
 
     // Settings section mounts ONLY in Appearance via on-demand Settings Channel (Ch9), rebranded to EFRA CUSTOM UI collapsible banner + About & 9 credits
-    assert.equal(sandbox.window.__agPrism.brand, 'EFRA CUSTOM UI');
+    assert.equal(sandbox.window.__agPrism.brand, 'Koda UI');
     vm.runInNewContext(cdp.buildSettingsChannelExpression(), sandbox);
     assert.equal(generalPanel.querySelector('#ag-cs-settings-sec'), null);
     const settingsSec = appearancePanel.querySelector('#ag-cs-settings-sec');
     assert.ok(settingsSec);
-    assert.equal(settingsSec.querySelector('h3')?.textContent, 'EFRA CUSTOM UI');
+    assert.equal(settingsSec.querySelector('h3')?.textContent, 'Koda UI');
     assert.equal(settingsSec.querySelector('.ag-cs-settings-ver')?.textContent, `v${cdp.PLUGIN_VERSION}`);
     const brandMarkEl = settingsSec.querySelector('.ag-cs-settings-brand-mark');
     const brandSvgEl = brandMarkEl?.querySelector?.('svg') || brandMarkEl?.children?.[0];

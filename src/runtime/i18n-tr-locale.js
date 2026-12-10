@@ -8,8 +8,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : window, function () {
   'use strict';
   return Object.freeze({
-    sectionTitle: "EFRA CUSTOM UI",
-    sectionSubtitle: "Antigravity için EFRA HARNESS · Hacker-Green Terminal ve Optik Arayüz",
+    sectionTitle: "Koda UI",
+    sectionSubtitle: "Antigravity için Koda UI · Hacker-Green Terminal ve Optik Arayüz",
     foldExpandHint: "Görünüm ve özellik ayarlarını genişletmek için tıklayın",
     foldCollapseHint: "Hakkında, güncellemeler ve açık kaynak kredileri",
     aboutGroupTitle: "Hakkında, Güncellemeler ve Açık Kaynak Katkıları",
@@ -72,7 +72,7 @@
     goMemLimitCleared: "GOMEMLIMIT temizlendi; varsayılana dönmek için Antigravity'yi yeniden başlatın",
     aboutCreditsTitle: "Açık kaynak üst projeler ve esin kredileri",
     aboutLicenseTitle: "GPL-3.0 lisansı ve atıf bildirimi",
-    aboutDisclaimer: "EFRA CUSTOM UI & EFRA HARNESS, EFRA tarafından geliştirilen bağımsız bir açık kaynak projesidir; Google LLC ile bağlantılı değildir.",
+    aboutDisclaimer: "Koda UI, EFRA tarafından geliştirilen bağımsız bir açık kaynak projesidir; Google LLC ile bağlantılı değildir.",
     uninstallBtn: "EFRA'yı kaldır",
     uninstallPurge: "Yapılandırma, anahtar ve önbelleği temizle",
     uninstallKeepNote: "Sohbetler, conversations_archive, Spark ve bilgi korunur",
@@ -115,7 +115,7 @@
     offLabel: "Kapalı",
     optAutoCoexist: "Otomatik",
     setLanguageTitle: "Arayüz dili",
-    setLanguageDesc: "EFRA CUSTOM UI panosu ve ayarlar arayüzünün dilini değiştirir.",
+    setLanguageDesc: "Koda UI panosu ve ayarlar arayüzünün dilini değiştirir.",
     setHostI18nTitle: "Ana uygulama arayüz yerelleştirmesi (Türkçe)",
     setHostI18nDesc: "Otomatik: Türkçe dilinde etkinleşir ve dış eklentilere yol verir; Açık: yerleşik Türkçe zorlanır; Kapalı: özgün İngilizce arayüz geri gelir ve ana uygulama paketi değiştirilmeden dış arayüz yerelleştirme katmanları nazikçe bastırılır.",
     optHostI18nAuto: "Otomatik",

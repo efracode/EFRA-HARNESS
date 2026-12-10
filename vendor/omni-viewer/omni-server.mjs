@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-function readPackageVersion(fallback = '1.0.10') {
+function readPackageVersion(fallback = '1.0.11') {
   try { const v = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../package.json'), 'utf8'))?.version?.trim(); if (v) return v; } catch {}
   return fallback;
 }

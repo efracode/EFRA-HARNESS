@@ -2,7 +2,7 @@
 if (typeof module === 'object' && module.exports) module.exports = factory;
 else root.__agCsUiMain = factory;
 })(typeof globalThis !== 'undefined' ? globalThis : window, function (initialConfig) {
-const VERSION = '1.0.10';
+const VERSION = '1.0.11';
 const D = document, W = window, GT = globalThis, ST = setTimeout, CT = clearTimeout, O = Object, AF = Array.from, isA = Array.isArray, M = Math, mx = M.max, mn = M.min, rd = M.round, SJ = JSON.stringify, LS = typeof localStorage !== 'undefined' ? localStorage : null;
 const cT = (t) => { if (t) CT(t); return 0; }, dNow = () => Date.now(), pNow = () => performance.now();
 const rAF = (f) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(f) : 0), cAF = (id) => { if (id && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id); return 0; };
@@ -2242,7 +2242,7 @@ runSync(true);
 if (homeStudioCtl.wasHero() && isStudioHome()) refUsage();
 };
 const prismRuntimeApi = {
-brand: 'EFRA CUSTOM UI', version: VERSION, legacyApiVersion: LEGACY_API_VERSION, codeHash: CODE_HASH,
+brand: 'Koda UI', version: VERSION, legacyApiVersion: LEGACY_API_VERSION, codeHash: CODE_HASH,
 flattenCss: flattenMainStyleSheet, saveSettingsBatch,
 refreshConfig(next) {
 if (next && typeof next === 'object') {
@@ -2270,7 +2270,7 @@ syncAbsorbed: () => syncAbsorbedModules(true),
 getState() {
 const ca = convAuraCtl.getInstance(), ac = !!(ca?.host?.[K_IC]), rm = rippleCtl.getMount(), rmOn = !!(rm?.canvas?.[K_IC]);
 return {
-brand: 'EFRA CUSTOM UI', version: VERSION, cfg: normalizeConfigShape(cfg), motionLevel: getMotionLevel(), lightPreset: getLightPreset(),
+brand: 'Koda UI', version: VERSION, cfg: normalizeConfigShape(cfg), motionLevel: getMotionLevel(), lightPreset: getLightPreset(),
 hasThoughtModule: !!getTh(), hasOmniModule: !!W.__agPrismOmni, hasSidebarStudio: !!W.__agPrismSidebar,
 hasContextMenu: !!getCtx(), hasHostEnhancer: isFn(hostEnhancerCtl?.getDebugState),
 usageRecordsCount: homeStudioCtl.getUsageRecordsCount(), hasPanel: homeStudioCtl.hasConnectedPanel(),

@@ -1508,7 +1508,7 @@
     return spec.allowed.includes(val) ? { valid: true, value: val } : { valid: false };
   };
 
-  const buildSanitizedConfigExport = (currentSettings = {}, rawThoughtCfg = null, version = '1.0.10') => {
+  const buildSanitizedConfigExport = (currentSettings = {}, rawThoughtCfg = null, version = '1.0.11') => {
     const settings = {};
     for (const [k, spec] of O.entries(PRISM_SETTINGS_SCHEMA)) {
       if (k === 'language' && String(currentSettings[k] ?? '').trim().toLowerCase() === 'auto') {
@@ -1518,7 +1518,7 @@
       const c = sanitizeKeyVal(k, currentSettings[k]);
       settings[k] = c.valid ? c.value : spec.default;
     }
-    const out = { schema: 'obsidian-prism-config-v1', version: String(version || '1.0.10'), exportedAt: new Date().toISOString(), settings };
+    const out = { schema: 'obsidian-prism-config-v1', version: String(version || '1.0.11'), exportedAt: new Date().toISOString(), settings };
     const tSrc = isObj(rawThoughtCfg) && isObj(rawThoughtCfg.config) ? rawThoughtCfg.config : rawThoughtCfg;
     if (isObj(tSrc) && !isArr(tSrc) && !isFn(tSrc.then) && tSrc.ok !== false) {
       out.thought = {
@@ -1608,11 +1608,11 @@
     'Copyright (C) 2026 EFRA (https://github.com/efracode/EFRA-HARNESS)',
     'Upstream GPL-3.0 Base: Copyright (C) 2026 RMvdesi (RMvdesi/obsidian-prism)',
     '',
-    'EFRA CUSTOM UI & EFRA HARNESS is free and open-source software licensed under GPL-3.0.',
+    'Koda UI (by EFRA) is free and open-source software licensed under GPL-3.0.',
     'Per GPL-3.0 Sections 4–7 and NOTICE, any modified version, fork, or derivative',
     'distribution MUST:',
     '  1. Remain open-source as a whole under GPL-3.0 with complete source code;',
-    '  2. Preserve EFRA / EFRA CUSTOM UI copyright, NOTICE, and UI credits;',
+    '  2. Preserve Koda UI / EFRA copyright, NOTICE, and UI credits;',
     '  3. Clearly mark modifications and not misrepresent derived builds as official.',
     '',
     'Preserved Upstream Component Notices (MIT License — GPL-3.0 Compatible):',
@@ -2300,7 +2300,7 @@
       const brandMark = mkEl('span', 'ag-cs-settings-brand-mark');
       sa(brandMark, 'aria-hidden', 'true');
       mountSvgMarkup(doc, brandMark, renderObsidianPrismBrandSvg(20));
-      const brandTitle = ui.sectionTitle && /(?:EFRA CUSTOM UI|Efra Harness|Obsidian Prism)/i.test(ui.sectionTitle) ? ui.sectionTitle : 'EFRA CUSTOM UI';
+      const brandTitle = ui.sectionTitle && /(?:Koda UI|EFRA CUSTOM UI|Efra Harness|Obsidian Prism)/i.test(ui.sectionTitle) ? ui.sectionTitle : 'Koda UI';
       const updBadge = mkEl('span', 'ag-cs-update-badge', '');
       sa(updBadge, 'data-ag-cs-update-badge', '1');
       setVis(updBadge, false);
@@ -2642,7 +2642,7 @@
 
           const topDeck = mkEl('div', 'ag-cs-settings-topdeck');
           sa(topDeck, 'data-ag-cs-topdeck', '1');
-          const efraSettingsAscii = mkEl('pre', 'efra-settings-ascii', '+--[ EFRA HARNESS // CONTROL MATRIX ]--+\n| > theme: hacker-green | mode: tty    |\n+--------------------------------------+');
+          const efraSettingsAscii = mkEl('pre', 'efra-settings-ascii', '+--[ KODA UI // CONTROL MATRIX ]--+\n| > theme: hacker-green | mode: tty |\n+-----------------------------------+');
           sa(efraSettingsAscii, 'aria-hidden', 'true');
           ap(topDeck, efraSettingsAscii);
           const presetPills = mkEl('div', 'ag-cs-preset-pills');

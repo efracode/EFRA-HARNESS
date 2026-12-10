@@ -24,7 +24,7 @@ function renderAbout(ct,ctx,H0){
   const renderLog=(r)=>{
     clr(logBox);
     const items=Array.isArray(r?.updateLog)&&r.updateLog.length?r.updateLog:[
-      `[v${String(ver).replace(/^v/i,'')}] EFRA CUSTOM UI & EFRA HARNESS`,
+      `[v${String(ver).replace(/^v/i,'')}] Koda UI`,
       '• Dock v2 Workbench, Theme Presets (Obsidian / Hacker / Sakura)',
       '• Wallpaper Studio live sync & Local Media picker',
       '• Context Guard (Ch24) & efracode/EFRA-HARNESS Repo Check',
@@ -68,13 +68,13 @@ function renderAbout(ct,ctx,H0){
   const auOn=st?.config?.autoUpdate==='on'||st?.config?.autoUpdate===true;
   const auRow=k?.toggleRow?k.toggleRow(ctx,{key:'autoUpdate',title:t(ctx,'dock.sys.autoUpdate','Auto Update'),checked:auOn,defaultValue:'off',testId:'prism-about-auto-update',onChange:(nx)=>void ctx?.patchConfig?.({autoUpdate:nx?'on':'off'}),onReset:()=>void ctx?.patchConfig?.({autoUpdate:'off'})}):null;
   ct.appendChild(mk(d,'section','dock-card','',{'data-dock-section':'about-version','data-field-id':'about-version'},[
-    mk(d,'div','dock-row','',0,[mk(d,'h3','dock-card-title','About EFRA CUSTOM UI'),mk(d,'span','dock-badge','v'+String(ver).replace(/^v/i,''))]),
+    mk(d,'div','dock-row','',0,[mk(d,'h3','dock-card-title','About Koda UI'),mk(d,'span','dock-badge','v'+String(ver).replace(/^v/i,''))]),
     rMeta,
     mk(d,'div','dock-row','',{'data-ag-prism-managed-hide':'update'},[uS,mk(d,'div','dock-btn-row','',0,[ck,ap])]),
     auRow,
     mk(d,'div','dock-ack-box','',{'data-dock-section':'update-log','data-field-id':'update-log','data-testid':'prism-update-log'},[mk(d,'div','dock-section-sub','Update Log'),logBox]),
     mk(d,'div','dock-row','',{'data-field-id':'host-bridge-open-settings'},[mk(d,'span','dock-row-label',t(ctx,'dock.sys.hostSettings')),nb]),
-    mk(d,'div','dock-ack-box','',{'data-dock-section':'acknowledgements','data-field-id':'acknowledgements'},[mk(d,'div','dock-section-sub',t(ctx,'dock.sys.ackTitle')),mk(d,'p','dock-muted','EFRA CUSTOM UI · Author: EFRA (@efracode) · Based on RMvdesi/obsidian-prism (GPL-3.0-only)')]),
+    mk(d,'div','dock-ack-box','',{'data-dock-section':'acknowledgements','data-field-id':'acknowledgements'},[mk(d,'div','dock-section-sub',t(ctx,'dock.sys.ackTitle')),mk(d,'p','dock-muted','Koda UI · Author: EFRA (@efracode) · Based on RMvdesi/obsidian-prism (GPL-3.0-only)')]),
     mk(d,'div','dock-footer-quiet','',{'data-ag-prism-managed-hide':'uninstall'},[ub]),
   ].filter(Boolean)));
   void cr(ctx,'update-status',{version:ver,channel:st?.config?.updateChannel==='beta'?'beta':'stable'}).then((r)=>{if(ct.__agAboutSeq!==reqSeq||!r||r.ok===false)return;applyStatus(r);}).catch(()=>{});

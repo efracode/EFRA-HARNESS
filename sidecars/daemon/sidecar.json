@@ -4,7 +4,7 @@
     "main.mjs"
   ],
   "restart_policy": "always",
-  "display_name": "EFRA HARNESS Daemon",
-  "description": "EFRA HARNESS — Zero-ASAR live EFRA CUSTOM UI injection, reload persistence, Git sync bridge, and on-demand telemetry daemon by EFRA.",
+  "display_name": "Koda UI Daemon",
+  "description": "Koda UI — Zero-ASAR live Koda UI injection, reload persistence, Git sync bridge, and on-demand telemetry daemon by EFRA.",
   "has_web_ui": false
 }

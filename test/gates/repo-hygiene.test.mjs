@@ -308,21 +308,21 @@ test('EFRA brand identity, logo SHA-256, GPL-3.0 LICENSE, upstream Obsidian Pris
 
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
   assert.equal(plugin.name, 'efra-custom-ui');
-  assert.equal(plugin.displayName, 'EFRA CUSTOM UI');
+  assert.equal(plugin.displayName, 'Koda UI');
   assert.equal(plugin.logo, 'assets/logo.svg');
 
   const sidecar = JSON.parse(fs.readFileSync(path.join(ROOT, 'sidecars/daemon/sidecar.json'), 'utf8'));
-  assert.equal(sidecar.display_name, 'EFRA HARNESS Daemon');
+  assert.equal(sidecar.display_name, 'Koda UI Daemon');
 
   const citation = fs.readFileSync(path.join(ROOT, 'CITATION.cff'), 'utf8');
-  assert.ok(citation.includes('title: "EFRA CUSTOM UI & EFRA HARNESS"'));
+  assert.ok(citation.includes('title: "Koda UI"'));
   assert.ok(citation.includes('name: "EFRA"'));
   assert.ok(citation.includes('license: GPL-3.0-only'));
 
   // 3) Legal & upstream Obsidian Prism GPL-3.0 copyright attribution lock
   for (const rel of ['NOTICE', 'THIRD_PARTY_NOTICES.md']) {
     const txt = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-    assert.ok(txt.includes('EFRA CUSTOM UI & EFRA HARNESS'), `${rel} must retain EFRA product title`);
+    assert.ok(txt.includes('Koda UI'), `${rel} must retain Koda UI product title`);
     assert.ok(txt.includes('EFRA'), `${rel} must retain EFRA attribution`);
     assert.ok(txt.includes('efracode/EFRA-HARNESS'), `${rel} must retain efracode/EFRA-HARNESS link`);
     assert.ok(txt.includes('RMvdesi/obsidian-prism'), `${rel} must retain upstream RMvdesi/obsidian-prism credit`);

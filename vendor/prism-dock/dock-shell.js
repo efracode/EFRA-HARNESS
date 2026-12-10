@@ -182,7 +182,7 @@ function createDockShell(io={}){
   const latV=St(r.latestVersion||curV).replace(/^v/i,'');
   const bn=el('div',{id:'ag-prism-update-banner','data-testid':'prism-startup-update-banner','data-ag-owned':'1',role:'status',style:'position:fixed;right:18px;bottom:56px;z-index:2147483000;max-width:340px;padding:10px 12px;border-radius:12px;border:1px solid var(--ag-cs-border-1,rgba(255,255,255,0.14));background:var(--ag-cs-popover-bg,rgba(16,19,26,0.94));color:var(--foreground,#E6EDF3);box-shadow:0 10px 30px rgba(0,0,0,0.42);backdrop-filter:blur(12px);font:12px/1.45 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;gap:7px'});
   const top=el('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:8px'});
-  const ttl=el('strong',{style:'font-size:12px;color:var(--primary,#669DF6)',text:hasU?`EFRA CUSTOM UI · Update v${latV}`:`EFRA CUSTOM UI v${curV} · Up to date`});
+  const ttl=el('strong',{style:'font-size:12px;color:var(--primary,#669DF6)',text:hasU?`Koda UI · Update v${latV}`:`Koda UI v${curV} · Up to date`});
   const xB=el('button',{type:'button','aria-label':'Close',style:'border:0;background:transparent;color:inherit;opacity:0.7;cursor:pointer;font-size:14px;line-height:1;padding:0 2px',text:'×',onClick:rmUpdB});
   top.appendChild(ttl);top.appendChild(xB);bn.appendChild(top);
   const sub=el('div',{style:'font-size:11px;opacity:0.86',text:hasU?(Number(r.behind)>0?`${r.behind} new commit(s) on ${r.branch||'main'}`:`v${curV} → v${latV} ready from efracode/EFRA-HARNESS`):(r.repo||'efracode/EFRA-HARNESS')+' · Latest version installed'});
@@ -191,9 +191,9 @@ function createDockShell(io={}){
   const mkB=(txt,pri,tid,fn)=>el('button',{type:'button','data-testid':tid,style:`border:1px solid ${pri?'var(--primary,#669DF6)':'var(--ag-cs-border-1,rgba(255,255,255,0.16))'};background:${pri?'var(--primary,#669DF6)':'transparent'};color:${pri?'var(--primary-foreground,#0B0F17)':'inherit'};border-radius:7px;padding:4px 9px;font-size:11px;font-weight:600;cursor:pointer`,text:txt,onClick:fn});
   const doApply=(btn)=>{
    if(btn)btn.disabled=!0;
-   sub.textContent='Updating EFRA CUSTOM UI...';
+   sub.textContent='Updating Koda UI...';
    void B.callRepo('apply-update',{confirm:!0},W,S).then((res)=>{
-    if(res?.ok){ttl.textContent='EFRA CUSTOM UI · Updated';sub.textContent='Update applied. Reloading...';updD=sT(rmUpdB,5000);}
+    if(res?.ok){ttl.textContent='Koda UI · Updated';sub.textContent='Update applied. Reloading...';updD=sT(rmUpdB,5000);}
     else{if(btn)btn.disabled=!1;sub.textContent='Update failed: '+St(res?.error||'check System tab');}
    }).catch(()=>{if(btn)btn.disabled=!1;sub.textContent='Update failed. Try System -> About.';});
   };
