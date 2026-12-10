@@ -7,13 +7,15 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [1.0.12] - 2026-12-10
 
-> **Build Timestamp**: `2026-12-10 17:20 WIB` (`+07:00`) · **Patch Type**: Auto-Compact & Post-Compaction Telemetry Fix
+> **Build Timestamp**: `2026-12-10 17:55 WIB` (`+07:00`) · **Patch Type**: Auto-Compact 8s-Loop & Post-Compaction Telemetry Fix
 
 ### English Summary
+- **Auto-Compact 8s Countdown Loop Fix (Antigravity 2.39+ Lexical Slash-Pill)**: Fixed `vendor/context-guard/context-guard-client.js` where clicking `#typeahead-item-0` (`compact`) converted `"/compact"` into a Lexical SlashCommand pill whose `textContent` is `"compact "` (without leading `/`), causing `isTxValid()` to abort before clicking `send-button` and restart the 8-second countdown endlessly. Added `test/context-guard-slash-pill.test.mjs` and Lexical-safe rollback (`__lexicalEditor.update(root.clear)`).
 - **Auto-Compact / Post-Compaction Null-Lock Fix (Upstream `#352` parity)**: Synced `vendor/pulse-dashboard/sidecars/panel/context-resolver.mjs` & `metrics.mjs` (`compactionBaselineChat`, `lastActiveAt` fallback, failed-step `fallbackCw` guard) and updated `vendor/pulse-dashboard/telemetry-speed-card.js` & `pulse-vial-bridge.js` so `sampledAt: null/NaN` after `/compact` or Auto-Compact never coerces to `0` (1970) and locks UI / Context Guard percentages.
-- **Verification**: `23/23` compact & telemetry unit tests PASS, `29/29` architecture/security/budget gates PASS.
+- **Verification**: `24/24` compact & context-guard unit tests PASS, `29/29` architecture/security/budget gates PASS.
 
 ### 中文更新摘要
+- **自动压缩 8 秒倒计时死循环修复（Antigravity 2.39+ Lexical 斜杠胶囊）**：修复 `context-guard-client.js` 点击 `/compact` 补全项后 Lexical 将文本转为无斜杠胶囊 `"compact "` 导致 `isTxValid()` 误判中断且反复重启 8 秒倒计时的问题，并补充 Lexical 安全回滚与回归单测。
 - **自动压缩与压缩后状态锁定修复（同步上游 `#352`）**：同步上游 `context-resolver.mjs` 与 `metrics.mjs`（新增 `compactionBaselineChat`、`lastActiveAt` 兜底及失败步骤旧值防护），并修复 `telemetry-speed-card.js` 与 `pulse-vial-bridge.js` 中 `sampledAt` 为 `null/NaN` 时被强转为 `0` 导致压缩后上下文百分比卡死的问题。
 
 ## [1.0.11] - 2026-12-10
