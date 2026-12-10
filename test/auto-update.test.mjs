@@ -427,7 +427,7 @@ test('parseSha256Sums & SHA-256 verification pass on valid payload and delete fi
     });
     assert.equal(selWrongRepo.downloadUrl, null, 'Wrong github.com repo path must be rejected');
     assert.equal(selWrongRepo.shaAsset, null, 'Wrong github.com repo SHA256SUMS.txt must be rejected');
-    assert.equal(selWrongRepo.releaseUrl, 'https://github.com/efracode/EFRA-HARNESS/releases');
+    assert.equal(selWrongRepo.releaseUrl, 'https://github.com/efracode/KodaUI/releases');
 
     const svcSymTmp = new UpdateService({
       platform: 'win32',

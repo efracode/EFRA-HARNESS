@@ -5,7 +5,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 
-export const GITHUB_REPO = 'efracode/EFRA-HARNESS';
+export const GITHUB_REPO = 'efracode/KodaUI';
+const REPO_PATHS = ['/efracode/kodaui/releases/', '/efracode/efra-harness/releases/'];
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 export const RELEASES_LIST_API = `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=15`;
 export const RELEASES_PAGE_URL = `https://github.com/${GITHUB_REPO}/releases`;
@@ -107,9 +108,7 @@ export function isTrustedSelectedAssetUrl(rawUrl) {
   if (!isTrustedReleaseAssetUrl(rawUrl)) return false;
   try {
     const u = new URL(rawUrl.trim());
-    if (u.hostname.toLowerCase() === 'github.com') {
-      return u.pathname.toLowerCase().startsWith(`/${GITHUB_REPO.toLowerCase()}/releases/`);
-    }
+    if (u.hostname.toLowerCase() === 'github.com') return REPO_PATHS.some((r) => u.pathname.toLowerCase().startsWith(r));
     return true;
   } catch {
     return false;
