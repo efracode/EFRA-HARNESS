@@ -305,7 +305,7 @@ function buildAnchorSpecs(parsed) {
     {
       rel: 'README.md',
       label: 'README.md plugin.json layout comment',
-      pattern: /(obsidian-prism@)([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)/,
+      pattern: /((?:koda-ui|obsidian-prism)@)([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)/,
       expected: version,
       replace: (_, pre) => `${pre}${version}`,
     },
@@ -347,7 +347,7 @@ function buildAnchorSpecs(parsed) {
     {
       rel: 'docs/README.zh-CN.md',
       label: 'docs/README.zh-CN.md plugin.json layout comment',
-      pattern: /(obsidian-prism@)([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)/,
+      pattern: /((?:koda-ui|obsidian-prism)@)([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)/,
       expected: version,
       replace: (_, pre) => `${pre}${version}`,
     },

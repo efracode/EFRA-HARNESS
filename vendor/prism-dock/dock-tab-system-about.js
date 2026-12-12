@@ -19,7 +19,7 @@ function renderAbout(ct,ctx,H0){
   clr(ct);
   const st=(ctx&&ctx.state)||{},ver=(ctx&&ctx.version)||st.version||gR('__agPrism')?.version||'1.0.9';
   const uS=mk(d,'span','dock-muted',t(ctx,'dock.sys.updateIdle'));
-  const rMeta=mk(d,'div','dock-mono dock-muted','efracode/EFRA-HARNESS · v'+String(ver).replace(/^v/i,''),{'data-testid':'prism-repo-meta'});
+  const rMeta=mk(d,'div','dock-mono dock-muted','efracode/KodaUI · v'+String(ver).replace(/^v/i,''),{'data-testid':'prism-repo-meta'});
   const logBox=mk(d,'div','dock-diff-box','',{'data-testid':'prism-update-log-list',style:'max-height:150px;overflow-y:auto'});
   const renderLog=(r)=>{
     clr(logBox);
@@ -27,10 +27,10 @@ function renderAbout(ct,ctx,H0){
       `[v${String(ver).replace(/^v/i,'')}] Koda UI`,
       '• Dock v2 Workbench, Theme Presets (Obsidian / Hacker / Sakura)',
       '• Wallpaper Studio live sync & Local Media picker',
-      '• Context Guard (Ch24) & efracode/EFRA-HARNESS Repo Check',
+      '• Context Guard (Ch24) & efracode/KodaUI Repo Check',
     ];
     for(const line of items)logBox.appendChild(mk(d,'div','dock-diff-line',String(line)));
-    const repoName=r?.repo||'efracode/EFRA-HARNESS';
+    const repoName=r?.repo||'efracode/KodaUI';
     const br=r?.branch&&r.branch!=='standalone'?r.branch:(r?.channel||'stable');
     const cmt=r?.commit?` · ${String(r.commit).slice(0,7)}`:'';
     const ts=r?.checkedAt?` · ${new Date(r.checkedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`:'';

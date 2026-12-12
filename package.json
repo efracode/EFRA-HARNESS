@@ -1,17 +1,17 @@
 {
   "name": "koda-ui",
   "version": "1.0.13",
-  "description": "EFRA CUSTOM UI & EFRA HARNESS — Hacker-Green Optical UI, Terminal Overlay & Runtime Harness for Antigravity by EFRA.",
+  "description": "Koda UI — Optical Themes, Terminal Overlay, 512K Telemetry Vial & Effort Harness for Antigravity by EFRA.",
   "license": "GPL-3.0-only",
   "author": "EFRA",
   "private": false,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/efracode/EFRA-HARNESS.git"
+    "url": "git+https://github.com/efracode/KodaUI.git"
   },
-  "homepage": "https://github.com/efracode/EFRA-HARNESS#readme",
+  "homepage": "https://github.com/efracode/KodaUI#readme",
   "bugs": {
-    "url": "https://github.com/efracode/EFRA-HARNESS/issues"
+    "url": "https://github.com/efracode/KodaUI/issues"
   },
   "engines": {
     "node": ">=22.0.0"

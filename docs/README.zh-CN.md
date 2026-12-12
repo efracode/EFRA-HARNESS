@@ -10,10 +10,10 @@
 
 四套深浅配色 + 极客绿终端模式 · 默认 2D 扁平周期表（可选 3D 键盘模式）· 会呼吸的 512K 上下文试管 · 推理等级滑块 · 像素伙伴 · 自定义动静态壁纸（Beta）· Chat 对话模式（Beta）
 
-[**路线图与通道预约 (Roadmap)**](./ROADMAP.md) · [**宿主兼容矩阵 (Host Matrix)**](./host-compat/matrix.md) · [**更新日志 (CHANGELOG)**](../CHANGELOG.md) · [**下载安装包 (Releases)**](https://github.com/efracode/EFRA-HARNESS/releases) · [**社区讨论 (Discussions)**](https://github.com/efracode/EFRA-HARNESS/discussions) · [**问题反馈 (Issues)**](https://github.com/efracode/EFRA-HARNESS/issues)
+[**路线图与通道预约 (Roadmap)**](./ROADMAP.md) · [**宿主兼容矩阵 (Host Matrix)**](./host-compat/matrix.md) · [**更新日志 (CHANGELOG)**](../CHANGELOG.md) · [**下载安装包 (Releases)**](https://github.com/efracode/KodaUI/releases) · [**社区讨论 (Discussions)**](https://github.com/efracode/KodaUI/discussions) · [**问题反馈 (Issues)**](https://github.com/efracode/KodaUI/issues)
 
 <p>
-  <a href="https://github.com/efracode/EFRA-HARNESS/releases"><img src="https://img.shields.io/github/v/release/efracode/EFRA-HARNESS?style=flat-square&color=00e65b&label=Release" alt="Latest Release" /></a>
+  <a href="https://github.com/efracode/KodaUI/releases"><img src="https://img.shields.io/github/v/release/efracode/KodaUI?style=flat-square&color=00e65b&label=Release" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Version-1.0.13-0f172a?style=flat-square" alt="Version 1.0.13" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20Universal%20%7C%20Linux-1e293b?style=flat-square" alt="Platform" />
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-10b981?style=flat-square" alt="License: GPL-3.0" /></a>
@@ -122,31 +122,31 @@
 
 ## 快速安装指南 (Quick Start)
 
-EFRA HARNESS 提供 **「免环境图形安装包」** 与 **「Node CLI / 源码部署」** 两种安装方式，原生兼容 **`Antigravity v2.33.0+`**（自动维护启动入口 `--remote-debugging-port=0` 并在客户端在线更新后支持一键带参重开恢复），随时可无痕卸载还原：
+Koda UI 提供 **「免环境图形安装包」** 与 **「Node CLI / 源码部署」** 两种安装方式，原生兼容 **`Antigravity v2.33.0+`**（自动维护启动入口 `--remote-debugging-port=0` 并在客户端在线更新后支持一键带参重开恢复），随时可无痕卸载还原：
 
 > [!IMPORTANT]
 > **请自行运行安装器或终端命令，切勿让 Antigravity 宿主内的 AI 代理替你安装或重启它自己！**
 > 让正在对话中的宿主 AI 代理自行执行安装脚本或结束/重启 Antigravity 宿主进程，容易导致当前会话中断、丢失 `--remote-debugging-port=0` 或误把单次 `npm run inject` 当作完整安装。请由你本人直接运行 GUI 安装器或在外部终端粘贴执行 CLI 命令。
 
 ### 方式一：图形化 / 便携安装包（推荐普通用户）
-点击下方直链下载对应系统安装包（或前往 [**GitHub Releases**](https://github.com/efracode/EFRA-HARNESS/releases) 查看历史版本与 Beta 预发布版）：
-1. **Windows (`x64`)**：下载 [**`efra-harness-installer.exe`**](https://github.com/efracode/EFRA-HARNESS/releases/latest/download/efra-harness-installer.exe) 并双击运行，点击安装即可一键部署完整本地插件至 `~/.gemini/config/plugins/obsidian-prism`，自动复用 Antigravity 内置运行时无窗拉起后台守护服务并注册开机自启；再次运行同一程序可一键干净卸载还原。
+点击下方直链下载对应系统安装包（或前往 [**GitHub Releases**](https://github.com/efracode/KodaUI/releases) 查看历史版本与 Beta 预发布版）：
+1. **Windows (`x64`)**：下载 [**`efra-harness-installer.exe`**](https://github.com/efracode/KodaUI/releases/latest/download/efra-harness-installer.exe) 并双击运行，点击安装即可一键部署完整本地插件至 `~/.gemini/config/plugins/obsidian-prism`，自动复用 Antigravity 内置运行时无窗拉起后台守护服务并注册开机自启；再次运行同一程序可一键干净卸载还原。
    - *卡巴斯基等严格杀软误报提示*：未签名开源 `.exe` 可能触发启发式误报——建议直接改用下方 **方式二（免 `.exe` 纯 Node CLI 安装）**！
-2. **macOS (`Apple Silicon & Intel Universal`)**：下载 [**`EFRA-HARNESS-macOS-universal.dmg`**](https://github.com/efracode/EFRA-HARNESS/releases/latest/download/EFRA-HARNESS-macOS-universal.dmg)，挂载镜像并将 `EFRA CUSTOM UI.app` 拖入 `/Applications`，随后**双击运行一次 `EFRA CUSTOM UI.app`** 即可完成本地插件部署与 `LaunchAgent` 自启配置（同一应用亦提供一键卸载还原）。
-3. **Linux (`Portable Archive`)**：下载 [**`efra-harness-linux-portable.tar.gz`**](https://github.com/efracode/EFRA-HARNESS/releases/latest/download/efra-harness-linux-portable.tar.gz)，解压后在目录内执行 `./install.sh` 即可无损部署本地插件并拉起后台守护（需系统已安装 Node.js >= 22，随包附带 `./uninstall.sh` 一键卸载还原）。
+2. **macOS (`Apple Silicon & Intel Universal`)**：下载 [**`EFRA-HARNESS-macOS-universal.dmg`**](https://github.com/efracode/KodaUI/releases/latest/download/EFRA-HARNESS-macOS-universal.dmg)，挂载镜像并将 `Koda UI.app` 拖入 `/Applications`，随后**双击运行一次 `Koda UI.app`** 即可完成本地插件部署与 `LaunchAgent` 自启配置（同一应用亦提供一键卸载还原）。
+3. **Linux (`Portable Archive`)**：下载 [**`efra-harness-linux-portable.tar.gz`**](https://github.com/efracode/KodaUI/releases/latest/download/efra-harness-linux-portable.tar.gz)，解压后在目录内执行 `./install.sh` 即可无损部署本地插件并拉起后台守护（需系统已安装 Node.js >= 22，随包附带 `./uninstall.sh` 一键卸载还原）。
 
 > **首次打开系统安全提示（未签名开源构建说明）**
 > - **Windows SmartScreen**：首次运行安装器若弹出「Windows 已保护你的电脑」，请点击 **「更多信息」→「仍要运行」**。Windows 官方发版产物计划由 [SignPath Foundation](https://signpath.org/)（[SignPath.io](https://signpath.io/)）提供免费开源代码签名，待公开 CI 签名管道启用后于官方公开标签发版生效，详见 [**代码签名策略 (`CODE_SIGNING_POLICY.md`)**](./CODE_SIGNING_POLICY.md)。
 > - **macOS 15+ Gatekeeper**：由于安装包采用开源 Ad-hoc 签名，首次打开若提示「未打开 / 无法验证开发者」，请打开 **「系统设置 → 隐私与安全性」** 滑至底部点击 **「仍要打开」**，或在终端执行：
 >   ```bash
->   xattr -cr "/Applications/EFRA CUSTOM UI.app"
+>   xattr -cr "/Applications/Koda UI.app"
 >   ```
 
 ### 方式二：Node CLI / 源码部署（免 `.exe` · 推荐开发者与严格杀软环境）
 需 **Node.js >= 22.0.0**（零第三方 `npm install` 外部依赖）：
 ```bash
-git clone https://github.com/efracode/EFRA-HARNESS.git
-cd EFRA-HARNESS
+git clone https://github.com/efracode/KodaUI.git
+cd KodaUI
 
 # 1. 执行完整本地插件部署（同步全部模块并启动后台常驻守护进程）
 npm run install:plugin
@@ -154,13 +154,13 @@ npm run install:plugin
 # 2. 执行安装状态自检，确认后台守护与按需模块均已就绪
 node tools/install-plugin.cjs --status
 ```
-安装完成后打开 **设置 (Settings) → 外观 (Appearance)**，展开 **「EFRA CUSTOM UI」** 区域即可调整各项参数。
+安装完成后打开 **设置 (Settings) → 外观 (Appearance)**，展开 **「Koda UI」** 区域即可调整各项参数。
 
 ### 标准部署规范 & 思考翻译排查清单
 - **严禁仅执行 `npm run inject` 替代安装**：`npm run inject` 仅做单次临时前端注入，**不会**将插件部署至 `~/.gemini/config/plugins/obsidian-prism`，也**不会**启动常驻后台守护进程——这会导致思考翻译、本地遥测与动态壁纸等后台服务功能离线，且在窗口刷新、重启或更新后立即失效。
 - **核对 `--status` 自检项**：确认返回 JSON 中 `installed: true`、`daemonAlive: true`、`hasThoughtTranslator: true`、`hasWallpaperChannel: true`；若 `bareAntigravityRunning: true`（常见于客户端在线更新后裸启），请关闭 Antigravity 并通过已自动补齐 `--remote-debugging-port=0` 的桌面/开始菜单快捷方式重开一次即可激活。
 - **思考过程翻译排查清单**：
-  1. **出厂默认关闭**：思考过程翻译默认关闭（`thoughtTranslate: "off"`，零注入），安装后需打开 **设置 (Settings) → 外观 (Appearance) → EFRA CUSTOM UI**，手动切换为 **机器翻译（免配置）** 或 **AI 模型流式转译**（按需可同时开启「会话标题自动翻译」）。
+  1. **出厂默认关闭**：思考过程翻译默认关闭（`thoughtTranslate: "off"`，零注入），安装后需打开 **设置 (Settings) → 外观 (Appearance) → Koda UI**，手动切换为 **机器翻译（免配置）** 或 **AI 模型流式转译**（按需可同时开启「会话标题自动翻译」）。
   2. **开启后无反应**：点击思考翻译设置卡片顶部的 **「一键诊断」** 按钮，即可一键核验守护桥接在线态、当前模式/模型配置、系统代理与上游网络连通性；也可重新执行 `node tools/install-plugin.cjs --status` 确认 `daemonAlive: true`。
   3. **更新或裸启后样式暂时回退**：若客户端刚完成在线自动更新且当次裸启无调试端口，接受守护进程弹出的温和重开恢复提示，或直接通过桌面/开始菜单快捷方式重启一次 Antigravity 即可恢复。
 
@@ -172,14 +172,14 @@ node tools/install-plugin.cjs --status
   支持自 **`Antigravity v2.33.0+`**（含 `v2.36.0` / `Chrome/152`）起的客户端版本；各版本 DOM / CSS / RPC 已知变更与实测适配状态见 [**宿主版本兼容矩阵 (`docs/host-compat/matrix.md`)**](./host-compat/matrix.md)。
 - **为什么卡巴斯基（Kaspersky）或其他杀毒软件会误报 `efra-harness-installer.exe`？**
   未商业 EV 签名的 C# 自解压安装包在拉起后台 Node/Antigravity 进程时，容易触发卡巴斯基等严格安全软件的启发式误报（正式开源代码签名待 SignPath 管道启用后生效，见 [`CODE_SIGNING_POLICY.md`](./CODE_SIGNING_POLICY.md)）。**遇到误报无需冒险加白 `.exe`**：直接采用上方 **方式二（免 `.exe` 纯 Node CLI 安装：`git clone` + `npm run install:plugin`）**，全仓 100% 开源 JS/ESM 可审计，零二进制可执行文件、零外部 npm 依赖、零隐藏 PowerShell/WMI 调用。
-- **可以让 Antigravity 里面的 AI 助手直接帮我安装 EFRA CUSTOM UI & EFRA HARNESS 吗？**
+- **可以让 Antigravity 里面的 AI 助手直接帮我安装 Koda UI 吗？**
   **请务必自行运行安装包或终端命令，不要让宿主内的 AI 代理替你安装或重启它自己！** 让宿主内的 AI 代理中途操作自身插件目录或结束/重启 Antigravity 宿主，极易造成会话突然断开、丢失 `--remote-debugging-port=0` 参数，或误运行临时 `npm run inject` 而未启动后台守护。
 - **为什么客户端在线自动更新到 `v2.33.0+` 当次重启后界面暂时回到原生状态？**
-  自 `Antigravity v2.33.0` 起，宿主将本地调试桥接改为显式按需启用（`--remote-debugging-port=0`），且客户端内置在线更新器（`quitAndInstall`）当次拉起进程时不携带命令行参数。EFRA HARNESS 内置双层自动恢复机制：
+  自 `Antigravity v2.33.0` 起，宿主将本地调试桥接改为显式按需启用（`--remote-debugging-port=0`），且客户端内置在线更新器（`quitAndInstall`）当次拉起进程时不携带命令行参数。Koda UI 内置双层自动恢复机制：
   1. **日常启动零感生效**：安装器、插件脚本与后台守护会自动为桌面、开始菜单及任务栏固定栏的 `Antigravity` 快捷方式维护 `--remote-debugging-port=0` 参数（卸载插件时精准剥离还原）。
   2. **在线更新裸启一键恢复**：当守护进程检测到运行中的客户端未开启本地桥接端口时，会弹出**单次确认提示框**（同一客户端进程生命周期最多提示 1 次），确认后自动带 `--remote-debugging-port=0` 重新打开恢复全套界面；macOS 用户亦可执行 `open -a "/Applications/Antigravity.app" --args --remote-debugging-port=0`。
 - **想法建议、壁纸展示或提交大功能 PR 该去哪里？**
-  - **日常提问、早期想法、壁纸与样式展示**：欢迎前往 [**GitHub Discussions**](https://github.com/efracode/EFRA-HARNESS/discussions)；
+  - **日常提问、早期想法、壁纸与样式展示**：欢迎前往 [**GitHub Discussions**](https://github.com/efracode/KodaUI/discussions)；
   - **大功能或新按需通道（`Ch18+`）**：动工前请先阅读 [**路线图与通道预约 (`docs/ROADMAP.md`)**](./ROADMAP.md) 并通过 Issue / RFC 领号对齐。
 
 <details>
@@ -199,8 +199,8 @@ npm run build:macos            # 编译 macOS Universal 安装包 (.dmg)
 
 #### 仓库核心目录结构
 ```text
-efra-harness/
-├── plugin.json                         # Antigravity 原生插件清单 (obsidian-prism@1.0.13)
+KodaUI/
+├── plugin.json                         # Antigravity 原生插件清单 (koda-ui@1.0.13)
 ├── LICENSE / NOTICE / CITATION.cff     # GPL-3.0 许可证、附加署名声明与仓库引用元数据
 ├── THIRD_PARTY_NOTICES.md              # 吸收整合的上游 MIT 项目完整版权与许可声明
 ├── assets/                             # 插件矢量图标与说明文档截图资源
@@ -234,29 +234,29 @@ efra-harness/
 ## 开源协议、二次开发规范与引用格式
 
 ### 1. 二次开发与分发协议 (`GPL-3.0-only` + `NOTICE`)
-**EFRA CUSTOM UI & EFRA HARNESS**（`Copyright (C) 2026 EFRA`）采用 **[GNU General Public License v3.0 (`GPL-3.0-only`)](../LICENSE)** 开源发布，并附带基于 GPL-3.0 第 7 条的法定附加归属声明 **[`NOTICE`](../NOTICE)**。
+**Koda UI**（`Copyright (C) 2026 EFRA`）采用 **[GNU General Public License v3.0 (`GPL-3.0-only`)](../LICENSE)** 开源发布，并附带基于 GPL-3.0 第 7 条的法定附加归属声明 **[`NOTICE`](../NOTICE)**。
 
 - **元素周期表设计归属声明**：Channel 8 元素周期表模型选择器（含默认 2D 扁平模式与可选 3D 键盘模式）已在本仓库独立集成实现并以 **`GPL-3.0-only`** 开源发布。
 
 基于本项目进行修改、二次开发、移植或打包再分发时，须遵守以下三项要求：
 1. **同源开源义务（Copyleft）**：任何包含或修改自本项目代码的衍生插件、主题包或安装程序，整体须同样以 **`GPL-3.0`** 免费开放完整对应源代码，禁止闭源打包、代码混淆锁死或商业闭源售卖。
-2. **保留署名与致谢链（Attribution Required）**：须在衍生仓库根目录完整保留 [`LICENSE`](../LICENSE)、[`NOTICE`](../NOTICE) 与 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)，并在 README 或设置界面保留对 `EFRA`、`efracode/EFRA-HARNESS` 及上游 `RMvdesi/obsidian-prism` 的来源链接。
-3. **标注修改记录与非官方背书（Mark Modifications）**：修改过的文件须注明修改日期与变更摘要；未经书面许可不得以未修改的 `EFRA CUSTOM UI` / `EFRA HARNESS` 官方原版名义发布衍生版本。
+2. **保留署名与致谢链（Attribution Required）**：须在衍生仓库根目录完整保留 [`LICENSE`](../LICENSE)、[`NOTICE`](../NOTICE) 与 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)，并在 README 或设置界面保留对 `EFRA`、`efracode/KodaUI` 及上游 `RMvdesi/obsidian-prism` 的来源链接。
+3. **标注修改记录与非官方背书（Mark Modifications）**：修改过的文件须注明修改日期与变更摘要；未经书面许可不得以未修改的 `Koda UI` / `Koda UI` 官方原版名义发布衍生版本。
 
 #### 下游二次开发 README 署名模板
 ```markdown
-> Built upon [EFRA CUSTOM UI & EFRA HARNESS](https://github.com/efracode/EFRA-HARNESS) by EFRA (forked from [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)), licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html). Upstream component notices are preserved in `NOTICE` and `THIRD_PARTY_NOTICES.md`.
+> Built upon [Koda UI](https://github.com/efracode/KodaUI) by EFRA (forked from [RMvdesi/obsidian-prism](https://github.com/RMvdesi/obsidian-prism)), licensed under [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html). Upstream component notices are preserved in `NOTICE` and `THIRD_PARTY_NOTICES.md`.
 ```
 
 #### 引用格式 (`CITATION.cff` / BibTeX)
 ```bibtex
 @software{efra_custom_ui_harness_2026,
   author       = {EFRA},
-  title        = {{EFRA CUSTOM UI & EFRA HARNESS: Hacker-Green Optical UI, Terminal Overlay & Runtime Harness for Antigravity}},
+  title        = {{Koda UI: Hacker-Green Optical UI, Terminal Overlay & Runtime Harness for Antigravity}},
   year         = {2026},
   version      = {1.0.13},
   license      = {GPL-3.0-only},
-  url          = {https://github.com/efracode/EFRA-HARNESS}
+  url          = {https://github.com/efracode/KodaUI}
 }
 ```
 
@@ -281,9 +281,9 @@ efra-harness/
 
 ### 3. 维护者与未来社区贡献者 (Maintainers & Contributors)
 
-本项目维护者与自 2026 年 12 月起向 [`efracode/EFRA-HARNESS`](https://github.com/efracode/EFRA-HARNESS) 提交的 Pull Request / 问题反馈将在 [**`docs/CONTRIBUTORS.md`**](./CONTRIBUTORS.md) 中持续记录（每次提交均须保留上游 `RMvdesi/obsidian-prism` 版权与 [`NOTICE`](../NOTICE)）。
+本项目维护者与自 2026 年 12 月起向 [`efracode/KodaUI`](https://github.com/efracode/KodaUI) 提交的 Pull Request / 问题反馈将在 [**`docs/CONTRIBUTORS.md`**](./CONTRIBUTORS.md) 中持续记录（每次提交均须保留上游 `RMvdesi/obsidian-prism` 版权与 [`NOTICE`](../NOTICE)）。
 
-- 日常交流、功能想法与壁纸展示欢迎前往 [**Discussions**](https://github.com/efracode/EFRA-HARNESS/discussions)；缺陷反馈与代码贡献欢迎通过 [Issues](https://github.com/efracode/EFRA-HARNESS/issues) 与 [Pull Requests](https://github.com/efracode/EFRA-HARNESS/pulls) 一起参与打磨！
+- 日常交流、功能想法与壁纸展示欢迎前往 [**Discussions**](https://github.com/efracode/KodaUI/discussions)；缺陷反馈与代码贡献欢迎通过 [Issues](https://github.com/efracode/KodaUI/issues) 与 [Pull Requests](https://github.com/efracode/KodaUI/pulls) 一起参与打磨！
 
 ---
 
