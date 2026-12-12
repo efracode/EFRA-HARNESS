@@ -360,7 +360,7 @@ function readUpdateLogSummary(upd) {
     `[${PKG_VERSION}] EFRA CUSTOM UI & EFRA HARNESS`,
     '• Dock v2 Workbench, Theme Presets (Obsidian / Hacker / Sakura) & RAM Guard',
     '• Wallpaper Studio live applyConfig sync & Local Media picker',
-    '• Context Guard (Ch24) & GitHub efracode/EFRA-HARNESS Auto-Update',
+    '• Context Guard (Ch24) & GitHub efracode/KodaUI Auto-Update',
   ];
 }
 
@@ -409,7 +409,7 @@ export function buildCombinedUpdateStatus(
     behind: Number(gitState?.behind || 0),
     branch: gitState?.branch || 'standalone',
     commit: gitState?.commit || currentVersion,
-    repo: 'efracode/EFRA-HARNESS',
+    repo: 'efracode/KodaUI',
     updateLog: readUpdateLogSummary(upd),
   };
 }
