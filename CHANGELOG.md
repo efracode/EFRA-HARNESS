@@ -5,6 +5,18 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 本项目遵循语义化版本（SemVer）规范，自 **EFRA** 主导维护周期起记录各版本的新增功能、架构变更、安全加固与缺陷修复。
 
+## [1.0.14] - 2026-12-12
+
+### Fixed
+- **Simplified Model Name (`shortModelName`) on Antigravity `v2.39.x+`**: Hid nested effort spans (`<span class="opacity-70">`) inside `[data-testid="model-selector-trigger"] > span[data-ag-short-model]`, joined text across child nodes cleanly, and generalized `simplifyModelName()` to cover all current and future `Gemini <ver> <Name>` model labels.
+
+### Documentation & Metadata
+- **Koda UI Brand & Repository Alignment**: Updated `README.md`, `docs/README.zh-CN.md`, `package.json`, `CITATION.cff`, and Dock About/Update UI strings to **Koda UI** (`efracode/KodaUI`).
+- **Software Engineering Specifications**: Added system requirements, Antigravity host version support matrix (`v2.33.0` – `v2.39.x+`), layered DAG invariants, and quality-gate contracts to `README.md`.
+
+### Verification
+- `test/prism-dock-channel.test.mjs` (`3/3` PASS), `npm run test:gates` (`29/29` PASS), `npm run version:check` (`37/37` aligned).
+
 ## [1.0.13] - 2026-12-11
 
 ### Fixed
